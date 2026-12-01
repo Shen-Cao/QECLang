@@ -9,37 +9,10 @@ import re
 
 from qeclang.algebra.binary import set_bits
 from qeclang.algebra.polynomial import WorkLimitExceeded
+from qeclang.algebra.tracked import tracked_basis as _basis, tracked_reduce as _reduce
 from qeclang.analysis.certificates import LogicalWitness, verify_css_logical
 from .low_weight_support import (FIELDS, LOW_WEIGHT_DOMAIN, LOW_WEIGHT_SCHEMA, assemble,
     base_budget, columns, low_weight_id, options, producer_targets, reader_targets, request, source_id)
-
-
-def _basis(rows, meter):
-    basis = {}
-    for index, original in enumerate(rows):
-        meter.charge()
-        row, coefficients = original, 1 << index
-        while row:
-            meter.charge()
-            pivot = (row & -row).bit_length() - 1
-            if pivot not in basis:
-                basis[pivot] = row, coefficients
-                break
-            row ^= basis[pivot][0]
-            coefficients ^= basis[pivot][1]
-    return basis
-
-
-def _reduce(word, basis, meter):
-    coefficients = 0
-    while word:
-        meter.charge()
-        pivot = (word & -word).bit_length() - 1
-        if pivot not in basis:
-            return None, pivot
-        word ^= basis[pivot][0]
-        coefficients ^= basis[pivot][1]
-    return coefficients, None
 
 
 def _counterexample(code, sector, word, free, basis, subject, meter):
