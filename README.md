@@ -115,6 +115,10 @@ A [distance reuse program](docs/distance_reuse.md) can use a selected match
 to carry an archived sector or full distance interval to the candidate.
 The [qLDPC comparison](docs/qldpc_comparison.md) reports rank and sector-distance
 checks on the corpus and gives the coordinate conventions used to compare independent constructors.
+For scalar cyclic lifted products, `qeclang orbit SOURCE.json TARGET.json`
+compares seed supports under a common group automorphism and independent
+translations. Add `--emit-relation` to obtain the two-block qubit map and
+the generator maps for [checked proof reuse](docs/cyclic_affine.md).
 
 | Layer | Available functionality |
 |---|---|
