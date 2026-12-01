@@ -20,9 +20,9 @@ The source APIs and tests define executable coverage. Exact arithmetic, independ
 
 ## Highest-value next research milestones
 
-1. **Strengthen distance evidence where a short proof is available.** The workflow transports independently checked upper bounds. Add small, independently checkable lower-bound predicates with explicit complexity and degeneracy handling. Combine bounds only when presentation, sector and metric agree. Compare with exact enumeration on small instances.
-2. **Compare presentations under declared physical transformations.** Start with specific maps that preserve the property of interest. Compare retrieval and revalidation costs with inexpensive direct algorithms as well as with full recomputation. Keep experiments on generator-sensitive quantities bound to the original checks.
-3. **Evaluate the language on held-out research tasks.** Compare direct use of the same kernels with typed-program execution under equal work allowances. Measure invalid claims detected, useful bounds per unit of work, and costs of recording and checking. Run agent proposal strategies only once these controls and a provenance-complete reference set are available.
+1. **Reuse checked evidence across rediscovered presentations.** The reference catalog supports bounded permutation recognition. For a successful comparison, connect the discovered coordinate and generator maps to the archive's checked distance premises. Measure the cost of finding the maps separately from verifying them. Keep decoding and extraction results bound to their measurement presentations.
+2. **Extend independently checked distance beyond three.** Weight-one and weight-two exclusion certificates already support exact distance three when joined to matching upper witnesses. For weight three, account for stabilizer degeneracy and the cost of testing triples of distinct syndrome classes. Compare the new predicate with exhaustive enumeration on small instances.
+3. **Evaluate decisions in a structured search.** Compare the quality of distance intervals obtained under equal work allowances on held-out family parameters. Count rediscoveries, failed comparisons and intervals that remain open. The [finite qLDPC comparison](qldpc_comparison.md) and [permutation evaluation](css_permutation.md) supply correctness controls for this experiment.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
