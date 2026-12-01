@@ -14,4 +14,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -e '.[qldpc]' pytest
-      - run: python -m pytest -q tests/test_qldpc_adapter.py tests/test_qldpc_comparison.py
+      - run: python -m pytest -q tests/test_qldpc_adapter.py tests/test_qldpc_comparison.py tests/test_published_bb_benchmark.py

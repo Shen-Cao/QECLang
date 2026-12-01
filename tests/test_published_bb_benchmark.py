@@ -1,5 +1,7 @@
 import importlib.util
+from importlib import metadata
 from pathlib import Path
+import sys
 
 import pytest
 
@@ -45,6 +47,21 @@ def test_external_parameter_agreement_requires_actual_raw_relation(campaign):
     result = campaign.compare_foreign("bb_72", audit, foreign)
     assert result["rank_comparison"] == "all_four_parameters_match"
     assert result["status"] == "unresolved_relation"
+
+
+def test_pinned_foreign_constructor_reproduces_the_144_qubit_check_order(campaign, monkeypatch):
+    try:
+        version = metadata.version('qldpc')
+    except metadata.PackageNotFoundError:
+        pytest.skip('optional qldpc backend unavailable')
+    if version != campaign.PINNED_QLDPC:
+        pytest.skip('requires the pinned qldpc comparison backend')
+    monkeypatch.setenv('PYTHONPATH', str(Path(__file__).parents[1] / 'src'))
+    result = campaign.foreign_call('bb_144', Path(sys.executable), 60)
+    assert result['status'] == 'observed', result
+    assert (result['n'], result['k'], result['rank_x'], result['rank_z']) == (144, 12, 66, 66)
+    code = build_published_bb('bb_144').lower()
+    assert (result['code']['hx'], result['code']['hz']) == (to_dict(code)['hx'], to_dict(code)['hz'])
 
 
 def test_large_case_control_never_invokes_foreign_distance_or_constructor(campaign, monkeypatch):
