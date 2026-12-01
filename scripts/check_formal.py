@@ -4,6 +4,34 @@ import re
 import subprocess
 
 
+_REQUIRED_THEOREMS = {
+    "QECLang.dot_xor", "QECLang.span_pairs_zero", "QECLang.check_sound",
+    "QECLang.checkRaw_not_in_span", "QECLang.Fixtures.steane_nonmembership",
+    "QECLang.checkCSSRaw_sound", "QECLang.checkCSSRaw_not_in_span",
+    "QECLang.weight_split", "QECLang.same_syndrome_iff_orthogonal_xor",
+    "QECLang.remove_contained_stabilizer_cycle", "QECLang.minimum_no_proper_cycle_subset",
+}
+
+
+def audit_dependencies(declarations, output):
+    """Require a result for each named theorem and permit at most propext."""
+    names = re.findall(r"^#print axioms ([A-Za-z_][A-Za-z_0-9.]*)\s*$", declarations, re.MULTILINE)
+    if len(set(names)) != len(names) or not _REQUIRED_THEOREMS.issubset(names):
+        raise ValueError("missing or duplicate required theorem in formal/Audit.lean")
+    reported = set()
+    for line in output.splitlines():
+        match = re.fullmatch(r"'([^']+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",
+                             line.strip())
+        if not match:
+            continue
+        name, dependencies = match.groups()
+        if name in reported or dependencies not in (None, "", "propext"):
+            raise ValueError(f"unexpected or repeated axiom report for {name}")
+        reported.add(name)
+    if reported != set(names):
+        raise ValueError("Lean output and declared audit theorems differ")
+
+
 def main():
     project = Path(__file__).resolve().parents[1] / "formal"
     for source in project.rglob("*.lean"):
@@ -16,9 +44,10 @@ def main():
     audit = subprocess.run(["lake", "env", "lean", "Audit.lean"], cwd=project,
                            check=True, capture_output=True, text=True)
     print(audit.stdout, end="")
-    lines = [line for line in audit.stdout.splitlines() if "depends on axioms:" in line]
-    if len(lines) != 7 or any(not line.endswith("[propext]") for line in lines):
-        raise SystemExit("Unexpected theorem axiom dependencies; inspect formal/Audit.lean")
+    try:
+        audit_dependencies((project / "Audit.lean").read_text(), audit.stdout)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
 
 
 if __name__ == "__main__":

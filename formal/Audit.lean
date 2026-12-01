@@ -8,3 +8,8 @@ import QECLang
 
 #print axioms QECLang.checkCSSRaw_sound
 #print axioms QECLang.checkCSSRaw_not_in_span
+
+#print axioms QECLang.weight_split
+#print axioms QECLang.same_syndrome_iff_orthogonal_xor
+#print axioms QECLang.remove_contained_stabilizer_cycle
+#print axioms QECLang.minimum_no_proper_cycle_subset

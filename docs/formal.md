@@ -43,3 +43,17 @@ The inputs use the existing `qeclang.code.v1` CSS schema and `qeclang.certificat
 Lean checks `checkCSSRaw = true` by kernel reduction (`decide`), then applies the proved soundness theorem to establish concrete zero-syndrome and nonmembership statements. Successful output is labeled `lean_literal_verified`. The weight remains explicitly `python_checked_weight`, because no Lean Hamming-weight theorem is currently included. The source fingerprint binds the Python record to the physical presentation but is not a formal hashing theorem or authenticity signature.
 
 The Python exporter remains trusted to translate that input faithfully. A formal parser/serialization correspondence would reduce this boundary further. Matrix-rank and polynomial-factorization certificates remain outside the Lean proof's scope. Optional exporter/compiler integration tests can be run with `QECLANG_TEST_LEAN=1 python -m pytest tests/test_lean_export.py`; ordinary Python tests use a fake compiler and do not require Lean.
+## Finite Hamming-weight arguments
+
+`QECLang.Weight` proves that a bit vector of weight at most `a+b` splits
+as an XOR of vectors with weights at most `b` and `a`. It also connects
+equality of ordered syndromes with orthogonality of the XOR to every
+opposite-sector row.
+
+`QECLang.MinimalSupport` proves that removing a contained nonempty
+stabilizer cycle preserves a logical's nontriviality and strictly decreases
+its weight. Its theorem `minimum_no_proper_cycle_subset` gives the
+minimum-weight argument used by the [sparse branch checker](syndrome_branch.md).
+These statements concern typed finite vectors and row spans. The Python
+branch traversal, site-orbit checks, and serialized branch records have
+their own implementation and validation boundary.
