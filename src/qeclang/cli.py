@@ -27,7 +27,8 @@ def _json(value):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    from qeclang import cli_archive, cli_catalog, cli_circuits, cli_orbit, cli_structured, cli_study, cli_workflow
+    from qeclang import cli_archive, cli_catalog, cli_circuits, cli_orbit, cli_published, cli_structured, cli_study, cli_workflow
+    cli_published.register_evidence_commands(commands)
     cli_orbit.register(commands)
     cli_catalog.register(commands)
     cli_archive.register(commands)
@@ -72,6 +73,10 @@ def main(argv=None):
         return cli_catalog.run(args)
     if args.command == 'orbit':
         return cli_orbit.run(args)
+    if args.command == 'region':
+        return cli_published.run_region(args)
+    if args.command == 'assess':
+        return cli_published.run_assessment(args)
     if args.command == 'archive':
         return cli_archive.run(args)
     if args.command == 'study-audit':

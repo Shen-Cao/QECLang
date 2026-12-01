@@ -108,6 +108,17 @@ refer to supplied generators. Tanner cycles are presentation dependent.
 
 ## Decoding and experiments
 
+`qeclang.analysis.region.find_region_logical(code, sector, sites)` searches
+for a logical operator inside a named physical region. A verified witness
+gives an upper bound on the global sector distance. A completed regional
+minimum concerns only the supplied sites. The same calculation accepts
+data-only inputs via `qeclang region CODE.json SITES.json --sector x`.
+
+`assess_css(code, upper_witnesses={'x': x_record, 'z': z_record})` verifies
+the supplied logical certificates and skips logical-basis preparation. One
+supplied sector can establish a sector interval. Two sector premises are
+required for the full Pauli interval. [Published bicycle examples](published_bicycle.md).
+
 `css_decode(code, sx, sz)` uses `sx=Hx*z`, `sz=Hz*x`. Its `.success` means both
 syndromes were matched. Use `css_logical_success` to check that a correction's
 residual is a stabilizer. Minimum individual error weight is not maximum

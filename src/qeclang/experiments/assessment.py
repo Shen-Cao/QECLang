@@ -6,7 +6,8 @@ from qeclang.analysis.certificate_io import presentation_fingerprint
 from qeclang.codes import CSSCode
 from qeclang.io import to_dict
 from qeclang.workflow import ExecutionLimits, InspectionLimits, Program, execute, inspect_run
-from .assessment_proofs import EvidenceFailure, checked_ranks, exclusion_attempts, initial_uppers
+from qeclang.workflow.json_input import JSONLimitExceeded
+from .assessment_proofs import EvidenceFailure, checked_ranks, exclusion_attempts, initial_uppers, supplied_uppers
 
 SCHEMA = 'qeclang.css_assessment.v1'
 
@@ -75,15 +76,20 @@ def _program(code, sectors):
     source.pop('name', None)
     nodes = [dict(id='code', op='css.literal', inputs=[], params={'code': source})]
     baselines, selected = {}, {}
-    for sector in ('x', 'z'):
+    for sector, entry in sectors.items():
+        if entry['upper_witness'] is None:
+            continue
         upper, baseline = sector+'_upper', sector+'_witness_distance'
         nodes += [dict(id=upper, op='css.import_witness', inputs=['code'],
                         params={'certificate': sectors[sector]['upper_witness']}),
                   dict(id=baseline, op='css.witness_distance', inputs=['code', upper], params={})]
         baselines[sector] = selected[sector] = baseline
-    nodes.append(dict(id='witness_distance', op='css.full_distance',
-                      inputs=['code', baselines['x'], baselines['z']], params={}))
-    for sector in ('x', 'z'):
+    outputs = ['code', *baselines.values()]
+    if len(baselines) == 2:
+        nodes.append(dict(id='witness_distance', op='css.full_distance',
+                          inputs=['code', baselines['x'], baselines['z']], params={}))
+        outputs.append('witness_distance')
+    for sector in baselines:
         proof = sectors[sector]['selected_exclusion']
         if proof is None:
             continue
@@ -92,11 +98,12 @@ def _program(code, sectors):
                   dict(id=combined, op='css.combine_distance',
                        inputs=['code', absence, sector+'_upper'], params={})]
         selected[sector] = combined
-    if selected != baselines:
+    if len(selected) == 2 and selected != baselines:
         nodes.append(dict(id='distance', op='css.full_distance',
                           inputs=['code', selected['x'], selected['z']], params={}))
-    outputs = ['code', baselines['x'], baselines['z'], 'witness_distance']
-    outputs += [name for name in (selected['x'], selected['z'], nodes[-1]['id']) if name not in outputs]
+    for name in (*selected.values(), nodes[-1]['id']):
+        if name not in outputs:
+            outputs.append(name)
     return Program.from_dict({'schema': 'qeclang.program.v1', 'nodes': nodes, 'outputs': outputs})
 
 
@@ -115,12 +122,17 @@ def _checked_intervals(result):
                                                       status=value['status'])
     if result['pauli'] is not None:
         result['assurance'] = 'independently_checked_finite_intervals'
+    elif any(sector['interval'] is not None for sector in result['sectors'].values()):
+        result['assurance'] = 'independently_checked_sector_interval'
 
 
-def assess_css(code: CSSCode, *, limits=AssessmentLimits()) -> dict:
+def assess_css(code: CSSCode, *, limits=AssessmentLimits(), upper_witnesses=None) -> dict:
     """Prepare native evidence, execute an explicit program, and inspect its claims.
 
     Initial logical representatives supply independently verified upper witnesses.
+    Passing a mapping of sector labels to portable logical certificates uses
+    only those supplied uppers and skips the logical-basis allocation. A single
+    valid sector can yield a checked sector interval.
     By default every sector attempts through=3. Higher-weight half-support
     requests are capped below a verified upper weight. A found witness of weight w>1 triggers a
     smaller exclusion request through min(w,current_best_upper)-1. All producer
@@ -140,6 +152,7 @@ def assess_css(code: CSSCode, *, limits=AssessmentLimits()) -> dict:
     if code.n.bit_length() > 4096:
         raise ValueError('source dimension exceeds portable integer bounds')
     result = _base(code, limits)
+    result['upper_source'] = 'paired_logical_basis' if upper_witnesses is None else 'supplied_certificates'
     n, mx, mz = code.n, code.hx.nrows, code.hz.nrows
     result['work']['input_matrix_bits'] = (mx+mz)*n + mx*mz
     if max(n, mx, mz) > limits.max_axis or result['work']['input_matrix_bits'] > limits.max_matrix_bits:
@@ -155,17 +168,24 @@ def assess_css(code: CSSCode, *, limits=AssessmentLimits()) -> dict:
         return _refuse(result, 'rank', 'aggregate rank-certificate payload or rows exceed limits', status='budget_exhausted')
     try:
         checked_ranks(code, limits, result)
+        if upper_witnesses is not None:
+            supplied_uppers(code, upper_witnesses, limits, result)
         if result['k'] == 0:
             result.update(status='no_logicals', stage='complete', assurance='independently_checked_ranks')
             for sector in result['sectors'].values():
                 sector['status'] = 'no_logicals'
             return result
-        basis_bits = 8*n*n + 2*(mx+mz)*(n+1)
-        result['work']['basis_proxy_bits'] = basis_bits
-        if basis_bits > limits.max_basis_bits:
-            return _refuse(result, 'upper_basis', 'logical-basis payload exceeds max_basis_bits')
-        initial_uppers(code, result)
+        if upper_witnesses is None:
+            basis_bits = 8*n*n + 2*(mx+mz)*(n+1)
+            result['work']['basis_proxy_bits'] = basis_bits
+            if basis_bits > limits.max_basis_bits:
+                return _refuse(result, 'upper_basis', 'logical-basis payload exceeds max_basis_bits')
+            initial_uppers(code, result)
+        elif not upper_witnesses:
+            return _refuse(result, 'supplied_upper', 'no logical upper witnesses were supplied')
         exclusion_attempts(code, limits, result)
+    except JSONLimitExceeded as error:
+        return _refuse(result, 'supplied_upper', str(error), status='budget_exhausted')
     except EvidenceFailure as error:
         return _refuse(result, error.stage, str(error))
     try:
@@ -182,6 +202,8 @@ def assess_css(code: CSSCode, *, limits=AssessmentLimits()) -> dict:
         return _refuse(result, 'execution_or_inspection',
                        f"execution={result['run']['status']}; inspection={result['inspection']['status']}")
     if result['pauli'] is None:
+        if upper_witnesses is not None and len(upper_witnesses) < 2:
+            return _refuse(result, 'supplied_upper', 'a full interval requires both sector premises')
         return _refuse(result, 'inspection', 'no independently checked full-distance claim was emitted')
     result.update(status=result['pauli']['status'], stage='complete')
     return result

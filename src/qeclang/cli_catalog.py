@@ -9,8 +9,10 @@ from .workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
 def register(commands):
+    from .cli_published import register_catalog
     catalog = commands.add_parser('catalog', help='compare positive CSS presentations under stated relations')
     sub = catalog.add_subparsers(dest='catalog_command', required=True)
+    register_catalog(sub)
     sub.add_parser('list', help='list reference metadata')
     show = sub.add_parser('show', help='emit the exact support record for one reference')
     show.add_argument('identifier')
@@ -51,8 +53,12 @@ def _read_css(path, limits):
 
 def run(args):
     from .catalog.references import build_reference, reference_cases
+    status = 0
     try:
-        if args.catalog_command == 'list':
+        if args.catalog_command == 'bb':
+            from .cli_published import catalog_result
+            result, status = catalog_result(args)
+        elif args.catalog_command == 'list':
             result = {'schema': 'qeclang.reference_list.v1', 'cases': [case.to_dict() for case in reference_cases()]}
         elif args.catalog_command == 'show':
             result = to_dict(build_reference(args.identifier))
@@ -72,7 +78,6 @@ def run(args):
             else:
                 limits = LookupLimits(max_axis=policy.max_axis, max_matrix_bits=policy.max_matrix_bits)
                 result = default_index(limits=limits).recognize(query, limits=policy)
-        status = 0
     except (LookupLimitExceeded, JSONLimitExceeded) as error:
         result = {'status': 'budget_exhausted', 'reason': str(error)}
         status = 2

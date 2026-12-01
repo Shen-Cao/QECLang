@@ -1,9 +1,13 @@
 """Bounded native evidence preparation for CSS assessments (no publication)."""
+from copy import deepcopy
+from dataclasses import fields
+
 from qeclang.analysis.certificate_io import certificate_record, verify_certificate_record
 from qeclang.analysis.certificates import LogicalWitness, certify_rank
 from qeclang.analysis.logicals import css_logicals
 from qeclang.analysis.low_weight import certify_low_weight, low_weight_id
 from qeclang.workflow.low_weight_payload import exclusion_payload
+from qeclang.workflow.json_input import JSONLimits, validate_json_data
 
 
 class EvidenceFailure(Exception):
@@ -39,6 +43,25 @@ def _checked_upper(code, record):
     return record
 
 
+def supplied_uppers(code, supplied, limits, result):
+    """Admit externally obtained witnesses on this exact presentation."""
+    if (type(supplied) is not dict or len(supplied) > 2
+            or any(type(key) is not str or key not in ('x', 'z') for key in supplied)):
+        raise ValueError('upper_witnesses must be a mapping from x/z to portable certificates')
+    reader = limits.inspection.artifacts
+    policy = JSONLimits(**{item.name: getattr(reader, item.name) for item in fields(JSONLimits)})
+    validate_json_data(supplied, limits=policy)
+    for sector, entry in result['sectors'].items():
+        if sector not in supplied:
+            entry['status'] = 'missing_upper'
+            continue
+        record = _checked_upper(code, deepcopy(supplied[sector]))
+        if record.get('kind') != 'css_logical' or record['claim'].get('sector') != sector:
+            raise EvidenceFailure('supplied_upper', 'upper witness uses a different kind or sector')
+        entry.update(initial_upper=record['claim']['distance_upper_bound'], upper_witness=record, status='upper_ready')
+        result['work']['initial_witnesses_verified'] += 1
+
+
 def initial_uppers(code, result):
     logicals = css_logicals(code)
     if len(logicals.x) != result['k'] or len(logicals.z) != result['k']:
@@ -63,6 +86,8 @@ def exclusion_attempts(code, limits, result):
     """
     for sector in ('x', 'z'):
         entry = result['sectors'][sector]
+        if entry['upper_witness'] is None:
+            continue
         through = limits.exclusion_through
         if through >= 4:
             through = min(through, entry['upper_witness']['claim']['distance_upper_bound'] - 1)

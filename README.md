@@ -120,6 +120,12 @@ compares seed supports under a common group automorphism and independent
 translations. Add `--emit-relation` to obtain the two-block qubit map and
 the generator maps for [checked proof reuse](docs/cyclic_affine.md).
 
+`qeclang catalog bb list` shows the seven bivariate bicycle constructions
+from Bravyi et al. Run `qeclang catalog bb audit bb_72` to reproduce
+`[[72,12,6]]` from checked ranks, regional logical witnesses, and global
+weight exclusions. The [published-code comparison](docs/published_bicycle.md)
+separates literature values from independently established intervals.
+
 | Layer | Available functionality |
 |---|---|
 | Exact algebra | Immutable packed and sparse GF(2) matrices; exact packed rank, kernel, solve, products; guarded conversions and optional SciPy interchange |

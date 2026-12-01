@@ -8,6 +8,15 @@ _AUDIT_LIMITS = ('max_axis', 'max_matrix_bits', 'max_rank_bits', 'max_rank_rows'
                  'max_exclusion_steps', 'max_exclusion_bits', 'max_exclusion_indices', 'exclusion_through')
 
 
+def add_assessment_arguments(parser):
+    for name in _AUDIT_LIMITS:
+        parser.add_argument('--' + name.replace('_', '-'), type=int)
+
+
+def assessment_options(args):
+    return {name: getattr(args, name) for name in _AUDIT_LIMITS if getattr(args, name) is not None}
+
+
 def register(commands):
     command = commands.add_parser("study", help="resume a bounded structured search to a total trial count")
     command.add_argument("database")
@@ -28,8 +37,7 @@ def register(commands):
     audit.add_argument("--trial", required=True, type=int, help="zero-based trial index")
     audit.add_argument("--max-input-bytes", type=int, default=4_000_000)
     audit.add_argument("--max-lift-comparison-units", type=int, default=1_000_000)
-    for name in _AUDIT_LIMITS:
-        audit.add_argument('--' + name.replace('_', '-'), type=int)
+    add_assessment_arguments(audit)
 
 
 def run(args):
@@ -51,7 +59,7 @@ def audit(args):
     from qeclang.workflow.json_input import JSONLimitExceeded
 
     try:
-        options = {name: getattr(args, name) for name in _AUDIT_LIMITS if getattr(args, name) is not None}
+        options = assessment_options(args)
         result = audit_trial(args.database, args.trial, limits=AssessmentLimits(**options),
                              max_input_bytes=args.max_input_bytes,
                              max_lift_comparison_units=args.max_lift_comparison_units)
