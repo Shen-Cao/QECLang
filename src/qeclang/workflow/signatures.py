@@ -8,7 +8,7 @@ import re
 from types import MappingProxyType
 
 from .json_input import JSONLimits, integer as _integer
-from .low_weight_payload import exclusion_payload, membership_rows_fit
+from .low_weight_payload import BRANCH_SCHEMA, exclusion_payload, membership_rows_fit, permutation_entries
 from .lift_types import construction_limits, validate_lift_literal, validate_parameter_request
 
 _SIGNATURES = MappingProxyType({
@@ -27,6 +27,7 @@ _SIGNATURES = MappingProxyType({
     "css.import_witness": (("css",), "witness"),
     "css.rebase_witness": (("css", "css", "witness"), "witness"),
     "css.exclude": (("css",), "exclusion"),
+    "css.exclude_sparse": (("css",), "exclusion"),
     "css.combine_distance": (("css", "exclusion", "witness"), "distance_claim"),
     "css.witness_distance": (("css", "witness"), "distance_claim"),
     "css.full_distance": (("css", "distance_claim", "distance_claim"), "distance_claim"),
@@ -137,10 +138,16 @@ def _imported_exclusion(params, source, limits):
     exclusion_payload(record, limits=admission)
     if record["status"] != "excluded":
         raise ValueError("css.import_exclusion requires an excluded-only record")
-    if not membership_rows_fit(source.n, record["through"], len(record["memberships"])):
+    branch = record["schema"] == BRANCH_SCHEMA
+    if branch:
+        permutation_entries(record["permutations"], width=source.n, max_indices=limits.max_map_entries)
+    elif not membership_rows_fit(source.n, record["through"], len(record["memberships"])):
         raise ValueError("membership row count exceeds the bound for this physical width and weight range")
     count = source.mx if record["sector"] == "x" else source.mz
-    for support in record["memberships"]:
+    for entry in record["memberships"]:
+        if branch and int(entry["operator"], 16).bit_length() > source.n:
+            raise ValueError("branch operator exceeds source physical width")
+        support = entry["generators"] if branch else entry
         if len(support) > count or any(index >= count for index in support):
             raise ValueError("membership index exceeds original same-sector check count")
     if "origin" in params:
@@ -214,8 +221,10 @@ def derive_node_type(op, args, params, limits):
         validate_map_supports(params, (mx, mz), (target.mx, target.mz),
                               max_rows=limits.max_payload_items, max_indices=limits.max_map_entries)
         code_id, sector, mx, mz = args[1].id, witness.sector, target.mx, target.mz
-    elif op == "css.exclude":
-        require_fields(params, ("sector", "through", "max_steps"))
+    elif op in ("css.exclude", "css.exclude_sparse"):
+        require_fields(params, ("sector", "through", "max_steps"), ("permutations",) if op == "css.exclude_sparse" else ())
+        if op == "css.exclude_sparse":
+            permutation_entries(params.get("permutations", []), width=n, max_indices=limits.max_map_entries)
         if params["sector"] not in ("x", "z"):
             raise ValueError("exclusion sector must be x or z")
         _integer(params["through"], "through")

@@ -11,10 +11,11 @@ _AUDIT_LIMITS = ('max_axis', 'max_matrix_bits', 'max_rank_bits', 'max_rank_rows'
 def add_assessment_arguments(parser):
     for name in _AUDIT_LIMITS:
         parser.add_argument('--' + name.replace('_', '-'), type=int)
+    parser.add_argument('--exclusion-method', choices=('syndrome_classes', 'syndrome_branch'))
 
 
 def assessment_options(args):
-    return {name: getattr(args, name) for name in _AUDIT_LIMITS if getattr(args, name) is not None}
+    return {name: getattr(args, name) for name in (*_AUDIT_LIMITS, 'exclusion_method') if getattr(args, name) is not None}
 
 
 def register(commands):

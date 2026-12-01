@@ -6,7 +6,7 @@ from qeclang.analysis.certificate_io import certificate_record, verify_certifica
 from qeclang.analysis.certificates import LogicalWitness, certify_rank
 from qeclang.analysis.logicals import css_logicals
 from qeclang.analysis.low_weight import certify_low_weight, low_weight_id
-from qeclang.workflow.low_weight_payload import exclusion_payload
+from qeclang.workflow.low_weight_payload import BRANCH_SCHEMA, exclusion_payload
 from qeclang.workflow.json_input import JSONLimits, validate_json_data
 
 
@@ -78,7 +78,7 @@ def initial_uppers(code, result):
         result['work']['initial_witnesses_verified'] += 1
 
 
-def exclusion_attempts(code, limits, result):
+def exclusion_attempts(code, limits, result, *, permutations=()):
     """Try weight3, then smaller layers only after an actual found witness.
 
     Every call receives the aggregate remainder. No producer refusal is
@@ -89,19 +89,29 @@ def exclusion_attempts(code, limits, result):
         if entry['upper_witness'] is None:
             continue
         through = limits.exclusion_through
-        if through >= 4:
+        if through >= 4 or limits.exclusion_method == 'syndrome_branch':
             through = min(through, entry['upper_witness']['claim']['distance_upper_bound'] - 1)
         while through >= 1:
             remaining = limits.max_exclusion_steps - result['work']['exclusion_steps']
-            record = certify_low_weight(code, sector, through=through, max_steps=remaining,
-                                         max_axis=limits.max_axis, max_bits=limits.max_exclusion_bits,
-                                         max_indices=limits.max_exclusion_indices)
+            options = dict(max_steps=remaining, max_axis=limits.max_axis, max_bits=limits.max_exclusion_bits,
+                           max_indices=limits.max_exclusion_indices)
+            if limits.exclusion_method == 'syndrome_branch':
+                from qeclang.analysis.syndrome_branch import branch_record_id, certify_syndrome_branch
+                record = certify_syndrome_branch(code, sector, through, permutations=permutations, **options)
+                identity = branch_record_id
+            else:
+                record = certify_low_weight(code, sector, through=through, **options)
+                identity = low_weight_id
             try:
                 exclusion_payload(record)
             except (ValueError, TypeError) as error:
                 raise EvidenceFailure('exclusion_producer', 'producer returned malformed exclusion data') from error
+            if ((limits.exclusion_method == 'syndrome_branch') != (record['schema'] == BRANCH_SCHEMA)
+                    or (record['schema'] == BRANCH_SCHEMA and record['status'] != 'budget_exhausted'
+                        and record['permutations'] != permutations)):
+                raise EvidenceFailure('exclusion_producer', 'report differs from the requested method or symmetries')
             if (record['source'] != result['source'] or record['sector'] != sector or record['through'] != through
-                    or record['record_id'] != low_weight_id(record) or record['steps'] > remaining):
+                    or record['record_id'] != identity(record) or record['steps'] > remaining):
                 raise EvidenceFailure('exclusion_producer', 'producer report violates source/request/work binding')
             result['work']['exclusion_steps'] += record['steps']
             result['work']['exclusion_calls'] += 1

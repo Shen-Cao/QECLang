@@ -2,7 +2,7 @@
 from dataclasses import asdict
 
 from qeclang.analysis.region import RegionSearchLimits, find_region_logical
-from qeclang.catalog.published_bb import bb_case, build_published_bb, check_published_bb_convention
+from qeclang.catalog.published_bb import bb_case, bb_translations, build_published_bb, check_published_bb_convention
 from qeclang.constructions.records import fingerprint, to_dict
 from qeclang.provenance import runtime_provenance
 from qeclang.workflow import ExecutionLimits, InspectionLimits
@@ -35,7 +35,7 @@ def compare_published_distance(case, interval):
 
 
 def audit_published_bb(identifier, *, limits=BB_ASSESSMENT_LIMITS, region_limits=BB_REGION_LIMITS,
-                       max_convention_steps=100_000):
+                       max_convention_steps=100_000, use_translations=False):
     """Reconstruct a Table 3 instance, search X on the left and Z on the right.
 
     Region budgets apply to each search. Assessment uses both supplied uppers
@@ -46,13 +46,15 @@ def audit_published_bb(identifier, *, limits=BB_ASSESSMENT_LIMITS, region_limits
         raise TypeError('bicycle audit requires AssessmentLimits and RegionSearchLimits')
     if type(max_convention_steps) is not int or max_convention_steps < 0:
         raise ValueError('max_convention_steps must be a nonnegative integer')
+    if type(use_translations) is not bool or (use_translations and limits.exclusion_method != 'syndrome_branch'):
+        raise ValueError('translation coverage requires an explicit syndrome_branch assessment')
     case = bb_case(identifier)
     lift = build_published_bb(identifier)
     result = {'schema': 'qeclang.published_bb_audit.v1', 'case': case.to_dict(), 'runtime': runtime_provenance(),
               'construction': to_dict(lift), 'construction_fingerprint': fingerprint(lift),
               'seed_locality': asdict(lift.locality()),
               'limits': asdict(limits), 'region_limits_per_sector': asdict(region_limits),
-              'max_convention_steps': max_convention_steps, 'convention': None,
+              'max_convention_steps': max_convention_steps, 'use_translations': use_translations, 'convention': None,
               'regions': {}, 'assessment': None, 'comparison': {'parameters': 'unresolved', 'distance': 'unresolved'},
               'status': 'partial', 'reason': None}
     n = lift.n
@@ -74,7 +76,8 @@ def audit_published_bb(identifier, *, limits=BB_ASSESSMENT_LIMITS, region_limits
         result['regions'][sector] = row
         if row['upper_witness'] is not None:
             uppers[sector] = row['upper_witness']
-    assessment = assess_css(code, limits=limits, upper_witnesses=uppers)
+    assessment = assess_css(code, limits=limits, upper_witnesses=uppers,
+                            site_permutations=bb_translations(identifier) if use_translations else None)
     result['assessment'] = assessment
     k = assessment['k']
     parameters = 'unresolved' if k is None else (

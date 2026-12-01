@@ -2,6 +2,7 @@
 from qeclang.analysis.certificate_io import presentation_fingerprint, verify_certificate_record
 from .budget import BudgetExceeded
 from .lift_inspection import InspectionQuota
+from .low_weight_payload import BRANCH_SCHEMA
 from .relations import RelationError
 
 
@@ -52,8 +53,15 @@ def witness_interval(code, witness):
             'status': 'exact' if high == 1 else 'bounded'}
 
 
+def _check_exclusion(code, record, **limits):
+    if record.get('schema') == BRANCH_SCHEMA:
+        from qeclang.analysis.syndrome_branch_check import check_syndrome_branch
+        return check_syndrome_branch(code, record, **limits)
+    from qeclang.analysis.low_weight import check_low_weight
+    return check_low_weight(code, record, **limits)
+
+
 def execute_exclusion(op, args, params, ledger):
-    from qeclang.analysis.low_weight import certify_low_weight, check_low_weight
     from .operations import UnavailableEvidence
     code = args[0]
     if op == 'css.witness_distance':
@@ -68,18 +76,23 @@ def execute_exclusion(op, args, params, ledger):
         return transport_interval_conclusion(*args, params, max_axis=ledger.limits.max_axis, max_work=work)
     options = dict(max_axis=ledger.limits.max_axis, max_bits=ledger.limits.max_exclusion_bits,
                    max_indices=ledger.limits.max_exclusion_indices)
-    if op == 'css.exclude':
+    if op in ('css.exclude', 'css.exclude_sparse'):
         options['max_bits'] = min(options['max_bits'], ledger.limits.max_basis_bits)
-        result = certify_low_weight(code, params['sector'], through=params['through'],
-                                    max_steps=min(params['max_steps'], ledger.remaining('exclusion_steps')),
-                                    **options)
+        options['max_steps'] = min(params['max_steps'], ledger.remaining('exclusion_steps'))
+        if op == 'css.exclude_sparse':
+            from qeclang.analysis.syndrome_branch import certify_syndrome_branch
+            result = certify_syndrome_branch(code, params['sector'], params['through'],
+                                             permutations=params.get('permutations', []), **options)
+        else:
+            from qeclang.analysis.low_weight import certify_low_weight
+            result = certify_low_weight(code, params['sector'], through=params['through'], **options)
         ledger.charge('exclusion_steps', result['steps'])
         return result
     exclusion = params['record'] if op == 'css.import_exclusion' else args[1]
     if exclusion['status'] != 'excluded':
         raise UnavailableEvidence('combining distance bounds requires a completed exclusion proof')
     remaining = ledger.remaining('exclusion_verify_steps')
-    review = check_low_weight(code, exclusion, max_steps=remaining, **options)
+    review = _check_exclusion(code, exclusion, max_steps=remaining, **options)
     ledger.charge('exclusion_verify_steps', review.steps)
     if review.status == 'budget_exhausted':
         raise _VerificationLimit(review.reason or 'low-weight verification limit exceeded')
@@ -101,16 +114,21 @@ class _VerificationLimit(BudgetExceeded):
 
 
 def inspect_exclusion(node, code, record, key, reader):
-    from qeclang.analysis.low_weight import check_low_weight
     params = node.params
     if node.op == 'css.import_exclusion':
         if record != params['record'] or record['status'] != 'excluded':
             raise RelationError('saved exclusion differs from the supplied input')
     elif record['through'] != params['through'] or record['steps'] > params['max_steps']:
         raise RelationError('low-weight report differs from its request')
+    if node.op != 'css.import_exclusion':
+        if (node.op == 'css.exclude_sparse') != (record['schema'] == BRANCH_SCHEMA):
+            raise RelationError('exclusion proof method differs from its request')
+        if (node.op == 'css.exclude_sparse' and record['status'] != 'budget_exhausted'
+                and record['permutations'] != params.get('permutations', [])):
+            raise RelationError('branch proof site permutations differ from its request')
     if (record['sector'] != node.sector or record['source'] != presentation_fingerprint(code)):
         raise RelationError('low-weight report differs from its request or source')
-    review = check_low_weight(code, record, max_steps=reader.limits.max_exclusion_verify_steps
+    review = _check_exclusion(code, record, max_steps=reader.limits.max_exclusion_verify_steps
                               - reader.counts['exclusion_verify_steps'],
                               max_axis=reader.limits.artifacts.max_axis, max_bits=reader.limits.artifacts.max_matrix_bits,
                               max_indices=reader.limits.max_exclusion_indices)

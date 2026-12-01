@@ -17,6 +17,8 @@ def register_catalog(sub):
     show.add_argument('--format', choices=('metadata', 'construction', 'code'), default='metadata')
     audit = verbs.add_parser('audit', help='check published ranks and finite global distance bounds')
     audit.add_argument('identifier')
+    audit.add_argument('--exclusion-method', choices=('syndrome_classes', 'syndrome_branch'))
+    audit.add_argument('--use-translations', action='store_true', help='verify two site translations for branch coverage')
     for parser in (show, audit):
         parser.add_argument('--max-axis', type=int)
         parser.add_argument('--max-matrix-bits', type=int)
@@ -47,7 +49,7 @@ def catalog_result(args):
         if max(lift.n, mx, mz) > limits.max_axis or (mx + mz) * lift.n + mx*mz > limits.max_matrix_bits:
             return {'status': 'budget_exhausted', 'reason': 'packed code exceeds export limits'}, 2
         return to_dict(lift.lower(max_bits=limits.max_matrix_bits, max_sites=limits.max_axis, max_blocks=4)), 0
-    options = _options(args, ('max_axis', 'max_matrix_bits', 'exclusion_through', 'max_exclusion_steps',
+    options = _options(args, ('max_axis', 'max_matrix_bits', 'exclusion_method', 'exclusion_through', 'max_exclusion_steps',
                               'max_exclusion_bits'))
     if args.max_execution_verify_steps is not None:
         options['execution'] = replace(BB_ASSESSMENT_LIMITS.execution,
@@ -62,7 +64,7 @@ def catalog_result(args):
         regional['max_steps'] = args.max_region_steps
     result = audit_published_bb(case.id, limits=replace(BB_ASSESSMENT_LIMITS, **options),
                                 region_limits=replace(BB_REGION_LIMITS, **regional),
-                                **_options(args, ('max_convention_steps',)))
+                                use_translations=args.use_translations, **_options(args, ('max_convention_steps',)))
     return result, 0 if result['status'] in ('checked', 'bounded') else 2
 
 
@@ -72,6 +74,7 @@ def register_evidence_commands(commands):
     assess.add_argument('code', type=Path)
     assess.add_argument('--x-upper', type=Path, help='supplied X logical certificate')
     assess.add_argument('--z-upper', type=Path, help='supplied Z logical certificate')
+    assess.add_argument('--site-permutations', type=Path, help='JSON site permutations to check for branch coverage')
     add_assessment_arguments(assess)
     assess.add_argument('--max-execution-verify-steps', type=int)
     assess.add_argument('--max-reader-verify-steps', type=int)
@@ -123,7 +126,8 @@ def run_assessment(args):
         policy = JSONLimits(max_bytes=limits.inspection.artifacts.max_bytes, max_integer_bits=4096)
         supplied = {s: load_json(path, limits=policy) for s, path in (('x', args.x_upper), ('z', args.z_upper))
                     if path is not None}
-        result = assess_css(code, limits=limits, upper_witnesses=supplied or None)
+        permutations = load_json(args.site_permutations, limits=policy) if args.site_permutations is not None else None
+        result = assess_css(code, limits=limits, upper_witnesses=supplied or None, site_permutations=permutations)
         ok = result['status'] in ('no_logicals', 'bounded', 'exact')
     except (LookupLimitExceeded, JSONLimitExceeded) as error:
         result, ok = {'status': 'budget_exhausted', 'reason': str(error)}, False

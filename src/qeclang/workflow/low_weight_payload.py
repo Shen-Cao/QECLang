@@ -13,6 +13,7 @@ from .json_input import JSONLimits, canonical_json, validate_json_data
 EXCLUSION_SCHEMA = "qeclang.low_weight.v1"
 TRIPLE_EXCLUSION_SCHEMA = "qeclang.low_weight.v2"
 HALF_SUPPORT_SCHEMA = "qeclang.low_weight.v3"
+BRANCH_SCHEMA = "qeclang.syndrome_branch.v1"
 DISTANCE_CLAIM_SCHEMA = "qeclang.workflow.distance_claim.v1"
 _SERIALIZATION_LIMITS = JSONLimits(max_integer_bits=4096)
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -65,6 +66,29 @@ def membership_rows_fit(width, through, count):
     return capped_half_support_rows(width, through, count) == count
 
 
+def permutation_entries(permutations, *, width=None, max_axis=None, max_indices=None):
+    """Admit site bijections. Preservation of checks is a separate obligation."""
+    if type(permutations) is not list:
+        raise ValueError("site permutations must be a JSON array")
+    used = 0
+    for permutation in permutations:
+        if type(permutation) is not list:
+            raise ValueError("each site permutation must be an array")
+        n = len(permutation)
+        if width is None:
+            width = n
+        if n != width:
+            raise ValueError("site permutation width differs from its source")
+        used += n
+        if max_axis is not None:
+            _cap(n, max_axis, "site permutation width")
+        if max_indices is not None:
+            _cap(used, max_indices, "site permutation indices")
+        if any(type(i) is not int or not 0 <= i < n for i in permutation) or len(set(permutation)) != n:
+            raise ValueError("site permutation must be a bijection")
+    return used
+
+
 def _witness_shape(value, source, sector, bound):
     _keys(value, ("schema", "source", "kind", "claim", "certificate"))
     if (value["schema"] != "qeclang.certificate.v1" or value["kind"] != "css_logical"
@@ -84,17 +108,22 @@ def _witness_shape(value, source, sector, bound):
 
 
 def _exclusion_shape(value, *, max_axis=None, max_indices=None):
-    _keys(value, _FIELDS)
-    if value["schema"] not in (EXCLUSION_SCHEMA, TRIPLE_EXCLUSION_SCHEMA, HALF_SUPPORT_SCHEMA):
+    branch = type(value) is dict and value.get("schema") == BRANCH_SCHEMA
+    _keys(value, _FIELDS | {"nodes", "permutations"} if branch else _FIELDS)
+    if not branch and value["schema"] not in (EXCLUSION_SCHEMA, TRIPLE_EXCLUSION_SCHEMA, HALF_SUPPORT_SCHEMA):
         raise ValueError("unsupported low-weight evidence schema")
     _source(value["source"])
     _source(value["record_id"])
     _sector(value["sector"])
     through = _integer(value["through"], "excluded weight range", 1)
     expected = EXCLUSION_SCHEMA if through <= 2 else TRIPLE_EXCLUSION_SCHEMA if through == 3 else HALF_SUPPORT_SCHEMA
-    if through.bit_length() > 4096 or value["schema"] != expected:
+    if through.bit_length() > 4096 or (not branch and value["schema"] != expected):
         raise ValueError("excluded weight range differs from its schema version")
     _integer(value["steps"], "steps")
+    indices = 0
+    if branch:
+        _integer(value["nodes"], "branch nodes")
+        indices = permutation_entries(value["permutations"], max_axis=max_axis, max_indices=max_indices)
     status, claim = value["status"], value["claim"]
     if status == "budget_exhausted":
         if (claim is not None or value["memberships"] is not None or value["witness"] is not None
@@ -111,11 +140,26 @@ def _exclusion_shape(value, *, max_axis=None, max_indices=None):
         rows = value["memberships"]
         if type(rows) is not list or value["witness"] is not None:
             raise ValueError("excluded record requires membership lists and no witness")
-        if max_axis is not None:
+        if max_axis is not None and not branch:
             if not membership_rows_fit(max_axis, value["through"], len(rows)):
                 raise LowWeightPayloadLimitExceeded("membership row count exceeds its configured limit")
-        indices = 0
-        for support in rows:
+        previous_word = 0
+        for entry in rows:
+            if branch:
+                _keys(entry, ("operator", "generators"))
+                text = entry["operator"]
+                if type(text) is not str or _WORD.fullmatch(text) is None:
+                    raise ValueError("branch membership requires a canonical hexadecimal operator")
+                if max_axis is not None:
+                    _cap(len(text), max(1, (max_axis+3)//4) + 2, "branch operator length")
+                word = int(text, 16)
+                if word <= previous_word or word.bit_count() > through:
+                    raise ValueError("branch operators must be nonzero, ordered, and within the weight range")
+                if max_axis is not None:
+                    _cap(word.bit_length(), max_axis, "branch operator width")
+                previous_word, support = word, entry["generators"]
+            else:
+                support = entry
             if type(support) is not list:
                 raise ValueError("membership supports must be lists")
             indices += len(support)

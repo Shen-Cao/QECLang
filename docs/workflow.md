@@ -32,6 +32,7 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 | `css.import_witness` | `css` → `witness` | `certificate` and optional `origin`: verify a supplied certificate on this presentation |
 | `css.rebase_witness` | source `css`, target `css`, `witness` → `witness` | `x_forward`, `x_reverse`, `z_forward`, `z_reverse`: check two-way generator inclusions and rebind the unchanged words |
 | `css.exclude` | `css` → `exclusion` | `sector`, a positive weight `through`, and `max_steps` select a bounded exclusion or counterexample search |
+| `css.exclude_sparse` | `css` → `exclusion` | The same weight and work inputs select syndrome-guided branching. Optional `permutations` propose physical symmetries for the reader to verify. |
 | `css.combine_distance` | `css`, `exclusion`, `witness` → `distance_claim` | Empty parameters; combine independently verified, source-matched lower and upper premises |
 | `css.full_distance` | `css`, X and Z `distance_claim` → `distance_claim` | Empty parameters; combine checked finite sector intervals using the CSS distance identity |
 | `css.import_exclusion` | `css` → `exclusion` | `record`, optional `origin`; verify a supplied complete exclusion against the source |
@@ -260,6 +261,12 @@ witnesses in both sectors. See [low-weight certificates](low_weight.md) for
 the assumptions, degenerate cases and resource budgets.
 
 ## Transporting a checked finite distance interval
+
+The [sparse branch certificate](syndrome_branch.md) is also an `exclusion`
+artifact. Imported branch evidence and evidence from `css.exclude_sparse`
+use the same interval joins and archive operations. The reader checks the
+declared site permutations against the ordered source's X and Z row
+multisets and regenerates coverage under its own work allowance.
 
 `css.import_exclusion` takes a positive CSS presentation and a complete
 low-weight exclusion record. Its optional `origin` names a bundle and node.

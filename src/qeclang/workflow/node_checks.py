@@ -50,7 +50,7 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
     if node.op in BASED_RELATIONS or node.op in ('css.transport', 'lift.css', 'css.rebase_witness', 'css.transport_distance'):
         reader.charge('relation_checks')
     is_witness = node.result_type == 'witness'
-    if (is_witness or node.op in ('css.exclude', 'css.import_exclusion', 'css.witness_distance') or
+    if (is_witness or node.op in ('css.exclude', 'css.exclude_sparse', 'css.import_exclusion', 'css.witness_distance') or
             (node.op == 'lift.parameters' and node.params['record_operations'] and value['status'] == 'exact')):
         reader.charge('certificates')
     if node.op == 'css.literal':
@@ -69,7 +69,7 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
     elif node.op == 'css.distance':
         _distance_binding(value, args[0], node)
         reported.append(node.id)
-    elif node.op in ('css.exclude', 'css.import_exclusion'):
+    elif node.op in ('css.exclude', 'css.exclude_sparse', 'css.import_exclusion'):
         fact = inspect_exclusion(node, args[0], value, key, reader)
         if fact is not None:
             claims.append(fact)

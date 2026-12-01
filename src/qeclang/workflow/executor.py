@@ -42,7 +42,7 @@ def _evidence(op, args, params, value, ledger, verify):
         return {'assurance': 'producer_computed' if value['status'] == 'exact' else 'unavailable',
                 'scope': 'instance', 'predicate': 'logical_dimension', 'analysis_status': value['status'],
                 'source': value['construction_fingerprint'], 'value': value['k'], 'method': value['method']}
-    if op in ('css.exclude', 'css.import_exclusion'):
+    if op in ('css.exclude', 'css.exclude_sparse', 'css.import_exclusion'):
         assurance = 'independently_checked' if op == 'css.import_exclusion' else 'producer_computed'
         return {'assurance': assurance, 'scope': 'instance', 'source': value['source'],
                 'sector': value['sector'], 'analysis_status': value['status'], 'claim': value['claim']}

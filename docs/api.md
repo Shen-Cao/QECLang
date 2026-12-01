@@ -164,6 +164,11 @@ to `study-audit` to request stronger lower bounds. For a requested maximum
 of four or more, assessment caps each search below its best checked upper
 witness. The attempt records give the weight and work allowance actually used.
 
+`AssessmentLimits(exclusion_method='syndrome_branch')` selects branching
+on violated sparse check rows. `qeclang assess` accepts a JSON list of
+physical site permutations with `--site-permutations`. The published
+bicycle audit derives its two cyclic translations with `--use-translations`.
+
 `qeclang.io` stores `qeclang.code.v1` JSON with explicit `n`, kind, name,
 support lists, phases, and optional subsystem sector. It retains generator
 order and redundant checks. Loading validates the code and applies file,

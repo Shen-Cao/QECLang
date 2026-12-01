@@ -166,5 +166,16 @@ or time. A verified result concerns only this convention, not reported k/d.
     return BBConventionCheck("verified", meter.used, None, case.id)
 
 
-__all__ = ["PUBLISHED_BB_SCHEMA", "PUBLISHED_BB_SOURCE", "PublishedBBCase", "BBConventionCheck",
+def bb_translations(identifier):
+    """One-step x and y translations on both physical blocks, old site to new."""
+    ell, m = bb_case(identifier).orders
+    size = ell * m
+    result = []
+    for di, dj in ((1, 0), (0, 1)):
+        block = [((i+di) % ell)*m + (j+dj) % m for i in range(ell) for j in range(m)]
+        result.append(block + [size + site for site in block])
+    return result
+
+
+__all__ = ["PUBLISHED_BB_SCHEMA", "PUBLISHED_BB_SOURCE", "PublishedBBCase", "BBConventionCheck", "bb_translations",
            "published_bb_cases", "bb_case", "build_published_bb", "check_published_bb_convention"]

@@ -7,6 +7,7 @@ from qeclang.codes import CSSCode
 from qeclang.io import to_dict
 from qeclang.workflow import ExecutionLimits, InspectionLimits, Program, execute, inspect_run
 from qeclang.workflow.json_input import JSONLimitExceeded
+from qeclang.workflow.low_weight_payload import LowWeightPayloadLimitExceeded, permutation_entries
 from .assessment_proofs import EvidenceFailure, checked_ranks, exclusion_attempts, initial_uppers, supplied_uppers
 
 SCHEMA = 'qeclang.css_assessment.v1'
@@ -36,6 +37,7 @@ class AssessmentLimits:
         max_candidates=0, max_exclusion_steps=0, max_rank_steps=0, max_basis_bits=0))
     inspection: InspectionLimits = field(default_factory=InspectionLimits)
     exclusion_through: int = 3
+    exclusion_method: str = 'syndrome_classes'
 
     def __post_init__(self):
         for name in ('max_axis', 'max_matrix_bits', 'max_rank_bits', 'max_rank_rows', 'max_basis_bits',
@@ -48,6 +50,8 @@ class AssessmentLimits:
         if (type(self.exclusion_through) is not int or self.exclusion_through < 1
                 or self.exclusion_through.bit_length() > 4096):
             raise ValueError('exclusion_through must be a positive portable integer')
+        if self.exclusion_method not in ('syndrome_classes', 'syndrome_branch'):
+            raise ValueError('unknown exclusion_method')
 
 
 def _base(code, limits):
@@ -126,7 +130,7 @@ def _checked_intervals(result):
         result['assurance'] = 'independently_checked_sector_interval'
 
 
-def assess_css(code: CSSCode, *, limits=AssessmentLimits(), upper_witnesses=None) -> dict:
+def assess_css(code: CSSCode, *, limits=AssessmentLimits(), upper_witnesses=None, site_permutations=None) -> dict:
     """Prepare native evidence, execute an explicit program, and inspect its claims.
 
     Initial logical representatives supply independently verified upper witnesses.
@@ -157,6 +161,13 @@ def assess_css(code: CSSCode, *, limits=AssessmentLimits(), upper_witnesses=None
     result['work']['input_matrix_bits'] = (mx+mz)*n + mx*mz
     if max(n, mx, mz) > limits.max_axis or result['work']['input_matrix_bits'] > limits.max_matrix_bits:
         return _refuse(result, 'input', 'packed axes or validation payload exceed limits', status='budget_exhausted')
+    permutations = [] if site_permutations is None else site_permutations
+    if type(permutations) is not list or (permutations and limits.exclusion_method != 'syndrome_branch'):
+        raise ValueError('site permutations require a JSON array and the syndrome_branch method')
+    try:
+        permutation_entries(permutations, width=n, max_indices=limits.max_exclusion_indices)
+    except LowWeightPayloadLimitExceeded as error:
+        return _refuse(result, 'symmetry_admission', str(error), status='budget_exhausted')
     if any((x & z).bit_count() % 2 for x in code.hx.rows for z in code.hz.rows):
         raise ValueError('input CSS checks do not commute')
     result['source'] = presentation_fingerprint(code)
@@ -183,7 +194,7 @@ def assess_css(code: CSSCode, *, limits=AssessmentLimits(), upper_witnesses=None
             initial_uppers(code, result)
         elif not upper_witnesses:
             return _refuse(result, 'supplied_upper', 'no logical upper witnesses were supplied')
-        exclusion_attempts(code, limits, result)
+        exclusion_attempts(code, limits, result, permutations=permutations)
     except JSONLimitExceeded as error:
         return _refuse(result, 'supplied_upper', str(error), status='budget_exhausted')
     except EvidenceFailure as error:
