@@ -1,0 +1,28 @@
+\subsection{A finite bicycle code at distance six}
+For a physical region $R$, let $E_R$ embed its coordinates in the full
+qubit basis. A pure-sector logical supported in $R$ is an $E_Rv$ with
+$v\in\ker(HE_R)$ and $E_Rv\notin S$. Membership must be tested against
+the full stabilizer space $S$, since a sum of generators can cancel every
+site outside $R$. Enumerating the regional kernel gives a global distance
+upper bound as soon as one such logical is verified. A small region can
+miss other logicals, so the global lower bound needs a separate argument.
+
+Consider the 72-qubit bicycle code in Table~3 of Bravyi et
+al.~\cite{bravyi2024}. Over $\F[C_6\times C_6]$ its supports are
+$A=x^3+y+y^2$ and $B=y^3+x+x^2$, with $H_X=[A\mid B]$ and
+$H_Z=[B^T\mid A^T]$. The lifted-product representation takes $A$ and
+$B^*$ as its two scalar seeds. Comparing every expanded row with the
+paper's coordinate formula checks the two blocks and the transpose signs.
+Both binary check matrices have certified rank 30.
+
+The X search on the left block and the Z search on the right each have
+a 12-dimensional regional kernel. Visiting its $2^{12}-1$ nonzero
+vectors supplies weight-six witnesses, independently checked by syndrome
+and odd dual pairing. Globally, the half-support table distinguishes
+all $1+72+\binom{72}{2}=2629$ small syndromes in each sector. No
+weight-three support collides with a small syndrome. These checks exclude
+all nontrivial weights through five, hence $d_X=d_Z=d=6$.
+At this blocklength the bicycle code encodes 12 logical qubits with
+weight-six checks. The $6\times6$ toric code encodes two at the same
+distance with weight-four checks. These are code-space and measurement
+incidence comparisons on finite instances.
