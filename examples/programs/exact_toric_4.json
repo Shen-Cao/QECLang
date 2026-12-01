@@ -1,0 +1,155 @@
+{
+  "schema": "qeclang.program.v1",
+  "nodes": [
+    {
+      "id": "code",
+      "op": "css.literal",
+      "inputs": [],
+      "params": {
+        "code": {
+          "schema": "qeclang.code.v1",
+          "n": 32,
+          "name": "toric 4x4",
+          "kind": "css",
+          "hx": [
+            [0, 4, 16, 19],
+            [1, 5, 16, 17],
+            [2, 6, 17, 18],
+            [3, 7, 18, 19],
+            [4, 8, 20, 23],
+            [5, 9, 20, 21],
+            [6, 10, 21, 22],
+            [7, 11, 22, 23],
+            [8, 12, 24, 27],
+            [9, 13, 24, 25],
+            [10, 14, 25, 26],
+            [11, 15, 26, 27],
+            [0, 12, 28, 31],
+            [1, 13, 28, 29],
+            [2, 14, 29, 30],
+            [3, 15, 30, 31]
+          ],
+          "hz": [
+            [0, 1, 16, 28],
+            [1, 2, 17, 29],
+            [2, 3, 18, 30],
+            [0, 3, 19, 31],
+            [4, 5, 16, 20],
+            [5, 6, 17, 21],
+            [6, 7, 18, 22],
+            [4, 7, 19, 23],
+            [8, 9, 20, 24],
+            [9, 10, 21, 25],
+            [10, 11, 22, 26],
+            [8, 11, 23, 27],
+            [12, 13, 24, 28],
+            [13, 14, 25, 29],
+            [14, 15, 26, 30],
+            [12, 15, 27, 31]
+          ]
+        }
+      }
+    },
+    {
+      "id": "x_exclusion",
+      "op": "css.exclude",
+      "inputs": [
+        "code"
+      ],
+      "params": {
+        "sector": "x",
+        "through": 3,
+        "max_steps": 100000
+      }
+    },
+    {
+      "id": "x_report",
+      "op": "css.distance",
+      "inputs": [
+        "code"
+      ],
+      "params": {
+        "sector": "x",
+        "max_weight": 0,
+        "max_candidates": 0
+      }
+    },
+    {
+      "id": "x_upper",
+      "op": "css.witness",
+      "inputs": [
+        "code",
+        "x_report"
+      ],
+      "params": {}
+    },
+    {
+      "id": "x_distance",
+      "op": "css.combine_distance",
+      "inputs": [
+        "code",
+        "x_exclusion",
+        "x_upper"
+      ],
+      "params": {}
+    },
+    {
+      "id": "z_exclusion",
+      "op": "css.exclude",
+      "inputs": [
+        "code"
+      ],
+      "params": {
+        "sector": "z",
+        "through": 3,
+        "max_steps": 100000
+      }
+    },
+    {
+      "id": "z_report",
+      "op": "css.distance",
+      "inputs": [
+        "code"
+      ],
+      "params": {
+        "sector": "z",
+        "max_weight": 0,
+        "max_candidates": 0
+      }
+    },
+    {
+      "id": "z_upper",
+      "op": "css.witness",
+      "inputs": [
+        "code",
+        "z_report"
+      ],
+      "params": {}
+    },
+    {
+      "id": "z_distance",
+      "op": "css.combine_distance",
+      "inputs": [
+        "code",
+        "z_exclusion",
+        "z_upper"
+      ],
+      "params": {}
+    },
+    {
+      "id": "distance",
+      "op": "css.full_distance",
+      "inputs": [
+        "code",
+        "x_distance",
+        "z_distance"
+      ],
+      "params": {}
+    }
+  ],
+  "outputs": [
+    "x_distance",
+    "z_distance",
+    "distance"
+  ]
+}
