@@ -28,11 +28,13 @@ toric code](low_weight_three.md).
 
 A [39-trial structured study](study_audit.md) now compares stored bounds with
 fresh rank and distance evidence and checks them against an exhaustive oracle.
-The 39 trials contain 28 distinct seed descriptions. Their fingerprints alone
-cannot determine how many are related by coordinate changes.
+The 39 trials contain 28 distinct seed descriptions, grouped into seven
+orbits under common cyclic automorphisms and independent translations.
+On these small inputs, direct assessment finished sooner even though reusing
+the anchor proofs reduced exclusion production. [Orbit comparison](cyclic_affine.md).
 
-1. **Recognize equivalent cyclic constructions before repeated analysis.** Determine which scalar seed pairs differ by cyclic translations and a common automorphism of the cyclic group. Recover the physical qubit and generator maps, verify them, and measure their cost relative to direct distance assessment.
-2. **Measure the cost of larger distance certificates.** A dense set of syndrome classes can require quadratically many triple memberships. Compare proof size and checking work with direct support enumeration before extending this format to higher weights.
+1. **Extend exclusion by splitting supports into two parts.** Split a weight bound into two integers differing by at most one. Compare syndromes for supports up to those two sizes, bound table storage, and check every required stabilizer membership, including overlapping subsets and degenerate codes.
+2. **Measure evidence on published bivariate bicycle codes.** Reconstruct published seeds with explicit block and shift conventions. Check their ranks independently and compare locally derived sector intervals with the published distance statements. Distinguish exact values from each source's upper bounds.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
