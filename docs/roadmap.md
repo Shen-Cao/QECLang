@@ -33,8 +33,12 @@ orbits under common cyclic automorphisms and independent translations.
 On these small inputs, direct assessment finished sooner even though reusing
 the anchor proofs reduced exclusion production. [Orbit comparison](cyclic_affine.md).
 
-1. **Extend exclusion by splitting supports into two parts.** Split a weight bound into two integers differing by at most one. Compare syndromes for supports up to those two sizes, bound table storage, and check every required stabilizer membership, including overlapping subsets and degenerate codes.
-2. **Measure evidence on published bivariate bicycle codes.** Reconstruct published seeds with explicit block and shift conventions. Check their ranks independently and compare locally derived sector intervals with the published distance statements. Distinguish exact values from each source's upper bounds.
+The [half-support exclusion](half_support_exclusion.md) supplies checked global
+lower bounds above three. On periodic square lattices with 50 and 72 sites,
+the lower bounds meet weight-five and weight-six logical witnesses respectively.
+
+1. **Measure evidence on published bivariate bicycle codes.** Reconstruct published seeds with explicit block and shift conventions. Search for logical upper witnesses supported inside a chosen physical block, check both ranks independently, and compare global sector intervals with the published distance statements.
+2. **Formalize the half-support criterion.** Relate a residual syndrome to a split of a finite physical vector in Lean, and prove that the representative membership conditions suffice even when supports overlap. Keep the mathematical theorem and its executable record interface explicit.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
