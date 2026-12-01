@@ -26,7 +26,12 @@ separately in the [distance reuse example](distance_reuse.md). Independent
 weight-three exclusions now support [exact distance four on the 32-qubit
 toric code](low_weight_three.md).
 
-1. **Evaluate decisions in a structured search.** Compare the quality of distance intervals obtained under equal work allowances on held-out family parameters. Count rediscoveries, failed comparisons and intervals that remain open. The [finite qLDPC comparison](qldpc_comparison.md) and [permutation evaluation](css_permutation.md) supply correctness controls for this experiment.
+A [39-trial structured study](study_audit.md) now compares stored bounds with
+fresh rank and distance evidence and checks them against an exhaustive oracle.
+The 39 trials contain 28 distinct seed descriptions. Their fingerprints alone
+cannot determine how many are related by coordinate changes.
+
+1. **Recognize equivalent cyclic constructions before repeated analysis.** Determine which scalar seed pairs differ by cyclic translations and a common automorphism of the cyclic group. Recover the physical qubit and generator maps, verify them, and measure their cost relative to direct distance assessment.
 2. **Measure the cost of larger distance certificates.** A dense set of syndrome classes can require quadratically many triple memberships. Compare proof size and checking work with direct support enumeration before extending this format to higher weights.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
