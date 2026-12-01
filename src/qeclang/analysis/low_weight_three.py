@@ -59,21 +59,24 @@ def producer_targets_three(incidence, meter):
 def reader_targets_three(incidence, meter):
     """Regenerate complete coverage using (a,c) and a linear pending buffer.
 
-    Per-first-class sorting yields the producer's lexicographic (a,b,c) order;
-    this traversal never invokes the producer or stores all triples.
+    An ordered second-index scan yields lexicographic (a,b,c) order in total
+    quadratic class work. Empty buffers skip that scan. This traversal never
+    invokes the producer or stores all triples.
     """
     yield from reader_targets(incidence, 2, meter)
     keys, representatives, positions = _class_keys(incidence, meter)
     for first in range(len(keys)):
         meter.charge()
-        pending = []
+        pending = {}
         for third in range(first + 1, len(keys)):
             meter.charge()
             second = positions.get(keys[first] ^ keys[third])
             if second is not None and first < second < third:
-                pending.append((second, third))
-        meter.charge(len(pending) * max(1, len(pending).bit_length()))
-        pending.sort()
-        for second, third in pending:
-            meter.charge()
-            yield representatives[first], representatives[second], representatives[third]
+                pending[second] = third
+        if pending:
+            meter.charge(len(keys) - first - 1)
+            for second in range(first + 1, len(keys)):
+                third = pending.get(second)
+                if third is not None:
+                    meter.charge()
+                    yield representatives[first], representatives[second], representatives[third]

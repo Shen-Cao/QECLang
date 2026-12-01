@@ -94,3 +94,6 @@ def test_quadratic_membership_count_survives_artifact_and_workflow_import():
                        claim=dict(portable['claim'], through=through))
         with pytest.raises(ValueError, match='schema'):
             _import_program(source, changed)
+    overlong = dict(portable, memberships=[[]] * (width + 35 + 1))
+    with pytest.raises(ValueError, match='membership row count'):
+        _import_program(source, overlong)
