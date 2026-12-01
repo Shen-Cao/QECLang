@@ -168,3 +168,30 @@ def test_scope_order_and_input_caps_precede_serialization(monkeypatch):
     for value in (-1, True, 1.5):
         with pytest.raises(ValueError):
             AffineLimits(max_steps=value)
+
+
+def test_supplied_action_rejects_nondata_keys_before_hashing_them_again():
+    source = scalar(3, (0,), (1,))
+    class Key:
+        used = False
+        def __hash__(self):
+            if self.used:
+                raise AssertionError("action reader hashed a non-data object")
+            self.used = True
+            return 7
+    action = {Key(): 1, "shift_a": 0, "shift_b": 0}
+    assert check_cyclic_action(source, source, action)["status"] == "invalid_action"
+
+
+def test_sector_support_sizes_separate_orbits_without_search_or_keys(monkeypatch):
+    import qeclang.constructions.cyclic_affine as module
+
+    source = scalar(7, (0, 1, 3), (0, 2))
+    target = scalar(7, (0, 2), (0, 1, 3))
+    monkeypatch.setattr(module, "_canonical", lambda *args: pytest.fail("size invariant ran a search"))
+    result = compare_cyclic(source, target, limits=AffineLimits(max_steps=0))
+    assert result["status"] == "different_orbits" and result["reason"] == "support_size_mismatch"
+    assert result["steps"] == result["source_steps"] == result["target_steps"] == 0
+    assert result["order"] == 7 and result["source"] and result["target"]
+    assert result["source_key"] is result["target_key"] is result["action"] is None
+    assert result["source_canonical"] is result["target_canonical"] is None

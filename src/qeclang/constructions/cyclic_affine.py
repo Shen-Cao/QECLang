@@ -164,7 +164,8 @@ def _key(order, normal):
 
 
 def _action(action, order, work):
-    if type(action) is not dict or set(action) != {"unit", "shift_a", "shift_b"}:
+    if (type(action) is not dict or len(action) != 3 or any(type(key) is not str for key in action)
+            or set(action) != {"unit", "shift_a", "shift_b"}):
         raise ValueError("affine action requires unit, shift_a, shift_b")
     if any(type(value) is not int or not 0 <= value < order for value in action.values()):
         raise ValueError("affine action values must be canonical integer residues")
@@ -252,7 +253,8 @@ def compare_cyclic(source, target, *, limits=AffineLimits()):
 
     One arithmetic budget is shared across both normal forms and final checking.
     Refusal withholds all canonical keys/forms and positive action evidence.
-    Different orders are different orbits without a unit scan.
+    Different orders or sector-specific support sizes separate the orbits
+    without a unit scan.
     """
     work = _Work(limits)
     result = {"schema": "qeclang.cyclic_affine.comparison.v1", "scope": SCOPE, "source": None,
@@ -264,6 +266,9 @@ def compare_cyclic(source, target, *, limits=AffineLimits()):
         result.update(source=fingerprint(source), target=fingerprint(target))
         if left != right:
             result.update(status="different_orbits", reason="cyclic_order_mismatch")
+        elif any(len(old.rows[0][0].terms) != len(new.rows[0][0].terms)
+                 for old, new in ((source.a, target.a), (source.b, target.b))):
+            result.update(order=left, status="different_orbits", reason="support_size_mismatch")
         else:
             result["order"] = left
             start = work.steps
