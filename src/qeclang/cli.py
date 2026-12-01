@@ -71,6 +71,8 @@ def main(argv=None):
         return cli_catalog.run(args)
     if args.command == 'archive':
         return cli_archive.run(args)
+    if args.command == 'study-audit':
+        return cli_study.audit(args)
     if args.command == "run":
         return cli_workflow.run(args)
     try:

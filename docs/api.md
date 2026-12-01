@@ -142,6 +142,12 @@ basis and does not synthesize an encoder circuit.
 
 ## Interchange and reproducibility
 
+`qeclang.experiments.study_audit.audit_trial(path, trial)` reassesses a saved
+scalar cyclic proposal. Its `lowering` record binds the seed to the ordered
+checks. The `assessment` contains the independently checked code claims.
+`comparison` relates them to the original producer's ranks and sector
+intervals. [Study audit protocol](study_audit.md).
+
 `qeclang.io` stores `qeclang.code.v1` JSON with explicit `n`, kind, name,
 support lists, phases, and optional subsystem sector. It retains generator
 order and redundant checks. Loading validates the code and applies file,

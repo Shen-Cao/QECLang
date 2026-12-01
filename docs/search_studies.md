@@ -22,6 +22,12 @@ the same request performs no additional trials; a target below the completed
 count leaves completed work intact. `max_trials` caps the total. There is no
 network access, automatic publication, or execution of generated programs.
 
+Use `qeclang study-audit DATABASE --trial N` to reassess a saved candidate in
+a read-only snapshot. It compares the stored ranks, logical dimension, and
+sector distances with checked evidence on the reconstructed presentation.
+Trial numbers start at zero. The [study audit protocol](study_audit.md)
+describes the interpretation of compatible intervals and budget refusals.
+
 ## Proposals and resumption
 
 Each trial derives its RNG seed from the configured integer seed, trial index,

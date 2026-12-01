@@ -4,6 +4,9 @@ from dataclasses import asdict
 from qeclang.experiments.study import StudyConfig, read_study, run_study
 from qeclang.cli_structured import add_analysis_arguments, analysis_options
 
+_AUDIT_LIMITS = ('max_axis', 'max_matrix_bits', 'max_rank_bits', 'max_rank_rows', 'max_basis_bits',
+                 'max_exclusion_steps', 'max_exclusion_bits', 'max_exclusion_indices')
+
 
 def register(commands):
     command = commands.add_parser("study", help="resume a bounded structured search to a total trial count")
@@ -20,6 +23,13 @@ def register(commands):
     command.add_argument("--max-distance-n", type=int, default=128)
     inspect = commands.add_parser("study-results", help="read completed study results without mutation")
     inspect.add_argument("database")
+    audit = commands.add_parser("study-audit", help="independently check a saved scalar cyclic trial")
+    audit.add_argument("database")
+    audit.add_argument("--trial", required=True, type=int, help="zero-based trial index")
+    audit.add_argument("--max-input-bytes", type=int, default=4_000_000)
+    audit.add_argument("--max-lift-comparison-units", type=int, default=1_000_000)
+    for name in _AUDIT_LIMITS:
+        audit.add_argument('--' + name.replace('_', '-'), type=int)
 
 
 def run(args):
@@ -30,3 +40,26 @@ def run(args):
                          **analysis_options(args), max_weight=args.max_weight,
                          max_candidates=args.max_candidates, max_distance_n=args.max_distance_n)
     return asdict(run_study(args.database, config, target_trials=args.trials))
+
+
+def audit(args):
+    import json
+    import sqlite3
+    from qeclang.experiments.assessment import AssessmentLimits
+    from qeclang.experiments.study_audit import audit_trial
+    from qeclang.experiments.study_trial import StudyTrialNotFound
+    from qeclang.workflow.json_input import JSONLimitExceeded
+
+    try:
+        options = {name: getattr(args, name) for name in _AUDIT_LIMITS if getattr(args, name) is not None}
+        result = audit_trial(args.database, args.trial, limits=AssessmentLimits(**options),
+                             max_input_bytes=args.max_input_bytes,
+                             max_lift_comparison_units=args.max_lift_comparison_units)
+    except JSONLimitExceeded as error:
+        result = {'status': 'budget_exhausted', 'reason': str(error)}
+    except StudyTrialNotFound as error:
+        result = {'status': 'not_found', 'reason': str(error)}
+    except (ValueError, TypeError, KeyError, OSError, sqlite3.Error) as error:
+        result = {'status': 'invalid_request', 'reason': str(error)}
+    print(json.dumps(result, sort_keys=True, allow_nan=False))
+    return 0 if result['status'] == 'consistent' else 2

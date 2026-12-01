@@ -163,6 +163,7 @@ python examples/sparse_lifted.py
 python examples/family_analysis.py --manifest results/family.json
 qeclang family results/family.json --lift 31 --backend abelian
 qeclang study results/study.sqlite3 --trials 20 --strategy mutate --seed 7
+qeclang study-audit results/study.sqlite3 --trial 0 > results/trial-0-audit.json
 ```
 
 See [decoding methods](docs/decoding.md) for iterative decoder assumptions and

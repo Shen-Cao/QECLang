@@ -29,9 +29,15 @@ def read_trial(path, trial, *, max_bytes):
     meta_from = f'FROM metadata WHERE key IN ({placeholders}) LIMIT 6'
     with closing(connect(path, readonly=True)) as db:
         db.execute('BEGIN')
-        sizes = dict(db.execute('SELECT key,length(CAST(value AS BLOB)) ' + meta_from, _META))
-        if set(sizes) != set(_META) or any(type(size) is not int for size in sizes.values()):
-            raise ValueError('study metadata is incomplete')
+        tables = db.execute("""SELECT name FROM main.sqlite_master WHERE type='table'
+            AND upper(substr(ltrim(sql),1,12))='CREATE TABLE'
+            AND name IN ('metadata','trials','evaluations')""").fetchall()
+        if len(tables) != 3:
+            raise ValueError('study snapshot requires physical metadata, trials and evaluations tables')
+        cells = db.execute('SELECT key,length(CAST(value AS BLOB)) ' + meta_from, _META).fetchall()
+        sizes = dict(cells)
+        if len(cells) != len(_META) or set(sizes) != set(_META) or any(type(s) is not int for s in sizes.values()):
+            raise ValueError('study metadata must contain each required key exactly once')
         lengths = ','.join(f'length(CAST({column} AS BLOB))' for column in _COLUMNS)
         selected = db.execute(f'SELECT {lengths} {_FROM} LIMIT 2', (trial,)).fetchall()
         if not selected:
@@ -63,6 +69,8 @@ def read_trial(path, trial, *, max_bytes):
     if (type(evaluation) is not dict or type(evaluation.get('parameters')) is not dict
             or evaluation['parameters'].get('construction_fingerprint') != fingerprint):
         raise ValueError('reported evaluation belongs to a different construction')
+    if evaluation['parameters'].get('method') != config.backend:
+        raise ValueError('reported parameter method differs from the saved evaluation configuration')
     if type(construction) is not dict or construction.get('orders') != [config.lift] or type(proposal) is not dict:
         raise ValueError('expected a saved scalar cyclic proposal')
     for side in ('a', 'b'):
