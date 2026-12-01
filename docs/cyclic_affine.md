@@ -87,6 +87,8 @@ The package and driver are recoverable from commit `dbed10a`. The run used sourc
 
 All 28 descriptions normalized to **seven restricted orbits**, independently confirmed by 4,330 exhaustive small-action checks. The 25 positive-logical descriptions used six anchor assessments and 19 checked distance reuses. The three zero-logical descriptions used one anchor and two checked relations, without finite-distance archives. All reused exact distances agreed with the finite-set oracle. Six archive bundles retained 104,564 canonical bytes.
 
+Grouping reported 3,701 symbolic steps; the subsequent pair-discovery calls reported another 6,235. All 21 physical relations passed an extra independent generator check and carried 444 singleton coefficient indices in total. Physical export rechecks the symbolic action and both regular lowerings under its own declared limits; a canonicalization count alone does not describe that work.
+
 Across all descriptions, direct assessment produced and verified 56 rank records and 50 initial logical witnesses, with 100 exclusion attempts and 10,590 exclusion-production units. Anchor assessment used 14 rank records, 12 initial witnesses, 24 exclusion attempts, and 2,652 production units. Reuse performed no new distance enumeration, exclusion production, or logical-basis preparation, but still consumed 4,628 exclusion-verification units and 7,980 interval-transport units during execution. Independent inspection consumed another 2,314 and 7,980 respectively. These counters have different meanings and are not interchangeable measures of cost.
 
 The following are aggregate timings from one fixed-order, in-process run, not repeated performance estimates:
