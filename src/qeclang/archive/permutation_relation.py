@@ -1,4 +1,4 @@
-"""Bounded admission and orientation of explicit CSS pair-search reports.
+"""Bounded admission and orientation of explicit CSS metric relations.
 
 Historical counters and the producer's decision are not mathematical assurance.
 This helper binds presentations and checks syntax; the emitted workflow must
@@ -12,6 +12,8 @@ from qeclang.workflow.row_equivalence import validate_map_supports
 from .protocol import EvidenceStoreLimitExceeded, validate_key
 
 PAIR_SCHEMA = "qeclang.css_permutation.v1"
+METRIC_SCHEMA = "qeclang.css_metric_relation.v1"
+_METRIC_FIELDS = frozenset(("schema", "source", "target", "permutation", "maps"))
 PAIR_SCOPE = "positive_binary_css_fixed_sector_site_permutations"
 _FIELDS = frozenset(("schema", "scope", "source", "target", "status", "permutation", "maps",
                     "nodes", "steps", "leaf_tests", "map_indices", "complete_in_scope",
@@ -26,12 +28,16 @@ def _counter(value):
         raise ValueError("pair-report counters and limit hints must be nonnegative integers")
 
 
-def admit_pair_report(report, target, limits):
-    """Check an entire report under caller policies before any archive read."""
+def _json_admission(report, limits):
     reader = limits.inspection.artifacts
     policy = JSONLimits(**{item.name: min(getattr(limits.program, item.name), getattr(reader, item.name))
                            for item in fields(JSONLimits)})
     validate_json_data(report, limits=policy)
+
+
+def admit_pair_report(report, target, limits):
+    """Check an entire report under caller policies before any archive read."""
+    _json_admission(report, limits)
     if type(report) is not dict or len(report) != len(_FIELDS) or set(report) != _FIELDS:
         raise ValueError("pair report fields do not match qeclang.css_permutation.v1")
     if report["schema"] != PAIR_SCHEMA or report["scope"] != PAIR_SCOPE:
@@ -39,10 +45,6 @@ def admit_pair_report(report, target, limits):
     if (report["status"] != "verified" or report["complete_in_scope"] is not True
             or report["exhaustive"] is not False):
         raise ValueError("distance reuse requires a verified positive pair decision")
-    validate_key(report["source"])
-    validate_key(report["target"])
-    if presentation_fingerprint(target) not in (report["source"], report["target"]):
-        raise ValueError("pair report is not bound to the actual reuse target")
     if type(report["reason"]) is not str or not report["reason"]:
         raise ValueError("pair report requires a textual decision explanation")
     for key in ("nodes", "steps", "leaf_tests", "map_indices"):
@@ -52,18 +54,35 @@ def admit_pair_report(report, target, limits):
         raise ValueError("pair report has invalid historical limit fields")
     for value in hints.values():
         _counter(value)
+    _admit_mapping(report, target, limits)
+
+
+def admit_metric_relation(report, target, limits):
+    """Admit algorithm-independent relation syntax, without trusting equations."""
+    _json_admission(report, limits)
+    if (type(report) is not dict or set(report) != _METRIC_FIELDS
+            or report["schema"] != METRIC_SCHEMA):
+        raise ValueError("metric relation fields do not match qeclang.css_metric_relation.v1")
+    _admit_mapping(report, target, limits)
+
+
+def _admit_mapping(report, target, limits):
+    validate_key(report["source"])
+    validate_key(report["target"])
+    if presentation_fingerprint(target) not in (report["source"], report["target"]):
+        raise ValueError("metric relation is not bound to the actual reuse target")
     permutation = report["permutation"]
     if (type(permutation) is not list or len(permutation) != target.n
             or any(type(site) is not int or not 0 <= site < target.n for site in permutation)
             or len(set(permutation)) != target.n):
-        raise ValueError("pair report permutation must be a physical-site bijection")
+        raise ValueError("metric relation permutation must be a physical-site bijection")
     maps = report["maps"]
     if (type(maps) is not dict or set(maps) != _MAP_FIELDS
             or any(type(rows) is not list or any(type(row) is not list for row in rows)
                    for rows in maps.values())):
-        raise ValueError("pair report requires four arrays of generator-index supports")
+        raise ValueError("metric relation requires four arrays of generator-index supports")
     if sum(len(row) for rows in maps.values() for row in rows) > limits.program.max_map_entries:
-        raise EvidenceStoreLimitExceeded("pair report exceeds the caller's map-entry budget")
+        raise EvidenceStoreLimitExceeded("metric relation exceeds the caller's map-entry budget")
     validate_map_supports(maps, (len(maps["x_reverse"]), len(maps["z_reverse"])),
                           (len(maps["x_forward"]), len(maps["z_forward"])))
 
@@ -95,4 +114,4 @@ def orient_pair_report(report, source, target, limits):
     return permutation, {key: [list(row) for row in rows] for key, rows in maps.items()}
 
 
-__all__ = ["PAIR_SCHEMA", "admit_pair_report", "orient_pair_report"]
+__all__ = ["PAIR_SCHEMA", "METRIC_SCHEMA", "admit_pair_report", "admit_metric_relation", "orient_pair_report"]

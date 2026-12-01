@@ -14,13 +14,15 @@ from qeclang.workflow.json_input import validate_json_data
 from .bundles import ArchiveLimits, retrieve
 from .protocol import validate_key
 from .reuse import _json_policy, _map_admission, _target_payload
-from .permutation_relation import PAIR_SCHEMA, admit_pair_report, orient_pair_report
+from .permutation_relation import (PAIR_SCHEMA, METRIC_SCHEMA, admit_pair_report,
+                                   admit_metric_relation, orient_pair_report)
 
 
 def _relation_admission(relation, target, limits):
     if (type(relation) is dict and type(relation.get("schema")) is str
-            and relation["schema"] == PAIR_SCHEMA):
-        admit_pair_report(relation, target, limits)
+            and relation["schema"] in (PAIR_SCHEMA, METRIC_SCHEMA)):
+        admit = admit_pair_report if relation["schema"] == PAIR_SCHEMA else admit_metric_relation
+        admit(relation, target, limits)
         return deepcopy(relation)
     validate_json_data(relation, limits=_json_policy(limits))
     if type(relation) is not dict:
@@ -161,9 +163,10 @@ def make_distance_reuse_program(store, key, distance_node, target, relation, *,
     use imported exclusion/witness ancestors, but transported interval ancestry
     is deliberately unsupported. Target relation equations are checked during
     mandatory execution/inspection, not assembly. Origin fields are hints.
-    A verified qeclang.css_permutation.v1 report may supply the relation in
-    either orientation. It expands to a physical permutation followed by
-    generator-space transport; historical counters and verdicts prove neither.
+    A verified qeclang.css_permutation.v1 report or a minimal
+    qeclang.css_metric_relation.v1 record may supply the relation in either
+    orientation. It expands to a physical permutation followed by generator-space
+    transport; supplied declarations and historical verdicts prove neither.
     """
     if not isinstance(limits, ArchiveLimits) or type(allow_prefix) is not bool:
         raise TypeError("distance reuse requires ArchiveLimits and a boolean prefix policy")
@@ -180,7 +183,7 @@ def make_distance_reuse_program(store, key, distance_node, target, relation, *,
     if source.n != target.n:
         raise ValueError("distance transport requires identical physical coordinate width")
     pair = (orient_pair_report(relation, source, target, limits)
-            if relation.get("schema") == PAIR_SCHEMA else None)
+            if relation.get("schema") in (PAIR_SCHEMA, METRIC_SCHEMA) else None)
     source_record = describe("css", source, limits=_json_policy(limits))["payload"]
     nodes = [dict(id="source", op="css.literal", inputs=[], params={"code": source_record}),
              dict(id="target", op="css.literal", inputs=[], params={"code": target_record})]

@@ -97,6 +97,13 @@ The generated program retains `permuted_source` explicitly. One interval edge ch
 
 ## Scope, origins, and limits
 
+An explicit `qeclang.css_metric_relation.v1` record can also supply the
+permutation and generator maps. Its `source` and `target` fields identify
+the two packed CSS presentations. For scalar cyclic seeds,
+`qeclang orbit SOURCE.json TARGET.json --emit-relation` derives the maps
+from the action on the two supports. Reuse binds and checks these equations
+in either orientation. [Cyclic affine equivalence](cyclic_affine.md).
+
 The selected source must have a supported native proof join. A raw `css.distance` report is not reusable as an independently checked interval, even when its producer labels it exact. An archive node whose interval was itself obtained by `css.transport_distance` is explicitly refused by this helper, including transported sector parents of a full join. It does not recursively reconstruct arbitrary transport ancestry. Native joins with imported exclusion and upper-witness ancestors are supported.
 
 Lower and upper endpoints are reconstructed from the checked premises, not copied from an assurance label. An interval such as \([3,7]\) remains bounded after transport; it does not become exact. Full Pauli intervals use the minimum of the matching X/Z lower endpoints and the minimum of their upper endpoints.
