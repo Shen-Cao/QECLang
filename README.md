@@ -106,6 +106,8 @@ presentations, returning explicit generator maps where the check lists differ.
 Results distinguish [parameter matches, verified equality and unresolved comparisons](docs/catalog_lookup.md).
 `qeclang catalog recognize CODE.json` searches for an unknown permutation
 of the physical qubits and returns the generator maps for each verified match.
+A [distance reuse program](docs/distance_reuse.md) can use a selected match
+to carry an archived sector or full distance interval to the candidate.
 The [qLDPC comparison](docs/qldpc_comparison.md) reports rank and sector-distance
 checks on the corpus and gives the coordinate conventions used to compare independent constructors.
 

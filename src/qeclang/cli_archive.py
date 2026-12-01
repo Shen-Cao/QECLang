@@ -3,6 +3,8 @@ from dataclasses import replace
 import json
 from pathlib import Path
 
+from .catalog.index import LookupLimitExceeded, select_recognized_pair
+
 
 def register(commands):
     archive = commands.add_parser('archive', help='explicitly publish or read workflow evidence')
@@ -31,7 +33,10 @@ def register(commands):
     distance.add_argument('key')
     distance.add_argument('distance_node')
     distance.add_argument('target', type=Path)
-    distance.add_argument('relation', type=Path, help='declared qubit permutation or bidirectional generator relation')
+    distance.add_argument('relation', type=Path, help='declared metric relation, pair report, or catalog recognition')
+    distance.add_argument('--reference-id', help='select a reported match from a catalog recognition result')
+    distance.add_argument('--max-reference-cases', type=int, default=128,
+                          help='maximum comparisons to inspect when selecting a reference by ID')
 
 
 def run(args):
@@ -66,8 +71,11 @@ def run(args):
                         load_json(args.maps, limits=limits.json), allow_prefix=args.allow_prefix, limits=limits)
             else:
                 from .archive.distance_reuse import make_distance_reuse_program
+                relation = load_json(args.relation, limits=limits.json)
+                if args.reference_id is not None:
+                    relation = select_recognized_pair(relation, args.reference_id, max_cases=args.max_reference_cases)
                 program = make_distance_reuse_program(store, args.key, args.distance_node, target,
-                        load_json(args.relation, limits=limits.json), allow_prefix=args.allow_prefix, limits=limits)
+                        relation, allow_prefix=args.allow_prefix, limits=limits)
             result = program.to_dict()
         else:
             result = retrieve(store, args.key, expected_program=args.expected_program,
@@ -78,7 +86,7 @@ def run(args):
         ok = True
     except ArchiveRefused as exc:
         result = {'status': 'refused', 'inspection': exc.inspection}
-    except (JSONLimitExceeded, EvidenceStoreLimitExceeded) as exc:
+    except (JSONLimitExceeded, EvidenceStoreLimitExceeded, LookupLimitExceeded) as exc:
         result = {'status': 'budget_exhausted', 'reason': str(exc)}
     except KeyError:
         result = {'status': 'not_found'}

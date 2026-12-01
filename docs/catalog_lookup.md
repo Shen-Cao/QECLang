@@ -66,3 +66,10 @@ exhaust its allowance on another. In that case the top-level status is
 `matched` and `complete_in_scope` is false. A complete negative applies to
 this snapshot and this class of transformations. The [permutation
 evaluation](css_permutation.md) describes the algorithm and its finite test cases.
+
+For a candidate that matches an archived reference, pass the recognition JSON
+to `qeclang archive reuse-distance` with `--reference-id ID`. The chosen
+comparison can be used even when other candidates exhausted the search budget.
+The archive binds both presentations, and the generated program checks the
+coordinate permutation and generator equations before transporting a distance
+claim. [Archive example](distance_reuse.md).

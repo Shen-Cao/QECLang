@@ -1,5 +1,6 @@
 """Small bounded comparison index for positive binary CSS codes in fixed coordinates."""
 from dataclasses import asdict, dataclass, replace
+import re
 
 from qeclang.algebra.binary import nonnegative_integer
 from qeclang.analysis.certificate_io import presentation_fingerprint
@@ -174,3 +175,33 @@ def default_index(*, limits=LookupLimits()):
             raise LookupLimitExceeded('reference snapshot exceeds matrix or axis budget')
     return ReferenceIndex(((case.id, build_reference(case.id, max_qubits=limits.max_axis,
                 max_checks=2*limits.max_axis, max_bits=limits.max_matrix_bits)) for case in descriptors), limits=limits)
+
+
+def select_recognized_pair(recognition, identifier, *, max_cases=128):
+    """Select one reported match by ID from an admitted catalog recognition.
+
+    This checks how the pair is attached to the catalog result. A consumer
+    using the relation must check both endpoints and the actual map equations.
+    """
+    maximum = nonnegative_integer(max_cases, 'max_cases')
+    if type(identifier) is not str or not 1 <= len(identifier) <= 128:
+        raise ValueError('selection requires a bounded nonempty reference ID')
+    if (type(recognition) is not dict or recognition.get('schema') != 'qeclang.reference_recognition.v1'
+            or recognition.get('status') != 'matched' or type(recognition.get('comparisons')) is not list):
+        raise ValueError('expected a catalog recognition reporting a match')
+    rows = recognition['comparisons']
+    if len(rows) > maximum:
+        raise LookupLimitExceeded('catalog selection exceeds max_cases')
+    selected = [row for row in rows if type(row) is dict and row.get('id') == identifier]
+    if len(selected) != 1:
+        raise ValueError('reference ID must identify exactly one comparison')
+    row = selected[0]
+    pair = row.get('result')
+    if (type(pair) is not dict or pair.get('schema') != 'qeclang.css_permutation.v1'
+            or pair.get('status') != 'verified'
+            or any(type(pair.get(key)) is not str or not re.fullmatch('[0-9a-f]{64}', pair[key])
+                   for key in ('source', 'target'))
+            or pair.get('source') != recognition.get('query')
+            or pair.get('target') != row.get('target')):
+        raise ValueError('selected comparison must contain a verified pair bound to both catalog endpoints')
+    return pair
