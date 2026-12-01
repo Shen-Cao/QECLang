@@ -89,6 +89,12 @@ Equal row spaces preserve the positive CSS code on fixed physical coordinates, s
 
 Both relation forms preserve sector labels. X/Z exchange, general chain maps, quasi-isomorphisms, arbitrary changes of physical basis, and circuit-performance equivalence are outside this transport contract. Physical distance preservation alone is not a fault-tolerance theorem.
 
+### A discovered permutation and changed generators
+
+The relation argument can also be a `qeclang.css_permutation.v1` pair report claiming `verified`, as returned by `catalog compare`. Both presentation fingerprints must match the actual archived source and requested target, in either orientation. The returned program independently checks the supplied map equations during execution and inspection. For a reverse report the helper inverts the site permutation and swaps the forward/reverse generator maps; it does not run another equivalence search.
+
+The generated program retains `permuted_source` explicitly. One interval edge checks the physical permutation, and a second checks generator-space equality with the target. This avoids pretending that a found qubit permutation also reproduces a different ordered generator presentation. A report's status label and historical search counters are not substitutes for checking its maps.
+
 ## Scope, origins, and limits
 
 The selected source must have a supported native proof join. A raw `css.distance` report is not reusable as an independently checked interval, even when its producer labels it exact. An archive node whose interval was itself obtained by `css.transport_distance` is explicitly refused by this helper, including transported sector parents of a full join. It does not recursively reconstruct arbitrary transport ancestry. Native joins with imported exclusion and upper-witness ancestors are supported.
@@ -110,4 +116,89 @@ qeclang run output/distance-reuse-program.json > output/distance-reuse-run.json
 qeclang run output/distance-reuse-program.json --inspect output/distance-reuse-run.json
 ```
 
-`target.json` uses `qeclang.code.v1` with `kind="css"`. `relation.json` contains one of the two relation forms above. The archive is opened read-only and the command prints a program, not an archive entry. Reader options include `--allow-prefix`, `--max-bundle-bytes`, `--max-reader-exclusion-steps` for low-weight evidence, and `--max-reader-steps` for symbolic rank-proof verification during archive inspection.
+`target.json` uses `qeclang.code.v1` with `kind="css"`. The last file may contain an explicit relation, a pair report, or a catalog recognition result selected with `--reference-id`. The archive is opened read-only and the command prints a program, not an archive entry. Reader options include `--allow-prefix`, `--max-bundle-bytes`, `--max-reader-exclusion-steps` for low-weight evidence, and `--max-reader-steps` for symbolic rank-proof verification during archive inspection.
+
+## CLI handoff from comparison to checked distance
+
+This finite example starts with the existing exact Steane program. The target has independently changed X/Z generators, including zero and redundant rows, followed by a physical permutation known only to the fixture setup. None of the comparison commands receives that planted permutation.
+
+```sh
+mkdir -p output/distance-reuse-demo
+qeclang catalog show steane > output/distance-reuse-demo/source.json
+python - <<'PY'
+import json
+from pathlib import Path
+from qeclang.algebra import BinaryMatrix
+from qeclang.codes import CSSCode
+from qeclang.io import from_dict, to_dict
+from qeclang.transforms import permute_qubits
+folder = Path("output/distance-reuse-demo")
+source = from_dict(json.loads((folder / "source.json").read_text()))
+a, b, c = source.hx.rows
+changed = CSSCode(BinaryMatrix((b ^ c, a, c, a ^ b, 0), 7),
+                  BinaryMatrix((c, a ^ c, a ^ b, b, 0, c), 7))
+target = permute_qubits(changed, [2, 5, 1, 6, 0, 4, 3])
+(folder / "target.json").write_text(json.dumps(to_dict(target)) + "\n")
+PY
+qeclang run examples/programs/exact_steane.json > output/distance-reuse-demo/source-run.json
+qeclang archive put output/distance-reuse-demo/evidence.sqlite \
+  examples/programs/exact_steane.json output/distance-reuse-demo/source-run.json \
+  > output/distance-reuse-demo/receipt.json
+bundle_key=$(python -c 'import json; print(json.load(open("output/distance-reuse-demo/receipt.json"))["bundle_id"])')
+
+qeclang catalog compare output/distance-reuse-demo/source.json \
+  output/distance-reuse-demo/target.json --max-nodes 1000 --max-steps 100000 \
+  > output/distance-reuse-demo/pair.json
+qeclang archive reuse-distance output/distance-reuse-demo/evidence.sqlite "$bundle_key" \
+  distance output/distance-reuse-demo/target.json output/distance-reuse-demo/pair.json \
+  > output/distance-reuse-demo/reuse.json
+qeclang run output/distance-reuse-demo/reuse.json --max-candidates 0 \
+  --max-exclusion-steps 0 --max-basis-bits 0 > output/distance-reuse-demo/reuse-run.json
+qeclang run output/distance-reuse-demo/reuse.json \
+  --inspect output/distance-reuse-demo/reuse-run.json > output/distance-reuse-demo/inspection.json
+```
+
+The reverse comparison is also accepted; no manual inversion is needed:
+
+```sh
+qeclang catalog compare output/distance-reuse-demo/target.json \
+  output/distance-reuse-demo/source.json --max-nodes 1000 --max-steps 100000 \
+  > output/distance-reuse-demo/reverse-pair.json
+qeclang archive reuse-distance output/distance-reuse-demo/evidence.sqlite "$bundle_key" \
+  distance output/distance-reuse-demo/target.json output/distance-reuse-demo/reverse-pair.json \
+  > output/distance-reuse-demo/reverse-reuse.json
+```
+
+Execute and inspect `reverse-reuse.json` as above. A catalog-wide search instead produces a nested report:
+
+```sh
+qeclang catalog recognize output/distance-reuse-demo/target.json \
+  --max-nodes 1000 --max-steps 100000 > output/distance-reuse-demo/recognition.json
+qeclang archive reuse-distance output/distance-reuse-demo/evidence.sqlite "$bundle_key" \
+  distance output/distance-reuse-demo/target.json output/distance-reuse-demo/recognition.json \
+  --reference-id steane > output/distance-reuse-demo/catalog-reuse.json
+qeclang run output/distance-reuse-demo/catalog-reuse.json --max-candidates 0 \
+  --max-exclusion-steps 0 --max-basis-bits 0 > output/distance-reuse-demo/catalog-run.json
+qeclang run output/distance-reuse-demo/catalog-reuse.json \
+  --inspect output/distance-reuse-demo/catalog-run.json
+```
+
+Recognition reports both `steane` and `steane_redundant` in this example. Selecting `steane` identifies the exact reference presentation used by the archived source; the CLI checks that the nested pair is attached to the catalog query and selected reference. The maps are still rechecked against the actual source and target. A catalog ID, match label, or snapshot hash does not authorize an unrelated endpoint substitution.
+
+### Observed handoff and separated costs
+
+All three routes produced `completed` runs and independently `checked` target claims with `sector="pauli"` and `lower_bound=upper_bound=value=3`. Each claim was bound to the requested target presentation. Selecting `steane_redundant` instead was rejected: that pair report ends at a different ordered reference presentation from the archived source, despite representing the same underlying code.
+
+The measured package is recoverable from commit `ea50e0f`, with source hash `6164c6b4b808533fbb346ec3a7f71a0d946501c9d3ad93220f708957cca69bd4`. The table reports medians of three fresh CLI processes per stage under CPython 3.12.12. These diagnostic latencies include Python startup/imports, input loading, computation, and JSON output to a file; they are not kernel-only timings. No speed advantage follows from their small differences.
+
+| Relation source | Search nodes / proxy steps | Search ms | Reuse assembly ms | Execute ms | Inspect ms |
+|---|---:|---:|---:|---:|---:|
+| Forward pair | 12 / 2,136 | 101.6 | 105.2 | 102.4 | 102.2 |
+| Reverse pair | 12 / 2,246 | 99.6 | 107.0 | 105.6 | 119.3 |
+| Catalog, selecting `steane` | 24 / 4,616 | 96.8 | 109.6 | 106.3 | 102.9 |
+
+Catalog search includes both same-width references; its counters are cumulative across them. Search used limits of 1,000 nodes and 100,000 proxy steps. Reuse assembly includes fresh archive inspection and bounded report admission. It performs no second permutation search.
+
+Every reused execution consumed **zero** distance candidates, exclusion-production steps, and requested basis workspace. It checked two imported upper witnesses, spent 164 exclusion-verification units, and checked two metric edges totaling 301 transport-work units. Independent inspection spent 82 exclusion-verification units and the same 301 transport-work units. It reuses its own checked-premise set within the new trace; it does not trust the execution's assurance labels.
+
+Search steps, exclusion-verification units, and transport-work units are different accounting proxies, so their numerical ratios are not speedup estimates. Their limits are also separate. The run demonstrates transfer of an already established finite bound through a discovered, checked relation; it does not improve the code, establish novelty, or replace an original distance proof. The raw commands, observations, bundle, programs, and inspections remain in ignored output storage.
