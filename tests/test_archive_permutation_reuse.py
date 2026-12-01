@@ -128,7 +128,10 @@ def test_discovered_report_reuse_in_both_orientations_without_search_or_eliminat
         raise AssertionError('archive distance reuse must not search, eliminate, or reproduce evidence')
     monkeypatch.setattr(search, 'find_css_permutation', forbidden)
     monkeypatch.setattr(search, '_search', forbidden)
+    monkeypatch.setattr(search, '_rref', forbidden)
+    monkeypatch.setattr(search, '_coefficients', forbidden)
     monkeypatch.setattr(lower, 'certify_low_weight', forbidden)
+    monkeypatch.setattr(lower, '_basis', forbidden)
     monkeypatch.setattr(certificates, 'certify_css_logical', forbidden)
     monkeypatch.setattr(operations, 'css_distance', forbidden)
     monkeypatch.setattr(operations, 'certify_css_logical', forbidden)
@@ -149,6 +152,7 @@ def test_discovered_report_reuse_in_both_orientations_without_search_or_eliminat
     run = execute(program, verify_relations=False,
                   limits=ExecutionLimits(max_candidates=0, max_exclusion_steps=0, max_basis_bits=0))
     assert run['status'] == 'completed', run['trace'][-1]
+    assert next(step for step in run['trace'] if step['node'] == 'permuted_source')['evidence']['assurance'] == 'not_requested'
     assert run['ledger']['used']['candidates'] == run['ledger']['used']['exclusion_steps'] == 0
     assert run['ledger']['peak_requested']['basis_bits'] == 0
     review = inspect_run(program, run)
@@ -158,7 +162,7 @@ def test_discovered_report_reuse_in_both_orientations_without_search_or_eliminat
     assert claim['sector'] == sector
     assert (claim['lower_bound'], claim['upper_bound']) == (3, 7 if bounded else 3)
     assert claim['status'] == ('bounded' if bounded else 'exact')
-    assert claim['value'] is (None if bounded else 3)
+    assert claim['value'] == (None if bounded else 3)
     assert {r['node'] for r in review['relations']} == {'permuted_source', 'permuted_distance', 'transported_distance'}
     assert view.reads == store.bundle_count == 1
 
@@ -218,6 +222,10 @@ def test_wrong_bijective_permutation_cannot_hide_behind_maps_or_rehashed_artifac
     source, target, report, store, key = oriented(discovered, reverse)
     good = make_distance_reuse_program(store, key, 'distance', target, report)
     run = execute(good, verify_relations=False)
+    false_report = deepcopy(report)
+    false_report['permutation'] = list(range(source.n))
+    generated = make_distance_reuse_program(store, key, 'distance', target, false_report)
+    assert execute(generated, verify_relations=False)['status'] == 'verification_failed'
     data = good.to_dict()
     for item in data['nodes']:
         if item['id'] in ('permuted_source', 'permuted_distance'):
@@ -270,3 +278,15 @@ def test_program_detaches_pair_report_and_unknown_fields_are_rejected(discovered
     report['plugin'] = 'untrusted.import'
     with pytest.raises(ValueError):
         make_distance_reuse_program(store, key, 'distance', target, report)
+
+
+def test_actual_inequivalent_report_is_not_a_positive_transport_authorization(discovered):
+    source, _, _, _ = discovered
+    unrelated = CSSCode(M((), source.n), M((), source.n))
+    report = find_css_permutation(source, unrelated)
+    assert report['status'] == 'inequivalent'
+    store, key = archived(source, upper_operator=7)
+    view = ReadOnly(store)
+    with pytest.raises(ValueError, match='verified positive'):
+        make_distance_reuse_program(view, key, 'distance', unrelated, report)
+    assert view.reads == 0 and store.bundle_count == 1
