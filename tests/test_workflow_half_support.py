@@ -1,4 +1,6 @@
 from copy import deepcopy
+from pathlib import Path
+from runpy import run_path
 
 import pytest
 
@@ -9,7 +11,7 @@ from qeclang.codes import CSSCode
 from qeclang.constructions import toric
 from qeclang.experiments.assessment import AssessmentLimits, assess_css
 from qeclang.io import to_dict
-from qeclang.workflow import ExecutionLimits, Program, execute, inspect_run
+from qeclang.workflow import ExecutionLimits, InspectionLimits, Program, execute, inspect_run
 from qeclang.workflow.artifacts import describe
 from qeclang.workflow.import_artifact import ImportLimits, import_artifact
 from qeclang.workflow.low_weight_payload import membership_rows_fit
@@ -69,3 +71,15 @@ def test_verified_upper_can_avoid_unnecessary_half_support_table():
     for bad in (0, True, 1 << 4096):
         with pytest.raises(ValueError, match='exclusion_through'):
             AssessmentLimits(exclusion_through=bad)
+
+
+def test_toric_six_example_inspects_the_actual_symbolic_lowering_and_odd_layer():
+    example = Path(__file__).parents[1] / 'examples/toric_distance_program.py'
+    program = run_path(str(example))['build_program'](6)
+    run = execute(program, limits=ExecutionLimits(max_candidates=0, max_exclusion_steps=4_000_000,
+                                                  max_exclusion_verify_steps=4_000_000))
+    assert run['status'] == 'completed' and run['ledger']['used']['candidates'] == 0
+    review = inspect_run(program, run, limits=InspectionLimits(max_exclusion_verify_steps=4_000_000))
+    assert review['status'] == 'checked'
+    assert [(c['sector'], c['value']) for c in review['claims'] if c['predicate'] == 'logical_distance'] == [
+        ('pauli', 6)]

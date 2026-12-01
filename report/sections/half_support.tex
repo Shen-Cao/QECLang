@@ -1,0 +1,34 @@
+\subsection{Exclusion by splitting supports}
+Fix one CSS sector with opposite check matrix $H$ and same-sector row
+space $S$. Let $t$ be the requested weight, capped at the number of sites.
+Set $a=\lfloor t/2\rfloor$ and $b=t-a$. For each syndrome $s$ attained by
+a vector of weight at most $a$, choose one such representative $r_s$.
+
+\begin{proposition}
+Every vector $e\in\ker H$ of weight at most $t$ belongs to $S$ if and
+only if
+\[
+ p+r_{Hp}\in S
+ \quad\text{for each }p\text{ of weight at most }b
+ \text{ whose syndrome has a representative.}
+\]
+\end{proposition}
+\begin{proof}
+Each tested difference has zero syndrome and weight at most $a+b=t$,
+which proves necessity. For sufficiency partition the support of $e$ into
+two disjoint parts, giving $e=p+q$ with $\wt(p)\le b$ and $\wt(q)\le a$.
+Since $He=0$, both parts have the same syndrome $s$, and $q$ ensures
+that $r_s$ exists. Both $p+r_s$ and $q+r_s$ are covered by the condition
+because $a\le b$. Their sum is $e$. A representative may overlap either
+part, since repeated sites cancel over $\F$.
+\end{proof}
+
+Enumerate the small supports in weight order and, within each weight, in
+lexicographic site order. The first support for a syndrome becomes its
+representative. Each later support in that class requires a stabilizer
+membership identity. For odd $t$, inspect one additional layer of weight
+$a+1$ against the same table. For $N_j=\sum_{i=0}^{j}\binom{n}{i}$ and
+$R$ represented syndromes, this visits $N_b$ supports and emits at most
+$N_b-R$ membership obligations. Proof size also depends on how many
+generator indices each identity references. A finite lower bound on
+distance follows when a separate logical witness establishes existence.
