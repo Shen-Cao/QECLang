@@ -8,7 +8,7 @@ import re
 from types import MappingProxyType
 
 from .json_input import JSONLimits, integer as _integer
-from .low_weight_payload import exclusion_payload, membership_row_bound
+from .low_weight_payload import exclusion_payload, membership_rows_fit
 from .lift_types import construction_limits, validate_lift_literal, validate_parameter_request
 
 _SIGNATURES = MappingProxyType({
@@ -137,7 +137,7 @@ def _imported_exclusion(params, source, limits):
     exclusion_payload(record, limits=admission)
     if record["status"] != "excluded":
         raise ValueError("css.import_exclusion requires an excluded-only record")
-    if len(record["memberships"]) > membership_row_bound(source.n, record["through"]):
+    if not membership_rows_fit(source.n, record["through"], len(record["memberships"])):
         raise ValueError("membership row count exceeds the bound for this physical width and weight range")
     count = source.mx if record["sector"] == "x" else source.mz
     for support in record["memberships"]:
@@ -218,8 +218,9 @@ def derive_node_type(op, args, params, limits):
         require_fields(params, ("sector", "through", "max_steps"))
         if params["sector"] not in ("x", "z"):
             raise ValueError("exclusion sector must be x or z")
-        if type(params["through"]) is not int or params["through"] not in (1, 2, 3):
-            raise ValueError("through must be exactly one, two or three")
+        _integer(params["through"], "through")
+        if params["through"] < 1:
+            raise ValueError("through must be positive")
         _integer(params["max_steps"], "max_steps")
         code_id, sector = args[0].id, params["sector"]
     elif op == "css.import_exclusion":

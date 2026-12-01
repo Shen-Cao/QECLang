@@ -16,7 +16,7 @@ from qeclang.codes import CSSCode, ChainComplex, SparseCSSCode
 from qeclang.io import SCHEMA as CODE_SCHEMA, to_dict
 from .json_input import JSONLimits, validate_json_data
 from .lift_artifacts import PARAMETERS_SCHEMA, lift_payload, parameter_payload
-from .low_weight_payload import (DISTANCE_CLAIM_SCHEMA, EXCLUSION_SCHEMA, TRIPLE_EXCLUSION_SCHEMA,
+from .low_weight_payload import (DISTANCE_CLAIM_SCHEMA, EXCLUSION_SCHEMA, TRIPLE_EXCLUSION_SCHEMA, HALF_SUPPORT_SCHEMA,
                                  distance_claim_payload, exclusion_payload)
 
 ARTIFACT_SCHEMA = "qeclang.workflow.artifact.v1"
@@ -163,4 +163,4 @@ def describe(kind, value, *, limits=_SERIALIZATION_LIMITS):
 
 
 __all__ = ["ARTIFACT_SCHEMA", "CHAIN_SCHEMA", "DISTANCE_SCHEMA", "PARAMETERS_SCHEMA", "EXCLUSION_SCHEMA",
-           "TRIPLE_EXCLUSION_SCHEMA", "DISTANCE_CLAIM_SCHEMA", "KINDS", "describe"]
+           "TRIPLE_EXCLUSION_SCHEMA", "HALF_SUPPORT_SCHEMA", "DISTANCE_CLAIM_SCHEMA", "KINDS", "describe"]

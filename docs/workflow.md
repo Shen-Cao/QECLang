@@ -31,7 +31,7 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 | `css.transport` | source `css`, target `css`, `witness` → `witness` | `permutation`: verify the relationship and relabel both operator and dual |
 | `css.import_witness` | `css` → `witness` | `certificate` and optional `origin`: verify a supplied certificate on this presentation |
 | `css.rebase_witness` | source `css`, target `css`, `witness` → `witness` | `x_forward`, `x_reverse`, `z_forward`, `z_reverse`: check two-way generator inclusions and rebind the unchanged words |
-| `css.exclude` | `css` → `exclusion` | `sector`, `through` (1, 2, or 3), and `max_steps` select a bounded exclusion or counterexample search |
+| `css.exclude` | `css` → `exclusion` | `sector`, a positive weight `through`, and `max_steps` select a bounded exclusion or counterexample search |
 | `css.combine_distance` | `css`, `exclusion`, `witness` → `distance_claim` | Empty parameters; combine independently verified, source-matched lower and upper premises |
 | `css.full_distance` | `css`, X and Z `distance_claim` → `distance_claim` | Empty parameters; combine checked finite sector intervals using the CSS distance identity |
 | `css.import_exclusion` | `css` → `exclusion` | `record`, optional `origin`; verify a supplied complete exclusion against the source |
@@ -232,9 +232,10 @@ host operation and lies outside the interpreter. See [archive reuse](reuse.md).
 ## Deriving exact distance claims from explicit premises
 
 A raw search report remains a producer assertion to the reader. `css.exclude`
-checks weights through three using syndrome columns and explicit stabilizer
-memberships. The weight-three request uses version 2 of the evidence format.
-Requests through one or two use version 1. A successful exclusion says that
+checks low weights using exact syndrome classes and explicit stabilizer
+memberships. Requests through one or two use v1. Weight three uses the v2
+column-triple criterion. Higher weights use the [v3 half-support proof](half_support_exclusion.md).
+A successful exclusion says that
 all centralizing words through the requested weight are trivial. A verified
 upper witness in the same sector and presentation establishes existence.
 `css.combine_distance` intersects those two pieces of evidence. If the bounds

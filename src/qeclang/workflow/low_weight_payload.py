@@ -12,6 +12,7 @@ from .json_input import JSONLimits, canonical_json, validate_json_data
 
 EXCLUSION_SCHEMA = "qeclang.low_weight.v1"
 TRIPLE_EXCLUSION_SCHEMA = "qeclang.low_weight.v2"
+HALF_SUPPORT_SCHEMA = "qeclang.low_weight.v3"
 DISTANCE_CLAIM_SCHEMA = "qeclang.workflow.distance_claim.v1"
 _SERIALIZATION_LIMITS = JSONLimits(max_integer_bits=4096)
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -50,15 +51,18 @@ def _cap(value, maximum, name):
         raise LowWeightPayloadLimitExceeded(f"{name} exceeds its configured limit")
 
 
-def membership_row_bound(width, through):
-    """Bound units/stars plus one representative of each zero-sum class triple.
+def membership_rows_fit(width, through, count):
+    """Check a necessary shape bound, stopping as soon as the count fits.
 
-    A pair of distinct nonzero syndromes belongs to at most one such triple.
-    Counting the three pairs per triple gives the extra quadratic term.
+    For v3 at most one row is emitted per nonempty large-half support.
+    The truncated binomial sum avoids exponential-size count computations.
     """
+    if through <= 2:
+        return count <= width
     if through == 3:
-        return width + width * (width - 1) // 6
-    return width
+        return count <= width + width * (width - 1) // 6
+    from qeclang.analysis.low_weight_half import capped_half_support_rows
+    return capped_half_support_rows(width, through, count) == count
 
 
 def _witness_shape(value, source, sector, bound):
@@ -81,13 +85,14 @@ def _witness_shape(value, source, sector, bound):
 
 def _exclusion_shape(value, *, max_axis=None, max_indices=None):
     _keys(value, _FIELDS)
-    if value["schema"] not in (EXCLUSION_SCHEMA, TRIPLE_EXCLUSION_SCHEMA):
+    if value["schema"] not in (EXCLUSION_SCHEMA, TRIPLE_EXCLUSION_SCHEMA, HALF_SUPPORT_SCHEMA):
         raise ValueError("unsupported low-weight evidence schema")
     _source(value["source"])
     _source(value["record_id"])
     _sector(value["sector"])
-    allowed = (3,) if value["schema"] == TRIPLE_EXCLUSION_SCHEMA else (1, 2)
-    if type(value["through"]) is not int or value["through"] not in allowed:
+    through = _integer(value["through"], "excluded weight range", 1)
+    expected = EXCLUSION_SCHEMA if through <= 2 else TRIPLE_EXCLUSION_SCHEMA if through == 3 else HALF_SUPPORT_SCHEMA
+    if through.bit_length() > 4096 or value["schema"] != expected:
         raise ValueError("excluded weight range differs from its schema version")
     _integer(value["steps"], "steps")
     status, claim = value["status"], value["claim"]
@@ -107,7 +112,8 @@ def _exclusion_shape(value, *, max_axis=None, max_indices=None):
         if type(rows) is not list or value["witness"] is not None:
             raise ValueError("excluded record requires membership lists and no witness")
         if max_axis is not None:
-            _cap(len(rows), membership_row_bound(max_axis, value["through"]), "membership row count")
+            if not membership_rows_fit(max_axis, value["through"], len(rows)):
+                raise LowWeightPayloadLimitExceeded("membership row count exceeds its configured limit")
         indices = 0
         for support in rows:
             if type(support) is not list:
@@ -178,6 +184,6 @@ def import_distance_claim_payload(value, *, limits):
     return json.loads(canonical_json(value))
 
 
-__all__ = ["EXCLUSION_SCHEMA", "TRIPLE_EXCLUSION_SCHEMA", "DISTANCE_CLAIM_SCHEMA", "LowWeightPayloadLimitExceeded",
+__all__ = ["EXCLUSION_SCHEMA", "TRIPLE_EXCLUSION_SCHEMA", "HALF_SUPPORT_SCHEMA", "DISTANCE_CLAIM_SCHEMA", "LowWeightPayloadLimitExceeded",
            "exclusion_payload", "distance_claim_payload", "import_exclusion_payload",
            "import_distance_claim_payload"]

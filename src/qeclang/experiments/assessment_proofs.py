@@ -63,7 +63,9 @@ def exclusion_attempts(code, limits, result):
     """
     for sector in ('x', 'z'):
         entry = result['sectors'][sector]
-        through = 3
+        through = limits.exclusion_through
+        if through >= 4:
+            through = min(through, entry['upper_witness']['claim']['distance_upper_bound'] - 1)
         while through >= 1:
             remaining = limits.max_exclusion_steps - result['work']['exclusion_steps']
             record = certify_low_weight(code, sector, through=through, max_steps=remaining,

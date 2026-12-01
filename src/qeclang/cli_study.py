@@ -5,7 +5,7 @@ from qeclang.experiments.study import StudyConfig, read_study, run_study
 from qeclang.cli_structured import add_analysis_arguments, analysis_options
 
 _AUDIT_LIMITS = ('max_axis', 'max_matrix_bits', 'max_rank_bits', 'max_rank_rows', 'max_basis_bits',
-                 'max_exclusion_steps', 'max_exclusion_bits', 'max_exclusion_indices')
+                 'max_exclusion_steps', 'max_exclusion_bits', 'max_exclusion_indices', 'exclusion_through')
 
 
 def register(commands):

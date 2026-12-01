@@ -34,6 +34,7 @@ class AssessmentLimits:
     execution: ExecutionLimits = field(default_factory=lambda: ExecutionLimits(
         max_candidates=0, max_exclusion_steps=0, max_rank_steps=0, max_basis_bits=0))
     inspection: InspectionLimits = field(default_factory=InspectionLimits)
+    exclusion_through: int = 3
 
     def __post_init__(self):
         for name in ('max_axis', 'max_matrix_bits', 'max_rank_bits', 'max_rank_rows', 'max_basis_bits',
@@ -43,6 +44,9 @@ class AssessmentLimits:
                 raise ValueError(f'{name} must be a nonnegative integer')
         if not isinstance(self.execution, ExecutionLimits) or not isinstance(self.inspection, InspectionLimits):
             raise TypeError('assessment requires ExecutionLimits and InspectionLimits policies')
+        if (type(self.exclusion_through) is not int or self.exclusion_through < 1
+                or self.exclusion_through.bit_length() > 4096):
+            raise ValueError('exclusion_through must be a positive portable integer')
 
 
 def _base(code, limits):
@@ -117,7 +121,8 @@ def assess_css(code: CSSCode, *, limits=AssessmentLimits()) -> dict:
     """Prepare native evidence, execute an explicit program, and inspect its claims.
 
     Initial logical representatives supply independently verified upper witnesses.
-    Every sector attempts through=3; a found witness of weight w>1 triggers a
+    By default every sector attempts through=3. Higher-weight half-support
+    requests are capped below a verified upper weight. A found witness of weight w>1 triggers a
     smaller exclusion request through min(w,current_best_upper)-1. All producer
     attempts retain their record and allowance, including budget refusals.
 

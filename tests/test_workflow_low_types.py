@@ -79,7 +79,7 @@ def test_low_weight_operations_have_nominal_sector_types_and_immutable_params():
     assert Program.loads(json.dumps(program.to_dict())).fingerprint() == program.fingerprint()
 
 
-@pytest.mark.parametrize('change', [{'through': 0}, {'through': 4}, {'through': True},
+@pytest.mark.parametrize('change', [{'through': 0}, {'through': -1}, {'through': True},
                                    {'through': 2.0}, {'max_steps': -1}, {'max_steps': False},
                                    {'sector': 'pauli'}, {'sector': 'y'}, {'extra': 1}])
 def test_exclusion_parameters_are_closed_and_strict(change):

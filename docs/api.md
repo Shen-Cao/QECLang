@@ -148,6 +148,11 @@ checks. The `assessment` contains the independently checked code claims.
 `comparison` relates them to the original producer's ranks and sector
 intervals. [Study audit protocol](study_audit.md).
 
+Set `AssessmentLimits(exclusion_through=5)` or pass `--exclusion-through 5`
+to `study-audit` to request stronger lower bounds. For a requested maximum
+of four or more, assessment caps each search below its best checked upper
+witness. The attempt records give the weight and work allowance actually used.
+
 `qeclang.io` stores `qeclang.code.v1` JSON with explicit `n`, kind, name,
 support lists, phases, and optional subsystem sector. It retains generator
 order and redundant checks. Loading validates the code and applies file,
