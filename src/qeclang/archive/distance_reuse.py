@@ -12,9 +12,14 @@ from qeclang.workflow.json_input import validate_json_data
 from .bundles import ArchiveLimits, retrieve
 from .protocol import validate_key
 from .reuse import _json_policy, _map_admission, _target_payload
+from .permutation_relation import PAIR_SCHEMA, admit_pair_report, orient_pair_report
 
 
 def _relation_admission(relation, target, limits):
+    if (type(relation) is dict and type(relation.get("schema")) is str
+            and relation["schema"] == PAIR_SCHEMA):
+        admit_pair_report(relation, target, limits)
+        return
     validate_json_data(relation, limits=_json_policy(limits))
     if type(relation) is not dict:
         raise ValueError("distance reuse requires an explicit metric relation")
@@ -31,7 +36,7 @@ def _relation_admission(relation, target, limits):
             raise ValueError("generator-space relation has unsupported fields")
         _map_admission(relation["maps"], limits)
     else:
-        raise ValueError("distance reuse supports permutation or generator_spaces relations")
+        raise ValueError("distance reuse supports explicit metric relations or verified CSS pair reports")
 
 
 class _CheckedArchive:
@@ -146,6 +151,9 @@ def make_distance_reuse_program(store, key, distance_node, target, relation, *,
     use imported exclusion/witness ancestors, but transported interval ancestry
     is deliberately unsupported. Target relation equations are checked during
     mandatory execution/inspection, not assembly. Origin fields are hints.
+    A verified qeclang.css_permutation.v1 report may supply the relation in
+    either orientation. It expands to a physical permutation followed by
+    generator-space transport; historical counters and verdicts prove neither.
     """
     if not isinstance(limits, ArchiveLimits) or type(allow_prefix) is not bool:
         raise TypeError("distance reuse requires ArchiveLimits and a boolean prefix policy")
@@ -159,6 +167,8 @@ def make_distance_reuse_program(store, key, distance_node, target, relation, *,
     source, parts = _select(_CheckedArchive(received, limits), distance_node)
     if source.n != target.n:
         raise ValueError("distance transport requires identical physical coordinate width")
+    pair = (orient_pair_report(relation, source, target, limits)
+            if relation.get("schema") == PAIR_SCHEMA else None)
     source_record = describe("css", source, limits=_json_policy(limits))["payload"]
     nodes = [dict(id="source", op="css.literal", inputs=[], params={"code": source_record}),
              dict(id="target", op="css.literal", inputs=[], params={"code": target_record})]
@@ -176,8 +186,19 @@ def make_distance_reuse_program(store, key, distance_node, target, relation, *,
         claim_node = "source_distance"
         nodes.append(dict(id=claim_node, op="css.full_distance",
                           inputs=["source", "x_distance", "z_distance"], params={}))
-    nodes.append(dict(id="transported_distance", op="css.transport_distance",
-                      inputs=["source", "target", claim_node], params=relation))
+    if pair is None:
+        nodes.append(dict(id="transported_distance", op="css.transport_distance",
+                          inputs=["source", "target", claim_node], params=relation))
+    else:
+        permutation, maps = pair
+        nodes.append(dict(id="permuted_source", op="css.permute", inputs=["source"],
+                          params={"permutation": permutation}))
+        nodes.append(dict(id="permuted_distance", op="css.transport_distance",
+                          inputs=["source", "permuted_source", claim_node],
+                          params={"relation": "permutation", "permutation": permutation}))
+        nodes.append(dict(id="transported_distance", op="css.transport_distance",
+                          inputs=["permuted_source", "target", "permuted_distance"],
+                          params={"relation": "generator_spaces", "maps": maps}))
     return Program.from_dict({"schema": "qeclang.program.v1", "nodes": nodes,
                               "outputs": ["target", "transported_distance"]}, limits=limits.program)
 
