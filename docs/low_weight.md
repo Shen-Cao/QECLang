@@ -2,6 +2,8 @@
 
 A CSS sector has no nontrivial logical operator of weight at most two exactly when every zero-syndrome one-site or two-site vector belongs to that sector's stabilizer row space. Syndrome columns reduce this potentially quadratic set to at most one membership obligation per physical qubit. The reader checks explicit sums of generators; it does not rerun distance search or elimination.
 
+This page describes the unchanged v1 criterion. The [weight-three extension](low_weight_three.md) uses a separate v2 record and a quadratic class-pair reduction, with a reproducible 32-qubit toric example.
+
 ## Column classes and membership evidence
 
 For the X sector, write \(S=H_X\) and \(H=H_Z\); exchange them for the Z sector. Let \(c_i=He_i\) be column \(i\) of the opposite-sector check matrix. All equations are over \(\mathbb F_2\).
@@ -36,7 +38,7 @@ assert checked.status == "checked_exclusion"
 assert checked.excluded_through == 2
 ```
 
-Both functions accept an explicitly packed positive `CSSCode` and keyword limits `max_steps=1_000_000`, `max_axis=4096`, `max_bits=100_000_000`, and `max_indices=1_000_000`. The producer additionally takes a sector and `through=1` or `through=2`. It returns a data-only `qeclang.low_weight.v1` record bound to the exact presentation fingerprint, including generator order and redundancy. The record contains the request, status, claimed predicate, complete membership supports or one source-bound logical witness, reported work, and a content ID.
+Both functions accept an explicitly packed positive `CSSCode` and keyword limits `max_steps=1_000_000`, `max_axis=4096`, `max_bits=100_000_000`, and `max_indices=1_000_000`. The v1 producer requests take a sector and `through=1` or `through=2`; `through=3` selects the distinct v2 extension. A data-only `qeclang.low_weight.v1` record binds the exact presentation fingerprint, including generator order and redundancy. The record contains the request, status, claimed predicate, complete membership supports or one source-bound logical witness, reported work, and a content ID.
 
 | Producer status | Evidence | Successful independent check |
 |---|---|---|

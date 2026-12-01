@@ -1,0 +1,36 @@
+\subsection{Excluding weight three}
+Keep $S,H$ and the syndrome columns $c_i$ as above. For each distinct
+nonzero syndrome $a$, let $r_a$ be its least-index site.
+
+\begin{proposition}
+Suppose all zero-syndrome vectors of weights one and two belong to $\row S$.
+Then all zero-syndrome vectors of weight three belong to $\row S$ if and only
+if
+\[
+  e_{r_a}+e_{r_b}+e_{r_c}\in\row S
+  \qquad\text{whenever }a,b,c\text{ are distinct nonzero column values and }a+b+c=0 .
+\]
+\end{proposition}
+\begin{proof}
+The representative triples themselves have zero syndrome, proving necessity.
+For sufficiency, take three distinct sites whose syndromes sum to zero.
+If one syndrome vanishes, the remaining two are equal. The triple is a sum
+of a zero-syndrome unit and a zero-syndrome pair, both in $\row S$.
+Otherwise all three syndromes are distinct, since equality of two forces
+the third to vanish in $\F$. Replacing a site with the representative of its
+class changes the vector by zero or by a zero-syndrome pair. These changes
+belong to $\row S$, so the original triple and its representative triple
+define the same coset modulo $\row S$.
+\end{proof}
+
+With $g$ nonzero classes, each unordered pair determines the only possible
+third syndrome. There are at most $g(g-1)/6$ distinct triple obligations,
+since each qualifying triple contains three pairs. A reader can discover
+the required triples by class-pair lookup and check their supplied generator
+coefficients. Dense coefficient lists can still make the proof large.
+
+For the periodic $4\times4$ square lattice, the binary CSS presentation has
+32 sites. Each check matrix has rank 15, giving $k=32-15-15=2$.
+Exclusion through weight three in both sectors and a weight-four logical
+witness in each sector establish $d_X=d_Z=d=4$. The rank identities and
+the distance premises are separate checks on this finite presentation.

@@ -20,12 +20,14 @@ The source APIs and tests define executable coverage. Exact arithmetic, independ
 
 ## Highest-value next research milestones
 
-The catalog-to-archive path can now reuse a checked distance after rediscovering
-a presentation. Discovery costs and mandatory transport checks are reported
-separately in the [distance reuse example](distance_reuse.md).
+The catalog-to-archive path reuses a checked distance after rediscovering a
+presentation. Discovery costs and mandatory transport checks are reported
+separately in the [distance reuse example](distance_reuse.md). Independent
+weight-three exclusions now support [exact distance four on the 32-qubit
+toric code](low_weight_three.md).
 
-1. **Extend independently checked distance beyond three.** Weight-one and weight-two exclusion certificates already support exact distance three when joined to matching upper witnesses. For weight three, account for stabilizer degeneracy and the cost of testing triples of distinct syndrome classes. Compare the new predicate with exhaustive enumeration on small instances.
-2. **Evaluate decisions in a structured search.** Compare the quality of distance intervals obtained under equal work allowances on held-out family parameters. Count rediscoveries, failed comparisons and intervals that remain open. The [finite qLDPC comparison](qldpc_comparison.md) and [permutation evaluation](css_permutation.md) supply correctness controls for this experiment.
+1. **Evaluate decisions in a structured search.** Compare the quality of distance intervals obtained under equal work allowances on held-out family parameters. Count rediscoveries, failed comparisons and intervals that remain open. The [finite qLDPC comparison](qldpc_comparison.md) and [permutation evaluation](css_permutation.md) supply correctness controls for this experiment.
+2. **Measure the cost of larger distance certificates.** A dense set of syndrome classes can require quadratically many triple memberships. Compare proof size and checking work with direct support enumeration before extending this format to higher weights.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

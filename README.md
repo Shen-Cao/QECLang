@@ -96,6 +96,11 @@ The [Steane distance program](examples/programs/exact_steane.json) also produces
 independent lower-bound evidence. Its [column checks](docs/low_weight.md) exclude
 nontrivial X and Z operators of weights one and two. Joining these exclusions
 with the two weight-three upper witnesses certifies full CSS distance three.
+The [32-qubit toric program](examples/programs/exact_toric_4.json) goes one
+weight further. It excludes weight-three logicals in both sectors using
+syndrome-class triples and combines those proofs with weight-four witnesses.
+The [distance-four example](docs/low_weight_three.md) includes separate
+checks of the two ranks and exhaustive small-support comparisons.
 An [archived distance proof](docs/distance_reuse.md) can be reconstructed and
 transported to an explicitly equivalent measurement presentation. The target
 claim identifies its source interval and the physical relation used.
