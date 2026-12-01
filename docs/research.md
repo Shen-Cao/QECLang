@@ -21,7 +21,7 @@ d   = min(dX, dZ).
 
 The quotient dimensions count independent logical degrees of freedom. Their minimum nonzero representative weights are systolic and cosystolic quantities. “Many large holes” is useful intuition, but ordinary homology computes only the count; the chosen basis and weight function supply size. The relevant foundation is homological algebra, finite-field linear algebra, and combinatorics. Algebraic geometry contributes particular constructions, but is not required for every qLDPC family. [Breuckmann and Eberhardt](https://arxiv.org/abs/2103.06309).
 
-These distance formulas measure nontrivial logical operators. When `k=0`, the sets are empty: this software reports no logical operator and infinite logical distance. Some coding-theory conventions assign a different distance to stabilizer states; comparisons must state which convention is used.
+These distance formulas measure nontrivial logical operators. When `k=0`, both sets are empty. QECLang reports `no_logicals` and leaves the distance undefined. Comparisons with other packages must account for their convention for stabilizer states.
 
 ## Constructions that expose useful primitives
 
