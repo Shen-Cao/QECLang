@@ -1,0 +1,32 @@
+\subsection{Recognizing scalar cyclic seeds}
+Specialize to scalar $A,B\in\F[C_L]$ and identify each with its support
+in $\mathbb Z/L\mathbb Z$. The physical basis consists of two blocks $V,C$
+of size $L$. For a unit $u$ modulo $L$ and shifts $a,b$, set
+$A'=uA+a$ and $B'=uB+b$. The same unit acts on both supports.
+
+\begin{proposition}
+The two presentations have identical generator incidences under the site and
+generator permutations
+\[
+ V_i\mapsto V_{ui},\qquad C_i\mapsto C_{ui-a-b},\qquad
+ X_r\mapsto X_{ur-a},\qquad Z_s\mapsto Z_{us-b},
+\]
+with indices taken modulo $L$.
+\end{proposition}
+\begin{proof}
+The $X_r$ generator meets $V$ at $r+A$ and $C$ at $r-B$. The target
+$X_{ur-a}$ meets those blocks at $ur+uA$ and $ur-uB-a-b$, precisely their
+images under the site permutation. Likewise $Z_s$ meets $s+B$ and $s-A$,
+whose images are $us+uB$ and $us-uA-a-b$ for $Z_{us-b}$.
+All four maps are bijections because $u$ is invertible.
+\end{proof}
+
+Consequently both sector distances, the retained check weights, and the
+qubit incidence degrees agree. To compare two seed pairs under this action,
+minimize the ordered pair of translated supports lexicographically over the
+common unit. For a nonempty support, translation corresponds to rotation of
+the cyclic gaps between consecutive sites. A least gap rotation gives its
+least translated support by taking prefix sums from zero. Empty supports
+have a single translated form. Equal normal forms yield an explicit action
+by composing the two maps to the representative. Distinct normal forms
+separate the orbits of this specified action.
