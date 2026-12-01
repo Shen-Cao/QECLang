@@ -22,7 +22,7 @@ def register_catalog(sub):
     for parser in (show, audit):
         parser.add_argument('--max-axis', type=int)
         parser.add_argument('--max-matrix-bits', type=int)
-    for name in ('exclusion-through', 'max-exclusion-steps', 'max-exclusion-bits',
+    for name in ('exclusion-through', 'max-exclusion-steps', 'max-exclusion-bits', 'max-exclusion-indices',
                  'max-execution-verify-steps', 'max-reader-verify-steps', 'max-convention-steps',
                  'max-region', 'max-region-candidates', 'max-region-steps'):
         audit.add_argument('--' + name, type=int)
@@ -30,6 +30,24 @@ def register_catalog(sub):
 
 def _options(args, names):
     return {key: getattr(args, key) for key in names if getattr(args, key) is not None}
+
+
+def _proof_policies(limits, args):
+    """Apply explicit proof-space caps at production, execution, and inspection."""
+    execution, inspection = limits.execution, limits.inspection
+    artifacts = inspection.artifacts
+    if args.max_exclusion_bits is not None:
+        execution = replace(execution, max_exclusion_bits=args.max_exclusion_bits)
+        artifacts = replace(artifacts, max_matrix_bits=args.max_exclusion_bits)
+    if args.max_exclusion_indices is not None:
+        execution = replace(execution, max_exclusion_indices=args.max_exclusion_indices)
+        inspection = replace(inspection, max_exclusion_indices=args.max_exclusion_indices)
+        artifacts = replace(artifacts, max_low_weight_indices=args.max_exclusion_indices)
+    if args.max_execution_verify_steps is not None:
+        execution = replace(execution, max_exclusion_verify_steps=args.max_execution_verify_steps)
+    if args.max_reader_verify_steps is not None:
+        inspection = replace(inspection, max_exclusion_verify_steps=args.max_reader_verify_steps)
+    return replace(limits, execution=execution, inspection=replace(inspection, artifacts=artifacts))
 
 
 def catalog_result(args):
@@ -50,19 +68,14 @@ def catalog_result(args):
             return {'status': 'budget_exhausted', 'reason': 'packed code exceeds export limits'}, 2
         return to_dict(lift.lower(max_bits=limits.max_matrix_bits, max_sites=limits.max_axis, max_blocks=4)), 0
     options = _options(args, ('max_axis', 'max_matrix_bits', 'exclusion_method', 'exclusion_through', 'max_exclusion_steps',
-                              'max_exclusion_bits'))
-    if args.max_execution_verify_steps is not None:
-        options['execution'] = replace(BB_ASSESSMENT_LIMITS.execution,
-                                       max_exclusion_verify_steps=args.max_execution_verify_steps)
-    if args.max_reader_verify_steps is not None:
-        options['inspection'] = replace(BB_ASSESSMENT_LIMITS.inspection,
-                                        max_exclusion_verify_steps=args.max_reader_verify_steps)
+                              'max_exclusion_bits', 'max_exclusion_indices'))
+    policy = _proof_policies(replace(BB_ASSESSMENT_LIMITS, **options), args)
     regional = _options(args, ('max_region',))
     if args.max_region_candidates is not None:
         regional['max_candidates'] = args.max_region_candidates
     if args.max_region_steps is not None:
         regional['max_steps'] = args.max_region_steps
-    result = audit_published_bb(case.id, limits=replace(BB_ASSESSMENT_LIMITS, **options),
+    result = audit_published_bb(case.id, limits=policy,
                                 region_limits=replace(BB_REGION_LIMITS, **regional),
                                 use_translations=args.use_translations, **_options(args, ('max_convention_steps',)))
     return result, 0 if result['status'] in ('checked', 'bounded') else 2
@@ -115,13 +128,7 @@ def run_assessment(args):
     from .cli_study import assessment_options
     from .experiments.assessment import AssessmentLimits, assess_css
     try:
-        limits = AssessmentLimits(**assessment_options(args))
-        if args.max_execution_verify_steps is not None:
-            limits = replace(limits, execution=replace(limits.execution,
-                             max_exclusion_verify_steps=args.max_execution_verify_steps))
-        if args.max_reader_verify_steps is not None:
-            limits = replace(limits, inspection=replace(limits.inspection,
-                             max_exclusion_verify_steps=args.max_reader_verify_steps))
+        limits = _proof_policies(AssessmentLimits(**assessment_options(args)), args)
         code = _read_css(args.code, limits)
         policy = JSONLimits(max_bytes=limits.inspection.artifacts.max_bytes, max_integer_bits=4096)
         supplied = {s: load_json(path, limits=policy) for s, path in (('x', args.x_upper), ('z', args.z_upper))

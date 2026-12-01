@@ -61,6 +61,18 @@ def _check_exclusion(code, record, **limits):
     return check_low_weight(code, record, **limits)
 
 
+def _check_request(op, params, code, record, allowance):
+    if (type(record) is not dict or record.get('through') != params['through']
+            or record.get('sector') != params['sector'] or record.get('source') != presentation_fingerprint(code)
+            or type(record.get('steps')) is not int or not 0 <= record['steps'] <= allowance):
+        raise RelationError('low-weight report differs from its request or source')
+    if (op == 'css.exclude_sparse') != (record.get('schema') == BRANCH_SCHEMA):
+        raise RelationError('exclusion proof method differs from its request')
+    if (op == 'css.exclude_sparse' and record.get('status') != 'budget_exhausted'
+            and record.get('permutations') != params.get('permutations', [])):
+        raise RelationError('branch proof site permutations differ from its request')
+
+
 def execute_exclusion(op, args, params, ledger):
     from .operations import UnavailableEvidence
     code = args[0]
@@ -86,6 +98,7 @@ def execute_exclusion(op, args, params, ledger):
         else:
             from qeclang.analysis.low_weight import certify_low_weight
             result = certify_low_weight(code, params['sector'], through=params['through'], **options)
+        _check_request(op, params, code, result, options['max_steps'])
         ledger.charge('exclusion_steps', result['steps'])
         return result
     exclusion = params['record'] if op == 'css.import_exclusion' else args[1]
@@ -118,16 +131,10 @@ def inspect_exclusion(node, code, record, key, reader):
     if node.op == 'css.import_exclusion':
         if record != params['record'] or record['status'] != 'excluded':
             raise RelationError('saved exclusion differs from the supplied input')
-    elif record['through'] != params['through'] or record['steps'] > params['max_steps']:
-        raise RelationError('low-weight report differs from its request')
-    if node.op != 'css.import_exclusion':
-        if (node.op == 'css.exclude_sparse') != (record['schema'] == BRANCH_SCHEMA):
-            raise RelationError('exclusion proof method differs from its request')
-        if (node.op == 'css.exclude_sparse' and record['status'] != 'budget_exhausted'
-                and record['permutations'] != params.get('permutations', [])):
-            raise RelationError('branch proof site permutations differ from its request')
-    if (record['sector'] != node.sector or record['source'] != presentation_fingerprint(code)):
-        raise RelationError('low-weight report differs from its request or source')
+        if record['sector'] != node.sector or record['source'] != presentation_fingerprint(code):
+            raise RelationError('low-weight report differs from its request or source')
+    else:
+        _check_request(node.op, params, code, record, params['max_steps'])
     review = _check_exclusion(code, record, max_steps=reader.limits.max_exclusion_verify_steps
                               - reader.counts['exclusion_verify_steps'],
                               max_axis=reader.limits.artifacts.max_axis, max_bits=reader.limits.artifacts.max_matrix_bits,

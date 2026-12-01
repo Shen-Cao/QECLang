@@ -74,6 +74,15 @@ def test_branch_symmetry_request_is_typed_and_checked_again_on_import():
     assert not inspect_run(p, refused)['claims']
 
 
+def test_fresh_execution_rejects_an_incidental_proof_from_a_different_method(monkeypatch):
+    import qeclang.analysis.syndrome_branch as sparse
+    code, program = _bell()
+    other = certify_low_weight(code, 'x', 2)
+    monkeypatch.setattr(sparse, 'certify_syndrome_branch', lambda *a, **kw: other)
+    run = execute(program, verify_relations=False)
+    assert run['status'] == 'verification_failed' and 'method' in run['trace'][-1]['reason']
+
+
 def test_published_branch_proof_survives_archive_and_reinspection():
     limits = replace(BB_ASSESSMENT_LIMITS, exclusion_method='syndrome_branch', exclusion_through=5)
     audit = audit_published_bb('bb_72', limits=limits, use_translations=True)
