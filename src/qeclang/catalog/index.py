@@ -1,5 +1,5 @@
 """Small bounded comparison index for positive binary CSS codes in fixed coordinates."""
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 from qeclang.algebra.binary import nonnegative_integer
 from qeclang.analysis.certificate_io import presentation_fingerprint
@@ -8,6 +8,7 @@ from qeclang.constructions.records import digest
 from qeclang.transforms import permute_qubits
 from qeclang.workflow.relations import check_relation, RelationError
 from qeclang.workflow.row_equivalence import row_maps, verify_row_equivalence
+from .permutation import PermutationLimits, find_css_permutation
 
 
 class LookupLimitExceeded(ValueError):
@@ -56,6 +57,7 @@ class ReferenceIndex:
     """An in-memory snapshot; all references and maps retain check and sector order.
 
     Lookup covers identity coordinates or exactly one supplied site permutation.
+    Recognition searches unknown site permutations under a shared node budget.
     The row-space digest screens candidates. Positive equivalence reports require
     actual comparison of supports or checked two-way generator maps. Separate
     budgets bound the number and packed workspace of map derivations.
@@ -129,6 +131,36 @@ class ReferenceIndex:
                 'complete_in_scope': not unresolved,
                 'matches': matches, 'parameter_matches_only': parameters, 'unresolved': unresolved,
                 'limits': asdict(self.limits), 'map_attempts': attempts, 'references': len(self._entries)}
+
+    def recognize(self, query, *, limits=PermutationLimits()):
+        """Search equal-length references in ID order under shared work limits.
+
+        Each comparison retains the pair search result. An unresolved candidate
+        leaves coverage incomplete even if a different candidate already matched.
+        """
+        if not isinstance(limits, PermutationLimits):
+            raise TypeError('limits must be PermutationLimits')
+        _check(query, self.limits)
+        comparisons = []
+        nodes = steps = 0
+        for entry in self._entries:
+            if entry.code.n != query.n:
+                continue
+            remaining = replace(limits, max_nodes=limits.max_nodes - nodes,
+                                max_steps=limits.max_steps - steps)
+            result = find_css_permutation(query, entry.code, limits=remaining)
+            nodes += result['nodes']
+            steps += result['steps']
+            comparisons.append({'id': entry.identifier, 'target': entry.presentation, 'result': result})
+        outcomes = {row['result']['status'] for row in comparisons}
+        complete = 'unresolved' not in outcomes
+        status = 'matched' if 'verified' in outcomes else 'no_match_in_scope' if complete else 'unresolved'
+        return {'schema': 'qeclang.reference_recognition.v1', 'snapshot': self.snapshot,
+                'scope': 'positive_binary_css_sector_preserving_qubit_permutations',
+                'query': presentation_fingerprint(query), 'n': query.n,
+                'references': len(self._entries), 'comparisons': comparisons,
+                'limits': asdict(limits), 'nodes_used': nodes, 'steps_used': steps,
+                'status': status, 'complete_in_scope': complete}
 
 
 def default_index(*, limits=LookupLimits()):

@@ -44,3 +44,25 @@ under the map budgets. If one hit was verified and another remained unresolved,
 `status` is `matched` and `complete_in_scope` is false. The interface makes no
 novelty determination. Axis, payload, candidate and map limits constrain local
 calculations, with elapsed time and Python object overhead outside those counts.
+
+## Unknown physical coordinates
+
+`qeclang catalog recognize QUERY.json --max-nodes 20000` compares a query with
+all indexed entries of the same physical length. The search allows a common
+permutation of qubits and changes of generators within each sector. A verified
+entry supplies the permutation from query sites to reference sites and the
+generator maps for checking the relabeled query against the reference.
+Use `qeclang catalog compare SOURCE.json TARGET.json` for a pair of
+presentations chosen independently of the catalog. The old site index in
+the permutation refers to `SOURCE.json`.
+
+Both the node allowance and the algebra and proof allowance (`--max-steps`)
+are shared across entries in sorted reference-ID order.
+Building the index, parsing the query, hashing presentations, and serializing
+the result are outside those counters. The index has separate entry, axis,
+and matrix-size limits.
+Each comparison reports its own outcome. A query can match one reference and
+exhaust its allowance on another. In that case the top-level status is
+`matched` and `complete_in_scope` is false. A complete negative applies to
+this snapshot and this class of transformations. The [permutation
+evaluation](css_permutation.md) describes the algorithm and its finite test cases.

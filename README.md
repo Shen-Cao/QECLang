@@ -104,6 +104,8 @@ Use `qeclang catalog list` to inspect the small [reference corpus](docs/referenc
 `qeclang catalog lookup CODE.json` checks a candidate against those actual
 presentations, returning explicit generator maps where the check lists differ.
 Results distinguish [parameter matches, verified equality and unresolved comparisons](docs/catalog_lookup.md).
+`qeclang catalog recognize CODE.json` searches for an unknown permutation
+of the physical qubits and returns the generator maps for each verified match.
 The [qLDPC comparison](docs/qldpc_comparison.md) reports rank and sector-distance
 checks on the corpus and gives the coordinate conventions used to compare independent constructors.
 
