@@ -38,7 +38,7 @@ export MPLCONFIGDIR="$XDG_CACHE_HOME/mpl"
 
 The native API is `qeclang.experiments.published_bb.audit_published_bb(identifier, *, limits=..., region_limits=...)`. For a single native audit, use `qeclang catalog bb audit bb_72`. The script can use a separate environment through `--foreign-python`; no external package is required by the native audit itself.
 
-Each regional search permits 4,095 classified candidates, 5,000,000 work units, region size 144, and an 8,000,000-bit payload proxy. Native assessment caps the physical axis at 288, packed matrices at 2,000,000 bits, and rank/exclusion payloads at 8,000,000 bits. No fallback full logical-basis preparation is allowed. Global exclusion production has a shared 20,000,000-step allowance; execution and independent inspection have separate 50,000,000 and 25,000,000 verification allowances. Full policies are retained in each record.
+Each regional search permits at most 4,095 started candidates, 5,000,000 work units, region size 144, and an 8,000,000-bit payload proxy. Native assessment caps the physical axis at 288, packed matrices at 2,000,000 bits, and rank/exclusion payloads at 8,000,000 bits. No fallback full logical-basis preparation is allowed. Global exclusion production has a shared 20,000,000-step allowance; execution and independent inspection have separate 50,000,000 and 25,000,000 verification allowances. Full policies are retained in each record.
 
 ## Observed native bounds
 
