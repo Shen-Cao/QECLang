@@ -1,4 +1,4 @@
-"""Exact bounded certificates excluding nontrivial CSS weights one and two.
+"""Exact bounded certificates excluding nontrivial CSS weights up to three.
 
 Exclusion alone says nothing about existence of logicals. In particular k=0
 codes receive no finite distance. A separately checked logical upper witness
@@ -11,8 +11,11 @@ from qeclang.algebra.binary import set_bits
 from qeclang.algebra.polynomial import WorkLimitExceeded
 from qeclang.algebra.tracked import tracked_basis as _basis, tracked_reduce as _reduce
 from qeclang.analysis.certificates import LogicalWitness, verify_css_logical
-from .low_weight_support import (FIELDS, LOW_WEIGHT_DOMAIN, LOW_WEIGHT_SCHEMA, assemble,
+from .low_weight_support import (FIELDS, LOW_WEIGHT_DOMAIN, LOW_WEIGHT_SCHEMA,
+    LOW_WEIGHT_DOMAIN_V2, LOW_WEIGHT_SCHEMA_V2, assemble,
     base_budget, columns, low_weight_id, options, producer_targets, reader_targets, request, source_id)
+from .low_weight_three import (MEMBERSHIP_ROW_BITS, producer_targets_three,
+                               reader_targets_three, reserve_three_workspace)
 
 
 def _counterexample(code, sector, word, free, basis, subject, meter):
@@ -41,6 +44,9 @@ def certify_low_weight(code, sector, through=2, *, max_steps=1_000_000, max_axis
     and coefficient output are charged. Source/content hashing is streaming
     bookkeeping outside this arithmetic proxy. max_bits bounds packed/incidence/
     coefficient payload proxies, excluding Python overhead and caller-owned data.
+    Through one/two retain the v1 format and work policy. Through three uses v2,
+    streaming O(g²) class-pair tests with O(g) class workspace, plus bounded
+    output memberships. It never enumerates all physical weight-three supports.
     """
     meter, limits = options(code, max_steps, max_axis, max_bits, max_indices)
     request(sector, through)
@@ -48,7 +54,11 @@ def certify_low_weight(code, sector, through=2, *, max_steps=1_000_000, max_axis
     same, opposite = (code.hx, code.hz) if sector == "x" else (code.hz, code.hx)
     try:
         incidence, cost = columns(code, opposite, limits, meter)
-        targets = iter(producer_targets(incidence, through, meter))
+        if through == 3:
+            cost = reserve_three_workspace(code, opposite, limits, cost)
+            targets = iter(producer_targets_three(incidence, meter))
+        else:
+            targets = iter(producer_targets(incidence, through, meter))
         first = next(targets, None)
         if first is None:
             return assemble(subject, sector, through, "excluded", meter.used, memberships=[])
@@ -67,7 +77,8 @@ def certify_low_weight(code, sector, through=2, *, max_steps=1_000_000, max_axis
             if count > limits["max_indices"] - indices:
                 raise WorkLimitExceeded("membership proof exceeds max_indices")
             indices += count
-            if cost + indices * max(1, same.nrows.bit_length()) > limits["max_bits"]:
+            row_bits = MEMBERSHIP_ROW_BITS * (len(memberships) + 1) if through == 3 else 0
+            if cost + row_bits + indices * max(1, same.nrows.bit_length()) > limits["max_bits"]:
                 raise WorkLimitExceeded("membership coefficient payload exceeds max_bits")
             meter.charge(1 + count)
             memberships.append(list(set_bits(coefficients)))
@@ -129,12 +140,14 @@ def _witness(record, code, sector, through):
 
 def _record(record, code, limits, meter):
     _keys(record, FIELDS)
-    if record["schema"] != LOW_WEIGHT_SCHEMA:
+    if record["schema"] not in (LOW_WEIGHT_SCHEMA, LOW_WEIGHT_SCHEMA_V2):
         raise ValueError("unsupported low-weight schema")
     for key in ("source", "record_id"):
         if type(record[key]) is not str or re.fullmatch(r"[0-9a-f]{64}", record[key]) is None:
             raise ValueError("invalid low-weight source or record identifier")
     request(record["sector"], record["through"])
+    if ((record["schema"] == LOW_WEIGHT_SCHEMA_V2) != (record["through"] == 3)):
+        raise ValueError("low-weight schema and exclusion depth disagree")
     _integer(record["steps"])
     status, claim = record["status"], record["claim"]
     same = code.hx if record["sector"] == "x" else code.hz
@@ -145,8 +158,12 @@ def _record(record, code, limits, meter):
                 or claim["through"] != record["through"] or record["witness"] is not None
                 or record["reason"] is not None or type(record["memberships"]) is not list):
             raise ValueError("invalid exclusion claim")
-        if len(record["memberships"]) > code.n:
+        maximum_rows = code.n if record["through"] < 3 else code.n + code.n * (code.n - 1) // 6
+        if len(record["memberships"]) > maximum_rows:
             raise ValueError("too many low-weight membership obligations")
+        row_bits = MEMBERSHIP_ROW_BITS * len(record["memberships"]) if record["through"] == 3 else 0
+        if record["through"] == 3 and base_budget(code, limits) + row_bits > limits["max_bits"]:
+            raise WorkLimitExceeded("membership result rows exceed max_bits")
         for support in record["memberships"]:
             meter.charge()
             if type(support) is not list or len(support) > same.nrows:
@@ -154,6 +171,9 @@ def _record(record, code, limits, meter):
             indices += len(support)
             if indices > limits["max_indices"]:
                 raise WorkLimitExceeded("membership proof exceeds max_indices")
+            if (record["through"] == 3 and base_budget(code, limits) + row_bits
+                    + indices * max(1, same.nrows.bit_length()) > limits["max_bits"]):
+                raise WorkLimitExceeded("membership result payload exceeds max_bits")
             previous = -1
             for index in support:
                 meter.charge()
@@ -174,15 +194,17 @@ def _record(record, code, limits, meter):
             raise ValueError("refusal must not carry a scientific claim")
     else:
         raise ValueError("invalid low-weight status")
-    return indices * max(1, same.nrows.bit_length()), witness
+    row_bits = (MEMBERSHIP_ROW_BITS * len(record["memberships"])
+                if status == "excluded" and record["through"] == 3 else 0)
+    return row_bits + indices * max(1, same.nrows.bit_length()), witness
 
 
 def check_low_weight(code, result, *, max_steps=1_000_000, max_axis=4096,
                      max_bits=100_000_000, max_indices=1_000_000):
     """Regenerate obligations and check XOR memberships or a physical counterexample.
 
-    No rank/solve, producer invocation, or enumeration of all weight-two pairs
-    occurs. A valid producer refusal returns no_evidence. A reader quota refusal
+    No rank/solve, producer invocation, or physical support enumeration occurs.
+    A valid producer refusal returns no_evidence. A reader quota refusal
     returns budget_exhausted. Returned steps are this checker's own proxy charges.
     """
     meter, limits = options(code, max_steps, max_axis, max_bits, max_indices)
@@ -204,17 +226,28 @@ def check_low_weight(code, result, *, max_steps=1_000_000, max_axis=4096,
             return LowWeightCheckResult("checked_witness", meter.used, source=subject, sector=sector,
                                          upper_bound=witness.weight)
         same, opposite = (code.hx, code.hz) if sector == "x" else (code.hz, code.hx)
-        incidence, _ = columns(code, opposite, limits, meter, reserved=coefficient_bits)
-        obligations = reader_targets(incidence, result["through"], meter)
-        if len(obligations) != len(result["memberships"]):
-            raise ValueError("membership proof does not cover every regenerated obligation")
-        for sites, support in zip(obligations, result["memberships"]):
+        incidence, cost = columns(code, opposite, limits, meter, reserved=coefficient_bits)
+        if result["through"] == 3:
+            reserve_three_workspace(code, opposite, limits, cost, reserved=coefficient_bits)
+            obligations = reader_targets_three(incidence, meter)
+        else:
+            obligations = reader_targets(incidence, result["through"], meter)
+            if len(obligations) != len(result["memberships"]):
+                raise ValueError("membership proof does not cover every regenerated obligation")
+        seen = 0
+        for sites in obligations:
+            if seen >= len(result["memberships"]):
+                raise ValueError("membership proof is missing a regenerated obligation")
+            support = result["memberships"][seen]
+            seen += 1
             meter.charge(1 + len(support))
             actual = 0
             for index in support:
                 actual ^= same.rows[index]
             if actual != sum(1 << site for site in sites):
                 raise ValueError("membership coefficients do not prove the required stabilizer identity")
+        if seen != len(result["memberships"]):
+            raise ValueError("membership proof contains extra obligations")
         return LowWeightCheckResult("checked_exclusion", meter.used, source=subject, sector=sector,
                                      excluded_through=result["through"])
     except WorkLimitExceeded as error:
@@ -223,5 +256,6 @@ def check_low_weight(code, result, *, max_steps=1_000_000, max_axis=4096,
         return LowWeightCheckResult("invalid_record", meter.used, str(error))
 
 
-__all__ = ["LOW_WEIGHT_SCHEMA", "LOW_WEIGHT_DOMAIN", "low_weight_id", "LowWeightCheckResult",
+__all__ = ["LOW_WEIGHT_SCHEMA", "LOW_WEIGHT_DOMAIN", "LOW_WEIGHT_SCHEMA_V2", "LOW_WEIGHT_DOMAIN_V2",
+           "low_weight_id", "LowWeightCheckResult",
            "certify_low_weight", "check_low_weight"]

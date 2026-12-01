@@ -9,13 +9,22 @@ from .certificate_io import presentation_fingerprint
 
 LOW_WEIGHT_SCHEMA = "qeclang.low_weight.v1"
 LOW_WEIGHT_DOMAIN = b"qeclang.low_weight.v1\x00"
+LOW_WEIGHT_SCHEMA_V2 = "qeclang.low_weight.v2"
+LOW_WEIGHT_DOMAIN_V2 = b"qeclang.low_weight.v2\x00"
 FIELDS = frozenset(("schema", "record_id", "source", "sector", "through", "status", "steps",
                     "claim", "memberships", "witness", "reason"))
 
 
 def low_weight_id(record):
     """Hash canonical record content except record_id; this does not verify it."""
-    digest = sha256(LOW_WEIGHT_DOMAIN)
+    schema = record.get("schema")
+    if schema == LOW_WEIGHT_SCHEMA:
+        domain = LOW_WEIGHT_DOMAIN
+    elif schema == LOW_WEIGHT_SCHEMA_V2:
+        domain = LOW_WEIGHT_DOMAIN_V2
+    else:
+        raise ValueError("unsupported low-weight record identity schema")
+    digest = sha256(domain)
     body = {key: value for key, value in record.items() if key != "record_id"}
     encoder = json.JSONEncoder(sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
     for chunk in encoder.iterencode(body):
@@ -40,8 +49,8 @@ def options(code, max_steps, max_axis, max_bits, max_indices):
 
 
 def request(sector, through):
-    if sector not in ("x", "z") or type(through) is not int or through not in (1, 2):
-        raise ValueError("low-weight requests require sector x/z and through 1 or 2")
+    if sector not in ("x", "z") or type(through) is not int or through not in (1, 2, 3):
+        raise ValueError("low-weight requests require sector x/z and through 1, 2 or 3")
 
 
 def base_budget(code, limits):
@@ -110,7 +119,8 @@ def assemble(source, sector, through, status, steps, *, memberships=None, witnes
     claim = ({"predicate": "nontrivial_weight_exclusion", "through": through} if status == "excluded"
              else {"predicate": "distance_upper_bound", "upper_bound": witness["claim"]["distance_upper_bound"]}
              if status == "found" else None)
-    result = {"schema": LOW_WEIGHT_SCHEMA, "source": source, "sector": sector, "through": through,
+    schema = LOW_WEIGHT_SCHEMA_V2 if through == 3 else LOW_WEIGHT_SCHEMA
+    result = {"schema": schema, "source": source, "sector": sector, "through": through,
               "status": status, "steps": steps, "claim": claim, "memberships": memberships,
               "witness": witness, "reason": reason}
     result["record_id"] = low_weight_id(result)
