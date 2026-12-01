@@ -125,6 +125,9 @@ from Bravyi et al. Run `qeclang catalog bb audit bb_72` to reproduce
 `[[72,12,6]]` from checked ranks, regional logical witnesses, and global
 weight exclusions. The [published-code comparison](docs/published_bicycle.md)
 separates literature values from independently established intervals.
+The [sparse branch checker](docs/syndrome_branch.md) also certifies distances
+ten, twelve and eighteen on the 90-, 144- and 288-qubit presentations. It checks stabilizer
+leaves and regenerates the remaining branches under a reader-supplied budget.
 
 | Layer | Available functionality |
 |---|---|

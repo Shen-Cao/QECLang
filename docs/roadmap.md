@@ -41,8 +41,13 @@ The [published bicycle audit](published_bicycle.md) reproduces the 72-qubit
 code's exact distance six. At 90 and 144 qubits the global lower bound is six,
 while the independently checked upper witnesses have weights ten and twelve.
 
-1. **Close distance gaps using sparse parity checks.** An unsatisfied check restricts where a minimum-weight counterexample can extend a partial support. Test bounded, independently replayed branch coverage, and use site symmetries only after checking their physical action.
-2. **Formalize the half-support criterion.** Relate a residual syndrome to a split of a finite physical vector in Lean, and prove that the representative membership conditions suffice even when supports overlap. Keep the mathematical theorem and its executable record interface explicit.
+The [sparse branch audit](syndrome_branch.md) closes the 90- and 144-qubit
+gaps and independently checks distance eighteen on the 288-qubit code.
+Its verified site symmetries reduce the root set before branching.
+
+1. **Formalize the half-support criterion.** Use the proved split of a finite bit vector to derive exclusion from representative memberships in Lean. Check concrete small instances and specify the translation boundary for portable records.
+2. **Measure decoder dependence on the presentation.** Compare generator-equivalent presentations on identical physical errors, verifying syndrome consistency and logical residuals in a common frame. Report paired failures and finite-sample uncertainty.
+3. **Use checked evidence during candidate selection.** Measure how explicit orbit recognition and verified distance intervals affect evaluations under matched budgets, keeping proposal identity distinct from the physical equivalence relation.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
