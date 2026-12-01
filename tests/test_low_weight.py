@@ -207,7 +207,7 @@ def test_no_unmetered_generic_solve_in_counterexample_production(monkeypatch):
 
 def test_bad_requests_are_errors_and_bad_records_are_diagnostics():
     code = steane()
-    for kwargs in ({"through": 0}, {"through": 4}, {"through": True}, {"max_steps": -1},
+    for kwargs in ({"through": 0}, {"through": -1}, {"through": True}, {"max_steps": -1},
                    {"max_bits": True}, {"max_indices": float("nan")}):
         with pytest.raises(ValueError):
             certify_low_weight(code, "x", **kwargs)

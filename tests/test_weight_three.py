@@ -277,7 +277,7 @@ def test_schema_through_domain_and_source_cannot_be_relabelled(hamming_state):
     altered = {**old, 'schema': V2}
     assert check_low_weight(hamming_state, reseal(altered)).status == 'invalid_record'
     with pytest.raises(ValueError):
-        certify_low_weight(hamming_state, 'x', through=4)
+        certify_low_weight(hamming_state, 'x', through=1 << 4096)
 
 
 def test_v1_records_remain_byte_and_step_identical():

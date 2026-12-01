@@ -11,6 +11,8 @@ LOW_WEIGHT_SCHEMA = "qeclang.low_weight.v1"
 LOW_WEIGHT_DOMAIN = b"qeclang.low_weight.v1\x00"
 LOW_WEIGHT_SCHEMA_V2 = "qeclang.low_weight.v2"
 LOW_WEIGHT_DOMAIN_V2 = b"qeclang.low_weight.v2\x00"
+LOW_WEIGHT_SCHEMA_V3 = "qeclang.low_weight.v3"
+LOW_WEIGHT_DOMAIN_V3 = b"qeclang.low_weight.v3\x00"
 FIELDS = frozenset(("schema", "record_id", "source", "sector", "through", "status", "steps",
                     "claim", "memberships", "witness", "reason"))
 
@@ -22,6 +24,8 @@ def low_weight_id(record):
         domain = LOW_WEIGHT_DOMAIN
     elif schema == LOW_WEIGHT_SCHEMA_V2:
         domain = LOW_WEIGHT_DOMAIN_V2
+    elif schema == LOW_WEIGHT_SCHEMA_V3:
+        domain = LOW_WEIGHT_DOMAIN_V3
     else:
         raise ValueError("unsupported low-weight record identity schema")
     digest = sha256(domain)
@@ -49,8 +53,9 @@ def options(code, max_steps, max_axis, max_bits, max_indices):
 
 
 def request(sector, through):
-    if sector not in ("x", "z") or type(through) is not int or through not in (1, 2, 3):
-        raise ValueError("low-weight requests require sector x/z and through 1, 2 or 3")
+    if (sector not in ("x", "z") or type(through) is not int or through < 1
+            or through.bit_length() > 4096):
+        raise ValueError("low-weight requests require sector x/z and a positive portable through")
 
 
 def base_budget(code, limits):
@@ -119,7 +124,8 @@ def assemble(source, sector, through, status, steps, *, memberships=None, witnes
     claim = ({"predicate": "nontrivial_weight_exclusion", "through": through} if status == "excluded"
              else {"predicate": "distance_upper_bound", "upper_bound": witness["claim"]["distance_upper_bound"]}
              if status == "found" else None)
-    schema = LOW_WEIGHT_SCHEMA_V2 if through == 3 else LOW_WEIGHT_SCHEMA
+    schema = (LOW_WEIGHT_SCHEMA_V3 if through >= 4 else
+              LOW_WEIGHT_SCHEMA_V2 if through == 3 else LOW_WEIGHT_SCHEMA)
     result = {"schema": schema, "source": source, "sector": sector, "through": through,
               "status": status, "steps": steps, "claim": claim, "memberships": memberships,
               "witness": witness, "reason": reason}
