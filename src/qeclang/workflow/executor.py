@@ -46,7 +46,7 @@ def _evidence(op, args, params, value, ledger, verify):
         assurance = 'independently_checked' if op == 'css.import_exclusion' else 'producer_computed'
         return {'assurance': assurance, 'scope': 'instance', 'source': value['source'],
                 'sector': value['sector'], 'analysis_status': value['status'], 'claim': value['claim']}
-    if op in ('css.combine_distance', 'css.full_distance', 'css.transport_distance'):
+    if op in ('css.combine_distance', 'css.witness_distance', 'css.full_distance', 'css.transport_distance'):
         predicate = 'logical_distance' if value['sector'] == 'pauli' else 'sector_distance'
         return {'assurance': 'independently_checked', 'scope': 'instance', 'predicate': predicate,
                 **{k: v for k, v in value.items() if k != 'schema'}}

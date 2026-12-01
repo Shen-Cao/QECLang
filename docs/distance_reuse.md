@@ -32,7 +32,7 @@ assert claim["sector"] == "pauli" and claim["value"] == 3
 
 `make_distance_reuse_program(store, key, distance_node, target, relation, *, allow_prefix=False, limits=ArchiveLimits())` accepts a packed positive `CSSCode` target. It returns a bounded data-only `Program` with outputs `target` and `transported_distance`. JSON code records must first be loaded explicitly with `qeclang.io.from_dict`.
 
-The selected archive node must be a completed, independently checked native `css.combine_distance` sector claim or `css.full_distance` claim with native sector-combination parents. For the example above, selecting `"x_distance"` or `"z_distance"` reuses only that sector. Selecting `"distance"` reconstructs both sector intervals and their full Pauli-distance join.
+The selected archive node must be a completed, independently checked native sector claim or a `css.full_distance` join of two such claims. Supported sector operations are `css.combine_distance` and `css.witness_distance`. The latter derives `[1,w]` from a nontrivial logical witness of weight `w`. For the example above, selecting `"x_distance"` or `"z_distance"` reuses only that sector. Selecting `"distance"` reconstructs both sector intervals and their full Pauli-distance join.
 
 Assembly admits relation syntax, dimensions, and proof bindings. **The actual mathematical relation to the target is checked by mandatory execution or inspection of the returned program.** Successfully assembling the program does not establish that the proposed target relation is true. Setting `verify_relations=False` disables optional checks and leaves these transport obligations mandatory.
 
@@ -44,7 +44,7 @@ The new program embeds:
 
 1. Source and target CSS literals.
 2. For each selected sector, the actual archived exclusion record through `css.import_exclusion` and actual logical certificate through `css.import_witness`.
-3. A `css.combine_distance` node for each reconstructed sector interval, and `css.full_distance` when both sectors were selected.
+3. The original kind of sector derivation for each reconstructed interval. `css.combine_distance` uses an exclusion and upper witness. `css.witness_distance` uses the upper witness alone. `css.full_distance` joins two selected sectors.
 4. A final `css.transport_distance` edge from the checked source interval to the target.
 
 The exclusion memberships and upper certificates stay bound to their original source presentation. They are not relabeled to claim that old generator indices describe the target. The checked relation carries the resulting interval to the target instead. This matters when generator order, dependencies, or check counts change.

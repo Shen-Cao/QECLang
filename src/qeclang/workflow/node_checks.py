@@ -3,7 +3,7 @@ from qeclang.analysis.certificate_io import presentation_fingerprint, verify_cer
 from qeclang.algebra.binary import set_bits
 from .relations import BASED_RELATIONS, check_relation, check_witness_transport
 from .reuse_ops import admit_witness
-from .exclusion_ops import inspect_exclusion, inspect_combination, inspect_full
+from .exclusion_ops import inspect_exclusion, inspect_combination, inspect_full, inspect_witness_distance
 from qeclang.constructions.records import to_dict as construction_record
 
 
@@ -50,7 +50,7 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
     if node.op in BASED_RELATIONS or node.op in ('css.transport', 'lift.css', 'css.rebase_witness', 'css.transport_distance'):
         reader.charge('relation_checks')
     is_witness = node.result_type == 'witness'
-    if (is_witness or node.op in ('css.exclude', 'css.import_exclusion') or
+    if (is_witness or node.op in ('css.exclude', 'css.import_exclusion', 'css.witness_distance') or
             (node.op == 'lift.parameters' and node.params['record_operations'] and value['status'] == 'exact')):
         reader.charge('certificates')
     if node.op == 'css.literal':
@@ -77,6 +77,9 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
                 reader.checked_exclusions.add(key)
     elif node.op == 'css.combine_distance':
         claims.append(inspect_combination(node, args, value, key, reader.checked_exclusions, refs))
+        reader.checked_intervals.add(key)
+    elif node.op == 'css.witness_distance':
+        claims.append(inspect_witness_distance(node, args, value, key, refs))
         reader.checked_intervals.add(key)
     elif node.op == 'css.full_distance':
         claims.append(inspect_full(node, args, value, key, reader.checked_intervals, refs))

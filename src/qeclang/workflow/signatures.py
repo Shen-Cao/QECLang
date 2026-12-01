@@ -28,6 +28,7 @@ _SIGNATURES = MappingProxyType({
     "css.rebase_witness": (("css", "css", "witness"), "witness"),
     "css.exclude": (("css",), "exclusion"),
     "css.combine_distance": (("css", "exclusion", "witness"), "distance_claim"),
+    "css.witness_distance": (("css", "witness"), "distance_claim"),
     "css.full_distance": (("css", "distance_claim", "distance_claim"), "distance_claim"),
     "css.import_exclusion": (("css",), "exclusion"),
     "css.transport_distance": (("css", "css", "distance_claim"), "distance_claim"),
@@ -240,6 +241,12 @@ def derive_node_type(op, args, params, limits):
         if exclusion.sector != witness.sector:
             raise ValueError("exclusion and witness sectors must agree")
         code_id, sector = args[0].id, exclusion.sector
+    elif op == "css.witness_distance":
+        require_fields(params, ())
+        witness = args[1]
+        if witness.code_id != args[0].id or witness.sector not in ("x", "z"):
+            raise ValueError("witness distance requires a source-bound CSS sector witness")
+        code_id, sector = args[0].id, witness.sector
     elif op == "css.full_distance":
         require_fields(params, ())
         first, second = args[1], args[2]

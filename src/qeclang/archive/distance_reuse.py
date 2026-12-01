@@ -99,43 +99,50 @@ def _interval(view, identifier, source_id, subject, sector):
 
 def _sector_premises(view, identifier, source_id, subject):
     node = view.node(identifier)
-    if node.op != "css.combine_distance":
-        raise ValueError("distance reuse requires native css.combine_distance sector premises; "
+    if node.op not in ("css.combine_distance", "css.witness_distance"):
+        raise ValueError("distance reuse requires native combine or witness-distance sector premises; "
                          "transported interval ancestry is not reconstructed")
     sector = node.sector
     value = _interval(view, identifier, source_id, subject, sector)
-    exclusion_id, upper_id = node.inputs[1:]
-    exclusion_node, upper_node = view.node(exclusion_id), view.node(upper_id)
-    if (node.inputs[0] != source_id or exclusion_node.code_id != source_id
-            or upper_node.code_id != source_id or exclusion_node.sector != sector
-            or upper_node.sector != sector):
+    upper_id = node.inputs[-1]
+    upper_node = view.node(upper_id)
+    if (node.inputs[0] != source_id or upper_node.code_id != source_id or upper_node.sector != sector):
         raise ValueError("distance premises must share the exact source node and sector")
-    exclusion = view.value(exclusion_id, "exclusion")
     upper = view.value(upper_id, "witness")
-    low_fact = view.claim(exclusion_id, "nontrivial_weight_exclusion")
     high_fact = view.claim(upper_id, "distance_upper_bound")
-    if (exclusion["status"] != "excluded" or exclusion["source"] != subject
-            or exclusion["sector"] != sector or upper["kind"] != "css_logical"
-            or upper["source"] != subject or upper["claim"]["sector"] != sector
-            or low_fact["source"] != subject or low_fact["sector"] != sector
-            or high_fact["source"] != subject or high_fact["sector"] != sector
-            or low_fact["through"] != exclusion["through"]
+    if (upper["kind"] != "css_logical" or upper["source"] != subject
+            or upper["claim"]["sector"] != sector or high_fact["source"] != subject
+            or high_fact["sector"] != sector
             or high_fact["bound"] != upper["claim"]["distance_upper_bound"]
-            or value["lower_bound"] != exclusion["through"] + 1
             or value["upper_bound"] != upper["claim"]["distance_upper_bound"]):
-        raise ValueError("archived interval lacks matching actual exclusion and upper evidence")
+        raise ValueError("archived interval lacks matching actual upper evidence")
+    if node.op == "css.witness_distance":
+        if value["lower_bound"] != 1:
+            raise ValueError("witness-only interval must use the universal lower bound one")
+        return {"sector": sector, "exclusion": None, "upper": upper,
+                "exclusion_node": None, "upper_node": upper_id, "value": value}
+    exclusion_id = node.inputs[1]
+    exclusion_node = view.node(exclusion_id)
+    exclusion = view.value(exclusion_id, "exclusion")
+    low_fact = view.claim(exclusion_id, "nontrivial_weight_exclusion")
+    if (exclusion_node.code_id != source_id or exclusion_node.sector != sector
+            or exclusion["status"] != "excluded" or exclusion["source"] != subject
+            or exclusion["sector"] != sector or low_fact["source"] != subject
+            or low_fact["sector"] != sector or low_fact["through"] != exclusion["through"]
+            or value["lower_bound"] != exclusion["through"] + 1):
+        raise ValueError("archived interval lacks matching actual exclusion evidence")
     return {"sector": sector, "exclusion": exclusion, "upper": upper,
             "exclusion_node": exclusion_id, "upper_node": upper_id, "value": value}
 
 
 def _select(view, identifier):
     node = view.node(identifier)
-    if node.op not in ("css.combine_distance", "css.full_distance"):
-        raise ValueError("distance reuse supports native css.combine_distance or css.full_distance "
+    if node.op not in ("css.combine_distance", "css.witness_distance", "css.full_distance"):
+        raise ValueError("distance reuse supports native sector or css.full_distance "
                          "claims; transported interval ancestry is not reconstructed")
     source = view.value(node.code_id, "css")
     subject = presentation_fingerprint(source)
-    if node.op == "css.combine_distance":
+    if node.op in ("css.combine_distance", "css.witness_distance"):
         return source, [_sector_premises(view, identifier, node.code_id, subject)]
     value = _interval(view, identifier, node.code_id, subject, "pauli")
     parts = [_sector_premises(view, child, node.code_id, subject) for child in node.inputs[1:]]
@@ -150,7 +157,7 @@ def make_distance_reuse_program(store, key, distance_node, target, relation, *,
                                 allow_prefix=False, limits=ArchiveLimits()) -> Program:
     """Rebuild checked native premises, then request explicit metric transport.
 
-    target must be CSSCode. A selected sector combine or full-distance join may
+    target must be CSSCode. A selected sector combine, witness-only interval or full-distance join may
     use imported exclusion/witness ancestors, but transported interval ancestry
     is deliberately unsupported. Target relation equations are checked during
     mandatory execution/inspection, not assembly. Origin fields are hints.
@@ -179,13 +186,18 @@ def make_distance_reuse_program(store, key, distance_node, target, relation, *,
              dict(id="target", op="css.literal", inputs=[], params={"code": target_record})]
     for part in parts:
         sector = part["sector"]
-        for suffix, op, param, record, origin in (
-                ("exclusion", "css.import_exclusion", "record", part["exclusion"], part["exclusion_node"]),
-                ("upper", "css.import_witness", "certificate", part["upper"], part["upper_node"])):
+        imports = [("upper", "css.import_witness", "certificate", part["upper"], part["upper_node"])]
+        if part["exclusion"] is not None:
+            imports.insert(0, ("exclusion", "css.import_exclusion", "record", part["exclusion"], part["exclusion_node"]))
+        for suffix, op, param, record, origin in imports:
             nodes.append(dict(id=f"{sector}_{suffix}", op=op, inputs=["source"],
                               params={param: record, "origin": {"bundle_id": key, "node": origin}}))
-        nodes.append(dict(id=f"{sector}_distance", op="css.combine_distance",
-                          inputs=["source", f"{sector}_exclusion", f"{sector}_upper"], params={}))
+        if part["exclusion"] is None:
+            nodes.append(dict(id=f"{sector}_distance", op="css.witness_distance",
+                              inputs=["source", f"{sector}_upper"], params={}))
+        else:
+            nodes.append(dict(id=f"{sector}_distance", op="css.combine_distance",
+                              inputs=["source", f"{sector}_exclusion", f"{sector}_upper"], params={}))
     claim_node = f"{parts[0]['sector']}_distance"
     if len(parts) == 2:
         claim_node = "source_distance"

@@ -32,10 +32,32 @@ def combine_sectors(code, first, second):
             'status': 'exact' if low == high else 'bounded'}
 
 
+def witness_interval(code, witness):
+    """Establish finite [1,w] from a source-bound nontrivial logical witness.
+
+    Logical existence follows from the odd-pairing certificate. The lower bound
+    one is universal for a nontrivial physical Pauli; no excluded search layer,
+    logical-dimension computation, or producer distance status is used.
+    Workflow execution bounds this parity/fingerprint work by admitted matrix
+    axes, payload and node counts, without adding an arithmetic ledger counter.
+    Standalone inspection additionally charges its certificate-node budget.
+    """
+    if (type(witness) is not dict or witness.get('kind') != 'css_logical'
+            or not verify_certificate_record(code, witness, max_axis=code.n, max_bits=2*code.n)):
+        raise RelationError('witness distance requires a valid source-bound CSS logical certificate')
+    claim = witness['claim']
+    high = claim['distance_upper_bound']
+    return {'schema': 'qeclang.workflow.distance_claim.v1', 'source': witness['source'],
+            'sector': claim['sector'], 'lower_bound': 1, 'upper_bound': high,
+            'status': 'exact' if high == 1 else 'bounded'}
+
+
 def execute_exclusion(op, args, params, ledger):
     from qeclang.analysis.low_weight import certify_low_weight, check_low_weight
     from .operations import UnavailableEvidence
     code = args[0]
+    if op == 'css.witness_distance':
+        return witness_interval(*args)
     if op == 'css.full_distance':
         return combine_sectors(*args)
     if op == 'css.transport_distance':
@@ -117,6 +139,16 @@ def inspect_combination(node, args, value, key, checked_exclusions, input_keys):
     return {**claim, 'node': node.id, 'scope': 'instance', 'predicate': 'sector_distance',
             'value': claim['upper_bound'] if claim['status'] == 'exact' else None,
             'evidence': key, 'premises': input_keys[1:]}
+
+
+def inspect_witness_distance(node, args, value, key, input_keys):
+    expected = witness_interval(*args)
+    if expected['sector'] != node.sector or expected != value:
+        raise RelationError('stored witness interval differs from its checked logical premise')
+    return {**{k: v for k, v in expected.items() if k != 'schema'}, 'node': node.id,
+            'scope': 'instance', 'predicate': 'sector_distance', 'evidence': key,
+            'value': expected['upper_bound'] if expected['status'] == 'exact' else None,
+            'premises': input_keys[1:]}
 
 
 def inspect_full(node, args, value, key, checked_intervals, input_keys):

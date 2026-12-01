@@ -27,6 +27,7 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 | `css.permute` | `css` → `css` | `permutation`: old site `i` maps to `permutation[i]` |
 | `css.distance` | `css` → `distance` | `sector`, `max_weight`, `max_candidates` |
 | `css.witness` | `css`, `distance` → `witness` | Empty parameters; verify the supplied upper witness |
+| `css.witness_distance` | `css`, `witness` → `distance_claim` | Empty parameters. A checked nontrivial logical of weight `w` establishes a finite interval `[1,w]`. |
 | `css.transport` | source `css`, target `css`, `witness` → `witness` | `permutation`: verify the relationship and relabel both operator and dual |
 | `css.import_witness` | `css` → `witness` | `certificate` and optional `origin`: verify a supplied certificate on this presentation |
 | `css.rebase_witness` | source `css`, target `css`, `witness` → `witness` | `x_forward`, `x_reverse`, `z_forward`, `z_reverse`: check two-way generator inclusions and rebind the unchanged words |
@@ -241,6 +242,12 @@ meet, the reader can independently issue an exact `sector_distance` claim.
 `css.full_distance` takes the minimum of the two sector lower bounds and of the
 two sector upper bounds, after both premises were checked on the same code.
 Those endpoints can meet even if only one sector's distance is known exactly.
+
+When only an upper witness is available, `css.witness_distance` checks the
+operator and its separating dual. Their odd pairing proves the operator has
+positive weight. A weight-one witness therefore establishes exact distance
+one in its sector. For a heavier witness the lower bound is one. The inspector
+records the witness digest as the premise and charges one certificate check.
 
 The [Steane example](../examples/programs/exact_steane.json) makes both
 sector requests with zero enumeration allowance. Its raw distance outputs
