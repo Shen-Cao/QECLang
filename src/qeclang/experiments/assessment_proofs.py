@@ -1,0 +1,94 @@
+"""Bounded native evidence preparation for CSS assessments (no publication)."""
+from qeclang.analysis.certificate_io import certificate_record, verify_certificate_record
+from qeclang.analysis.certificates import LogicalWitness, certify_rank
+from qeclang.analysis.logicals import css_logicals
+from qeclang.analysis.low_weight import certify_low_weight, low_weight_id
+from qeclang.workflow.low_weight_payload import exclusion_payload
+
+
+class EvidenceFailure(Exception):
+    """Prepared data failed an independent or structural evidence check."""
+    def __init__(self, stage, reason):
+        self.stage = stage
+        super().__init__(reason)
+
+
+def checked_ranks(code, limits, result):
+    ranks = {}
+    for sector, matrix in (('x', code.hx), ('z', code.hz)):
+        proof = certify_rank(matrix, max_bits=limits.max_rank_bits)
+        try:
+            record = certificate_record(matrix, proof)
+        except (ValueError, TypeError) as error:
+            raise EvidenceFailure('rank', f'{sector} rank evidence is invalid') from error
+        if not verify_certificate_record(matrix, record, max_axis=limits.max_axis,
+                                         max_bits=limits.max_rank_bits):
+            raise EvidenceFailure('rank', f'{sector} rank record failed independent verification')
+        result['rank_certificates'][sector] = record
+        result['work']['rank_records_verified'] += 1
+        ranks[sector] = record['claim']['rank']
+    k = code.n - ranks['x'] - ranks['z']
+    if not 0 <= k <= code.n:
+        raise EvidenceFailure('rank', 'checked ranks are inconsistent with a CSS code')
+    result.update(rank_x=ranks['x'], rank_z=ranks['z'], k=k)
+
+
+def _checked_upper(code, record):
+    if not verify_certificate_record(code, record, max_axis=code.n, max_bits=2*code.n):
+        raise EvidenceFailure('upper_witness', 'logical upper witness failed independent verification')
+    return record
+
+
+def initial_uppers(code, result):
+    logicals = css_logicals(code)
+    if len(logicals.x) != result['k'] or len(logicals.z) != result['k']:
+        raise EvidenceFailure('upper_basis', 'logical basis disagrees with certified dimension')
+    for sector, operators, duals in (('x', logicals.x, logicals.z), ('z', logicals.z, logicals.x)):
+        operator, dual = min(zip(operators, duals), key=lambda pair: (pair[0].bit_count(), *pair))
+        try:
+            record = certificate_record(code, LogicalWitness(sector, operator, dual, operator.bit_count()))
+        except (ValueError, TypeError) as error:
+            raise EvidenceFailure('upper_witness', 'initial logical representative is invalid') from error
+        record = _checked_upper(code, record)
+        result['sectors'][sector].update(initial_upper=operator.bit_count(), upper_witness=record,
+                                          status='upper_ready')
+        result['work']['initial_witnesses_verified'] += 1
+
+
+def exclusion_attempts(code, limits, result):
+    """Try weight3, then smaller layers only after an actual found witness.
+
+    Every call receives the aggregate remainder. No producer refusal is
+    interpreted as a lower bound; a refusal ends that sector's producer path.
+    """
+    for sector in ('x', 'z'):
+        entry = result['sectors'][sector]
+        through = 3
+        while through >= 1:
+            remaining = limits.max_exclusion_steps - result['work']['exclusion_steps']
+            record = certify_low_weight(code, sector, through=through, max_steps=remaining,
+                                         max_axis=limits.max_axis, max_bits=limits.max_exclusion_bits,
+                                         max_indices=limits.max_exclusion_indices)
+            try:
+                exclusion_payload(record)
+            except (ValueError, TypeError) as error:
+                raise EvidenceFailure('exclusion_producer', 'producer returned malformed exclusion data') from error
+            if (record['source'] != result['source'] or record['sector'] != sector or record['through'] != through
+                    or record['record_id'] != low_weight_id(record) or record['steps'] > remaining):
+                raise EvidenceFailure('exclusion_producer', 'producer report violates source/request/work binding')
+            result['work']['exclusion_steps'] += record['steps']
+            result['work']['exclusion_calls'] += 1
+            entry['attempts'].append({'through': through, 'step_allowance': remaining,
+                                      'steps': record['steps'], 'status': record['status'], 'record': record})
+            if record['status'] == 'excluded':
+                entry['selected_exclusion'] = record
+                break
+            if record['status'] == 'budget_exhausted':
+                break
+            found = _checked_upper(code, record['witness'])
+            if found['claim']['sector'] != sector:
+                raise EvidenceFailure('upper_witness', 'found witness uses a different sector')
+            if found['claim']['distance_upper_bound'] < entry['upper_witness']['claim']['distance_upper_bound']:
+                entry['upper_witness'] = found
+            weight = entry['upper_witness']['claim']['distance_upper_bound']
+            through = min(through-1, weight-1)
