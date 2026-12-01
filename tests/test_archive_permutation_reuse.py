@@ -290,3 +290,42 @@ def test_actual_inequivalent_report_is_not_a_positive_transport_authorization(di
     with pytest.raises(ValueError, match='verified positive'):
         make_distance_reuse_program(view, key, 'distance', unrelated, report)
     assert view.reads == 0 and store.bundle_count == 1
+
+
+@pytest.mark.parametrize('kind', ['pair', 'permutation', 'generator_spaces'])
+def test_relation_is_snapshotted_before_reader_callback(discovered, kind):
+    from qeclang.transforms import permute_qubits
+
+    if kind == 'pair':
+        source, target, relation, store, key = oriented(discovered, True)
+    else:
+        source = discovered[0]
+        store, key = archived(source, upper_operator=7)
+        if kind == 'permutation':
+            permutation = list(range(1, source.n)) + [0]
+            target = permute_qubits(source, permutation)
+            relation = {'relation': kind, 'permutation': permutation}
+        else:
+            target = source
+            maps = {sector + '_' + direction: [[i] for i in range(matrix.nrows)]
+                    for sector, matrix in [('x', source.hx), ('z', source.hz)]
+                    for direction in ('forward', 'reverse')}
+            relation = {'relation': kind, 'maps': maps}
+
+    class MutatingReader(ReadOnly):
+        def fetch(self, bundle):
+            if kind in ('pair', 'permutation'):
+                relation['permutation'][:] = [source.n + 1000] * source.n
+            else:
+                relation['maps']['x_forward'][0].clear()
+            return super().fetch(bundle)
+
+    reader = MutatingReader(store)
+    program = make_distance_reuse_program(reader, key, 'distance', target, relation)
+    assert reader.reads == 1 and store.bundle_count == 1
+    run = execute(program, verify_relations=False)
+    assert run['status'] == 'completed'
+    review = inspect_run(program, run)
+    assert review['status'] == 'checked'
+    final, = [claim for claim in review['claims'] if claim['node'] == 'transported_distance']
+    assert final['source'] == presentation_fingerprint(target) and final['value'] == 3

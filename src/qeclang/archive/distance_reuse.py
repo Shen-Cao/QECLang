@@ -4,6 +4,8 @@ Archive reads are freshly inspected. Assembly checks data and provenance
 bindings; the supplied metric relation is checked by mandatory execution or
 inspection of the returned program. No search, elimination, or write occurs.
 """
+from copy import deepcopy
+
 from qeclang.analysis.certificate_io import presentation_fingerprint
 from qeclang.workflow import Program
 from qeclang.workflow.artifacts import describe
@@ -19,7 +21,7 @@ def _relation_admission(relation, target, limits):
     if (type(relation) is dict and type(relation.get("schema")) is str
             and relation["schema"] == PAIR_SCHEMA):
         admit_pair_report(relation, target, limits)
-        return
+        return deepcopy(relation)
     validate_json_data(relation, limits=_json_policy(limits))
     if type(relation) is not dict:
         raise ValueError("distance reuse requires an explicit metric relation")
@@ -37,6 +39,7 @@ def _relation_admission(relation, target, limits):
         _map_admission(relation["maps"], limits)
     else:
         raise ValueError("distance reuse supports explicit metric relations or verified CSS pair reports")
+    return deepcopy(relation)
 
 
 class _CheckedArchive:
@@ -162,7 +165,9 @@ def make_distance_reuse_program(store, key, distance_node, target, relation, *,
             or len(distance_node) > limits.program.max_id_length):
         raise ValueError("distance node must be a bounded nonempty identifier")
     target_record = _target_payload(target, limits)
-    _relation_admission(relation, target, limits)
+    # Store callbacks run only after the admitted caller-owned relation has
+    # been detached, so they cannot change data used by orientation/assembly.
+    relation = _relation_admission(relation, target, limits)
     received = retrieve(store, key, limits=limits, allow_prefix=allow_prefix)
     source, parts = _select(_CheckedArchive(received, limits), distance_node)
     if source.n != target.n:
