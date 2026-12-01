@@ -1,0 +1,41 @@
+\subsection{Lower bounds from sparse parity checks}
+Suppose a nontrivial sector logical of weight at most $t$ exists and let
+$E$ be a minimum-weight such support. Every nonempty proper subset $D$
+of $E$ has nonzero syndrome. Indeed, if $D$ had zero syndrome and were
+nontrivial, it would be a smaller logical. If instead $D$ were a
+stabilizer, removing it would leave a smaller representative of the
+same nontrivial logical class.
+
+This observation gives a finite branch test. At a node, $A$ is the chosen
+nonempty partial support and $F$ the set of forbidden sites. A violated
+check must meet any completion in an additional site outside $A\cup F$.
+List its eligible sites in increasing order. In the child that adds site
+$j$, forbid the earlier sites on this list. The first eligible site of
+any putative completion selects exactly one child. The order places no
+restriction on sites outside the selected row.
+
+An empty eligible set rules out a completion. If $r=t-|A|$ sites remain,
+then $r$ sites can clear at most $r\Delta$ violated rows, where $\Delta$
+is the largest column weight of the opposite checks. More than $r$
+pairwise disjoint eligible sets in violated rows also rule out a completion.
+At zero syndrome the checker requires an explicit row combination proving
+that $A$ is a stabilizer. The minimum-weight argument justifies terminating
+that branch. Regenerating all other required children completes the proof.
+
+Verified permutations of the sites can reduce the number of roots.
+Each supplied permutation must preserve both multisets of retained check
+rows in their respective sectors. The permutations and their inverses
+generate a group acting on the sites. In the first occupied orbit of
+$E$, carry one occupied site to the chosen representative. All earlier
+orbits are still empty, so that root can forbid every site in those
+earlier orbits. With no supplied symmetry this gives one root per physical
+site. Sparse checks can greatly reduce the search, although worst-case
+branch coverage is still exponential.
+
+For the 90- and 144-qubit bicycle cases, unit translations of the two
+cyclic coordinates preserve the check multisets and give one site orbit
+per physical block. The reader verifies sparse exclusions through weights
+nine and eleven respectively in both sectors. Together with the regional
+weight-ten and weight-twelve witnesses this establishes distances ten
+and twelve on the ordered presentations. The published distance values
+serve as comparison data after verification.
