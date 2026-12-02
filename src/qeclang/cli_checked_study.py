@@ -12,8 +12,10 @@ from .workflow.json_input import JSONLimitExceeded
 
 
 def register(commands):
+    from . import cli_refinement
     sub = commands.add_parser('checked-study', help='search using checked representative scores').add_subparsers(
         dest='checked_verb', required=True)
+    cli_refinement.register(sub)
     run = sub.add_parser('run', help='run or resume to a total number of proposals')
     summary = sub.add_parser('summary', help='read one snapshot of the historical frontier')
     one = sub.add_parser('trial', help='read one bound proposal and its representative evidence')
@@ -52,7 +54,10 @@ def run(args):
         if verb in ('run', 'audit'):
             common = _options(args, ('max_trials', 'max_evaluations', 'max_proposal_sites', 'max_lift_comparison_units'))
             affine = AffineLimits() if args.max_affine_steps is None else AffineLimits(max_steps=args.max_affine_steps)
-        if verb == 'run':
+        if verb in ('decide', 'inspect-decision'):
+            from . import cli_refinement
+            result, ok = cli_refinement.run(args)
+        elif verb == 'run':
             storage = _options(args, ('max_total_exclusion_steps', 'max_storage_bytes', 'max_score_bytes', 'max_frontier'))
             config = CheckedStudyConfig(args.lift, args.terms, seed=args.seed, restart_interval=args.restart_interval,
                                         identity=args.identity, strategy=args.strategy, affine=affine,
