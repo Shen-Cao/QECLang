@@ -41,3 +41,30 @@ def test_physical_syndromes_and_decoder_outcomes_across_both_cli_entries(tmp_pat
     assert call(verify)["syndrome"] == y["syndrome"]
     assert call(cmd + [pauli, "--max-input-sites", "1"], 2)["status"] == "budget_exhausted"
     assert call(verify + ["--max-input-bytes", "5"], 2)["status"] == "budget_exhausted"
+
+
+def test_batch_cli_binds_the_expected_jobs_and_requires_explicit_prefix_inspection(tmp_path, capsys):
+    def call(args, exit_code=0):
+        assert main(list(map(str, args))) == exit_code
+        return json.loads(capsys.readouterr().out)
+
+    jobs = ROOT / "paulis" / "rectangle_workload.json"
+    metric = tmp_path / "metric.json"
+    metric.write_text(json.dumps(call(["binomial-distance", "certify", RECTANGLE, "--format", "certificate"])))
+    command = ["binomial-residual", "batch", RECTANGLE, metric, jobs]
+    output = tmp_path / "batch.json"
+    verify = ["binomial-residual", "inspect-batch", RECTANGLE, jobs, output]
+    full = call(command)
+    output.write_text(json.dumps(full))
+    assert call(verify)["verified_count"] == 4
+    stopped = call(command + ["--max-cases", "2"], 2)
+    output.write_text(json.dumps(stopped))
+    assert call(verify, 2)["status"] == "incomplete"
+    checked = call(verify + ["--allow-prefix"])
+    assert checked["status"] == "checked_prefix" and checked["verified_count"] == 2
+    different = json.loads(jobs.read_text())
+    different["jobs"][-1]["error"] = different["jobs"][0]["error"]
+    changed = tmp_path / "different.json"
+    changed.write_text(json.dumps(different))
+    assert call(["binomial-residual", "inspect-batch", RECTANGLE, changed, output,
+                 "--allow-prefix"], 2)["status"] == "invalid_record"
