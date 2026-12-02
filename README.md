@@ -191,6 +191,8 @@ for a bounded packed presentation. [Cyclic witnesses](docs/binomial_logicals.md)
 correction. It returns the violated physical checks or, for a closed residual,
 the winding class on each affected component. A saved result can be checked by
 traversing the physical edges. [Residual classification and decoder study](docs/binomial/residuals.md).
+For repeated shots, `qeclang binomial-residual batch` prepares one geometry
+and saves one proof for the ordered workload. [Batch execution and inspection](docs/binomial/residual_batches.md).
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes

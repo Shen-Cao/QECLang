@@ -95,11 +95,16 @@ The [sparse residual classifier](binomial/residuals.md) reports both raw
 syndromes and the complete componentwise logical class of a closed Pauli.
 An independent reader obtains the classes by traversing the physical graph.
 
-1. **Reuse checked geometry for repeated decoder shots.** Prepare the source
-   proof and coordinate section once, then classify a sequence of errors under
-   explicit work limits. Measure preparation, per-shot classification and
-   independent verification separately, and compare the scientific outputs
-   with the one-shot interface.
+The [prepared residual interface](binomial/residual_batches.md) amortizes
+source verification across decoder shots. The batch receipt binds each row
+to a caller-supplied workload and supports independent verification of an
+explicitly stopped prefix. [Matched experiment](binomial/prepared_residuals.md).
+
+1. **Extend quotient coordinates beyond binomial seeds.** Over a single cyclic
+   factor, use polynomial Bézout identities to compute the logical dimension
+   and classify residuals for arbitrary scalar generalized bicycle seeds.
+   Test reconstruction on repeated-root rings and published finite codes.
+   Any distance claim needs separate physical weight evidence.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
