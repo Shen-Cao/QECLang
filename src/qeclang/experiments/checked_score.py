@@ -110,6 +110,8 @@ def _checked_interval(record, code_literal, limits, usage):
     run = record["run"]
     review = inspect_run(program, run, limits=limits.inspection, allow_prefix=True)
     usage["workflow"] = review["reader_usage"]
+    if "workflow_inspection" in usage:
+        usage["workflow_inspection"] = review
     usage["exclusion_verify_steps"] += review["reader_usage"]["exclusion_verify_steps"]
     if review["status"] == "budget_exhausted":
         raise JSONLimitExceeded(review["reason"])
@@ -172,7 +174,8 @@ def _derive(lift, record, limits, refusal, usage):
                     [k, interval["lower_bound"], -max_weight, -max(degrees, default=0)])
 
 
-def inspect_representative(lift, record, *, limits=AssessmentLimits(), max_lift_comparison_units=1_000_000):
+def inspect_representative(lift, record, *, limits=AssessmentLimits(), max_lift_comparison_units=1_000_000,
+                           include_workflow_inspection=False):
     """Check saved evidence against this exact scalar lift without rerunning its producers.
 
     A completed workflow must check a finite full CSS interval. A stopped
@@ -180,7 +183,11 @@ def inspect_representative(lift, record, *, limits=AssessmentLimits(), max_lift_
     recorded factorization identities and locality uses physical incidences.
     Historical exclusion spend and producer stop explanations are not certified.
     """
+    if type(include_workflow_inspection) is not bool:
+        raise ValueError("include_workflow_inspection must be boolean")
     usage = _usage()
+    if include_workflow_inspection:
+        usage["workflow_inspection"] = None
     historical = None
     try:
         refusal = _admit_lift(lift, limits, max_lift_comparison_units)
@@ -198,12 +205,14 @@ def inspect_representative(lift, record, *, limits=AssessmentLimits(), max_lift_
         checked = _derive(lift, record, limits, refusal, usage)
         if canonical_json(checked) != canonical_json({key: record[key] for key in _SUMMARY}):
             raise ValueError("stored score summary differs from the independently inspected evidence")
-        return {**checked, "reader_status": "checked", "reason": record["reason"], "stage": record["stage"],
+        extra = {"workflow_inspection": usage.pop("workflow_inspection")} if include_workflow_inspection else {}
+        return {**checked, **extra, "reader_status": "checked", "reason": record["reason"], "stage": record["stage"],
                 "reader_usage": usage, "historical_exclusion_steps": historical}
     except JSONLimitExceeded as error:
         status, reason = "budget_exhausted", str(error)
     except (KeyError, TypeError, ValueError) as error:
         status, reason = "invalid_record", str(error)
+    usage.pop("workflow_inspection", None)
     return {**_summary(status), "reader_status": status, "stage": "reader", "reason": reason,
             "reader_usage": usage, "historical_exclusion_steps": historical}
 
