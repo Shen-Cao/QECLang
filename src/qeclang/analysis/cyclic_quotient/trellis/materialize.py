@@ -17,13 +17,17 @@ def materialize_cyclic_coset(lift, receipt, *, limits=CosetTrellisLimits()):
     """
     if not isinstance(limits, CosetTrellisLimits):
         raise TypeError("expected CosetTrellisLimits")
-    policy = limits.quotient
+    return _materialize(lift, receipt, limits, limits.quotient, admit_attainment)
+
+
+def _materialize(lift, receipt, limits, policy, admit):
+    """Share physical output checks for fixed-class and code-wide attained weights."""
     budget = ArithmeticBudget(policy.max_steps)
     result = dict(schema=TRANSLATE_SCHEMA, status="invalid_record", reason=None, source=None,
                   chart_certificate=None, sector=None, coordinates=None, boundary_multiplier=None,
                   operator=None, dual=None, weight=None, dual_weight=None, steps=0, limits=asdict(policy))
     try:
-        item = admit_attainment(lift, receipt, limits, budget)
+        item = admit(lift, receipt, limits, budget)
         if any(item.coordinates):
             if item.weight > policy.max_output_sites:
                 raise WorkLimitExceeded("attained primary exceeds max_output_sites")
