@@ -2,10 +2,12 @@
 from copy import deepcopy
 from dataclasses import asdict, dataclass
 
+from qeclang.constructions.lifted import LiftedProduct
 from .binomial_distance import BinomialLimits, check_binomial_distance
 from .binomial_geometry import manhattan, optimal_conjugate, shortest_winding
 
 SCHEMA = "qeclang.binomial_logical_certificate.v1"
+_CYCLIC_ONLY = "physical logical supports currently require a single cyclic factor"
 
 
 @dataclass(frozen=True)
@@ -56,6 +58,15 @@ def _refusal(needed, limits):
     return None
 
 
+def _cyclic_distance_review(lift, certificate, limits):
+    if not isinstance(lift, LiftedProduct):
+        raise TypeError("binomial logicals require a LiftedProduct")
+    if len(lift.a.orders) != 1:
+        return {"status": "unsupported", "source": None, "steps": 0, "reason": _CYCLIC_ONLY}
+    return check_binomial_distance(lift, certificate, limits=BinomialLimits(
+        max_integer_bits=limits.max_integer_bits, max_steps=limits.max_steps))
+
+
 def certify_binomial_logical(lift, distance_certificate, *, sector, component=0, limits=BinomialLogicalLimits()):
     """Return a minimum X or Z support and, when admitted, a minimum conjugate.
 
@@ -69,8 +80,7 @@ def certify_binomial_logical(lift, distance_certificate, *, sector, component=0,
         raise TypeError("expected BinomialLogicalLimits")
     if sector not in ("x", "z") or type(component) is not int or component < 0:
         raise ValueError("expected sector x or z and a nonnegative integer component")
-    review = check_binomial_distance(lift, distance_certificate, limits=BinomialLimits(
-        max_integer_bits=limits.max_integer_bits, max_steps=limits.max_steps))
+    review = _cyclic_distance_review(lift, distance_certificate, limits)
     out = {"schema": "qeclang.binomial_logical_producer.v1", "status": review["status"],
            "source": review["source"], "certificate": None, "reason": review["reason"],
            "steps": review["steps"], "path_steps": 0, "support_indices": 0, "limits": asdict(limits)}

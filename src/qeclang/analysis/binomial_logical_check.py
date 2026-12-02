@@ -4,9 +4,8 @@ from dataclasses import asdict
 from qeclang.algebra.polynomial import WorkLimitExceeded
 from qeclang.codes import CSSCode
 from qeclang.constructions import LiftedProduct
-from .binomial_distance import BinomialLimits, check_binomial_distance
 from .binomial_geometry import manhattan, optimal_conjugate
-from .binomial_logicals import BinomialLogicalLimits, SCHEMA
+from .binomial_logicals import BinomialLogicalLimits, SCHEMA, _CYCLIC_ONLY, _cyclic_distance_review
 from .binomial_winding import overlap_is_odd, period_class, support_class
 
 
@@ -50,13 +49,14 @@ def check_binomial_logical(lift, record, *, limits=BinomialLogicalLimits()):
         raise TypeError("expected a LiftedProduct and BinomialLogicalLimits")
     out = dict(schema="qeclang.binomial_logical_inspection.v1", status="invalid_record", reason=None,
                steps=0, support_indices=0, path_steps=0, limits=asdict(limits), **dict.fromkeys(_FACTS))
+    if len(lift.a.orders) != 1:
+        return {**out, "status": "unsupported", "reason": _CYCLIC_ONLY}
     try:
         if (type(record) is not dict or len(record) != len(_FIELDS) or not all(k in record for k in _FIELDS)
                 or record["schema"] != SCHEMA):
             raise ValueError("invalid binomial logical certificate schema or fields")
         dc = record["distance_certificate"]
-        checked = check_binomial_distance(lift, dc, limits=BinomialLimits(
-            max_integer_bits=limits.max_integer_bits, max_steps=limits.max_steps))
+        checked = _cyclic_distance_review(lift, dc, limits)
         out["steps"] = checked["steps"]
         if checked["status"] != "checked":
             return {**out, "status": checked["status"], "reason": checked["reason"]}

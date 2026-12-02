@@ -119,12 +119,13 @@ def test_bit_and_step_refusals_leave_no_claims(monkeypatch):
             distance.BinomialLimits(**options)
 
 
-def test_input_grammar_rejects_matrix_and_multidimensional_seeds():
+def test_only_scalar_seeds_admit_distance_certificates():
     element = GroupAlgebraElement.from_terms((3,5), ((1,1),(1,2)))
     for row in ((element,element),(element,)):
         matrix = GroupAlgebraMatrix((row,), len(row), (3,5))
         lift = LiftedProduct(matrix,matrix)
-        assert distance.check_binomial_distance(lift, {})["status"] == "unsupported"
+        expected = "invalid_record" if len(row) == 1 else "unsupported"
+        assert distance.check_binomial_distance(lift, {})["status"] == expected
     with pytest.raises(TypeError):
         distance.certify_binomial_distance("lift")
 
