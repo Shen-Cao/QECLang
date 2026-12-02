@@ -55,6 +55,31 @@ def reduced_kernel_basis(order, p, q, work):
     return g, _gauss_reduce((width, 0), (offset, height), work)
 
 
+def _extend_hnf(basis, order, p, q, work):
+    a, b, c = basis
+    work.charge()
+    alpha, beta = (a*p) % order, (b*p+c*q) % order
+    radix, width, offset, height = _constraint_basis(order, alpha, beta, work)
+    work.charge()
+    new_a = a*width
+    return (new_a, (a*offset+b*height) % new_a, c*height), radix
+
+
+def product_component_radices(source, work):
+    """Prefix component multiplicities in the source's declared factor order.
+
+    Fixing the coordinates before axis i leaves the coefficient kernel of
+    those axes. Its image on axis i consists of multiples of the new radix.
+    Successive least residues therefore index the cosets without listing them.
+    """
+    basis = (1, 0, 1)
+    radices = []
+    for order, p, q in zip(source.orders, source.p, source.q):
+        basis, radix = _extend_hnf(basis, order, p, q, work)
+        radices.append(radix)
+    return tuple(radices)
+
+
 def reduced_product_basis(source, work):
     """Intersect the coordinate congruences in two integer unknowns.
 
@@ -63,14 +88,10 @@ def reduced_product_basis(source, work):
     compose the bases. Reducing b modulo the new a keeps all basis entries
     bounded by the current lattice index.
     """
-    a, b, c = 1, 0, 1
+    basis = (1, 0, 1)
     for order, p, q in zip(source.orders, source.p, source.q):
-        work.charge()
-        alpha, beta = (a*p) % order, (b*p+c*q) % order
-        _, width, offset, height = _constraint_basis(order, alpha, beta, work)
-        work.charge()
-        new_a = a*width
-        a, b, c = new_a, (a*offset+b*height) % new_a, c*height
+        basis, _ = _extend_hnf(basis, order, p, q, work)
+    a, b, c = basis
     return source.volume//(a*c), _gauss_reduce((a, 0), (b, c), work)
 
 
