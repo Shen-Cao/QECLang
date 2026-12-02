@@ -167,6 +167,9 @@ research work described in the [roadmap](docs/roadmap.md).
 `qeclang checked-study run` selects candidates using independently checked
 distance and rank evidence. Its [resumable study](docs/checked_studies.md)
 keeps raw proposals separate from the canonical representatives it scores.
+Use `qeclang checked-study decide` to spend additional work on a pair of
+trials and save a distance comparison that can be checked offline.
+See the [order-13 comparison and reproduction commands](docs/threshold_refinement.md).
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes

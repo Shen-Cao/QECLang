@@ -57,7 +57,12 @@ scores back into mutation. On order 13 it found a distance-five candidate
 whose checked lower bound of four tied the incumbent. Earliest-trial
 tie-breaking kept the distance-four parent.
 
-1. **Allocate evidence work to unresolved contenders.** Test whether deeper exclusions on selected candidates can separate a genuine improvement from an incumbent tie under the same total work and assessment budgets. Preserve the earlier checked interval whenever an attempted refinement runs out of work.
+The [targeted comparison](threshold_refinement.md) established that the order-13
+challenger has greater distance. Its checked interval of five to six lies
+strictly above the incumbent's exact distance of four. A standalone reader
+can check this ordering from the archived evidence.
+
+1. **Use checked comparisons to select future parents.** Measure whether spending a fixed share of a live search budget on contested parent choices changes later proposals and the verified distances reached. Evaluate on fresh seeds or lifts and count both initial assessments and refinements.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
