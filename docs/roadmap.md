@@ -111,11 +111,18 @@ weight over physical stabilizer translates. At order 255 it certifies a
 class minimum of 102 in a code with a weight-five logical in another class.
 [Complete small-class census and large examples](cyclic_quotient/coset_minima.md).
 
-1. **Compose class minima into a code-wide distance proof.** Use cyclic
-   translation to group equivalent nonzero quotient labels and a physical
-   block-swap/inversion map to relate X and Z sectors. Independently verify
-   orbit periods and coverage, retain an attainable upper when coverage is
-   partial, and bound work before enumerating a large logical space.
+The [code-wide cyclic certificate](cyclic_quotient/code_distance.md) combines
+shift-orbit coverage with a physical isometry between sectors. Five class
+minima cover all 15 nonzero Z labels in a 30-qubit example of distance three.
+Its reader distinguishes complete coverage, exact distance and an independently
+attained physical upper bound.
+
+1. **Reduce repeated cyclic components before searching logical classes.**
+   Detect the common divisor of within-seed exponent differences, account for
+   the two unshifted physical block origins, and verify an explicit direct-sum
+   decomposition. Test whether a distance certificate on one small component
+   can determine the distance of a much larger construction without expanding
+   its checks or enumerating the logical classes of the full code.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
