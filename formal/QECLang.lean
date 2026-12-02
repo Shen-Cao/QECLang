@@ -1,6 +1,9 @@
 import QECLang.Parity
 import QECLang.Weight
 import QECLang.MinimalSupport
+import QECLang.HalfSupport
+import QECLang.ExclusionChecker
+import QECLang.ExclusionFixtures
 import QECLang.Checker
 import QECLang.CssChecker
 import QECLang.Fixtures

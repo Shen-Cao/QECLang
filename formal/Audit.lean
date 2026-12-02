@@ -13,3 +13,8 @@ import QECLang
 #print axioms QECLang.same_syndrome_iff_orthogonal_xor
 #print axioms QECLang.remove_contained_stabilizer_cycle
 #print axioms QECLang.minimum_no_proper_cycle_subset
+#print axioms QECLang.half_support_criterion
+#print axioms QECLang.half_support_clipped
+#print axioms QECLang.logical_weight_interval_exact
+#print axioms QECLang.checkExclusion_sound
+#print axioms QECLang.ExclusionFixtures.every_cycle_trivial

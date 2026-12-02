@@ -10,6 +10,9 @@ _REQUIRED_THEOREMS = {
     "QECLang.checkCSSRaw_sound", "QECLang.checkCSSRaw_not_in_span",
     "QECLang.weight_split", "QECLang.same_syndrome_iff_orthogonal_xor",
     "QECLang.remove_contained_stabilizer_cycle", "QECLang.minimum_no_proper_cycle_subset",
+    "QECLang.half_support_criterion", "QECLang.half_support_clipped",
+    "QECLang.logical_weight_interval_exact", "QECLang.checkExclusion_sound",
+    "QECLang.ExclusionFixtures.every_cycle_trivial",
 }
 
 
