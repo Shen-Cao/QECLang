@@ -139,16 +139,23 @@ def compare_study_contenders(path, incumbent_trial, challenger_trial, *, limits=
     Each distinct representative is eligible for at most one new threshold
     query. Evidence-bearing reports retain the original programs and runs.
     """
+    return compare_snapshot(path, incumbent_trial, challenger_trial, limits=limits, reader=runtime_provenance())
+
+
+def compare_snapshot(path, incumbent_trial, challenger_trial, *, limits, reader, connection=None):
+    """Compare within an existing study transaction or open a read-only snapshot."""
+    if connection is not None and not connection.in_transaction:
+        raise ValueError("an existing comparison connection must hold a transaction")
     if not isinstance(limits, ContenderLimits):
         raise TypeError("limits must be ContenderLimits")
     usage = dict(selected_bytes=0, affine_steps=0, proposal_sites=0, calls=0, exclusion_steps=0,
                  exclusion_verify_steps=0, lift_comparison_units=0, rank_records_verified=0, workflow={})
     result = {"schema": SCHEMA, "scope": "two_checked_representative_full_pauli_distances",
               "status": "invalid_record", "decision": "unresolved", "reason": None,
-              "limits": asdict(limits), "reader": runtime_provenance(), "study": None, "subjects": {},
+              "limits": asdict(limits), "reader": reader, "study": None, "subjects": {},
               "attempts": [], "usage": usage}
     try:
-        config, rows = read_pair(path, incumbent_trial, challenger_trial, limits, result)
+        config, rows = read_pair(path, incumbent_trial, challenger_trial, limits, result, connection=connection)
         reps, bound_rows, reviewed = {}, {}, {}
         for arm, trial in (("incumbent", incumbent_trial), ("challenger", challenger_trial)):
             row = rows[trial]

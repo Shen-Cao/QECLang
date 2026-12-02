@@ -38,13 +38,13 @@ def connect(path, *, readonly=False):
     return db
 
 
-def _exists(db):
+def _exists(db, schema=SQL):
     rows = db.execute("""SELECT substr(name,1,128),length(name),substr(sql,1,1024),length(sql)
-        FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' LIMIT ?""", (len(SQL)+1,)).fetchall()
+        FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' LIMIT ?""", (len(schema)+1,)).fetchall()
     if not rows:
         return False
-    if (len(rows) != len(SQL) or any(name not in SQL or len(name) != n or
-            sql != SQL[name] or len(sql) != size for name, n, sql, size in rows)):
+    if (len(rows) != len(schema) or any(name not in schema or len(name) != n or
+            sql != schema[name] or len(sql) != size for name, n, sql, size in rows)):
         raise ValueError("unrelated or modified checked study schema")
     return True
 

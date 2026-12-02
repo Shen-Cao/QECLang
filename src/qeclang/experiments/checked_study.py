@@ -53,16 +53,20 @@ class CheckedStudyConfig:
             raise TypeError("expected AssessmentLimits and AffineLimits")
 
 
-def config_from_dict(data):
-    """Recover the nested execution and admission policies of a checked study."""
-    policy = dict(data["assessment"])
+def assessment_from_dict(data):
+    policy = dict(data)
     inspector = dict(policy["inspection"])
     inspector["record"] = JSONLimits(**inspector["record"])
     inspector["artifacts"] = ImportLimits(**inspector["artifacts"])
     policy["inspection"] = InspectionLimits(**inspector)
     policy["execution"] = ExecutionLimits(**policy["execution"])
+    return AssessmentLimits(**policy)
+
+
+def config_from_dict(data):
+    """Recover the nested execution and admission policies of a checked study."""
     result = CheckedStudyConfig(**{**data, "affine": AffineLimits(**data["affine"]),
-                                  "assessment": AssessmentLimits(**policy)})
+                                  "assessment": assessment_from_dict(data["assessment"])})
     if canonical_json(asdict(result)) != canonical_json(data):
         raise ValueError("study configuration is incomplete or noncanonical")
     return result
@@ -106,9 +110,10 @@ def _bounded_text(record, limit):
     return "".join(chunks)
 
 
-def _take_trial(db, config, counts):
+def _take_trial(db, config, counts, *, history=None):
     trial, evaluations, spent, occupied = counts
-    history = storage.best_parent(db) if config.strategy == "mutate" and trial % config.restart_interval else ()
+    if history is None:
+        history = storage.best_parent(db) if config.strategy == "mutate" and trial % config.restart_interval else ()
     lift, proposal = _proposal(config, trial, history)
     rep, identity = recognize_candidate(lift, config)
     raw, fp = identity["source"], identity["representative"]
@@ -158,6 +163,13 @@ def _take_trial(db, config, counts):
     return True
 
 
+def study_metadata(config, runtime):
+    settings = asdict(config)
+    return {"schema": storage.SCHEMA, "config": settings, "config_fingerprint": digest(settings),
+            "provenance": {**runtime, "proposal_algorithm": "cyclic-scalar-fixed-support.v1",
+                           "evaluation_algorithm": "checked-representative.v1"}}
+
+
 def run_checked_study(path, config: CheckedStudyConfig, *, target_trials: int):
     """Reach a total proposal count within aggregate work and JSON storage limits.
 
@@ -171,10 +183,7 @@ def run_checked_study(path, config: CheckedStudyConfig, *, target_trials: int):
         raise TypeError("config must be CheckedStudyConfig")
     if type(target_trials) is not int or not 0 <= target_trials <= config.max_trials:
         raise ValueError("target_trials must lie within max_trials")
-    settings = asdict(config)
-    meta = {"schema": storage.SCHEMA, "config": settings, "config_fingerprint": digest(settings),
-            "provenance": {**runtime_provenance(), "proposal_algorithm": "cyclic-scalar-fixed-support.v1",
-                           "evaluation_algorithm": "checked-representative.v1"}}
+    meta = study_metadata(config, runtime_provenance())
     with closing(storage.connect(path)) as db:
         storage.initialize(db, meta)
         while True:

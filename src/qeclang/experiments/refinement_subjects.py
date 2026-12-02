@@ -1,4 +1,5 @@
 """Read and bind a pair of representative scores without replaying a study trajectory."""
+from contextlib import nullcontext
 from dataclasses import replace
 
 from qeclang.constructions.records import canonical_json, to_dict
@@ -11,11 +12,11 @@ from .refinement_evidence import remaining_inspection
 from .study import _candidate
 
 
-def read_pair(path, incumbent, challenger, limits, result):
+def read_pair(path, incumbent, challenger, limits, result, *, connection=None):
     used = result["usage"]
     if any(type(i) is not int or not 0 <= i < 2**63 for i in (incumbent, challenger)):
         raise ValueError("both trial indices must be nonnegative SQLite integers")
-    with storage.snapshot(path) as db:
+    with (storage.snapshot(path) if connection is None else nullcontext(connection)) as db:
         meta = storage.metadata(db, max_bytes=limits.max_input_bytes)
         used["selected_bytes"], = db.execute(
             "SELECT length(CAST(payload AS BLOB)) FROM checked_metadata WHERE id=1").fetchone()
