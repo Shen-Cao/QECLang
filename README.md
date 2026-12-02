@@ -175,6 +175,11 @@ See the [order-13 comparison and reproduction commands](docs/threshold_refinemen
 break a tie before generating the next mutation. Each trial records its
 parent decision and the work charged to the search. [Live search experiment](docs/feedback_search.md).
 
+For a scalar cyclic lift with two terms per seed, `qeclang binomial-distance`
+computes exact dimension and distance from the seed exponents. Its portable
+certificate contains a basis for the square lattice's periods and can be checked
+without constructing the binary matrices. [Symbolic distance and example](docs/binomial_distance.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.

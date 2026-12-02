@@ -67,11 +67,17 @@ trajectory. On the four held-out order-17 and order-19 trajectories, 11
 comparisons tightened some distance intervals but selected the same parents
 as the earliest-tie rule. Both policies finished with distance-five parents.
 
-1. **Compute distance directly from binomial construction data.** For the
-   two-term scalar cyclic family, bind the X and Z checks to the period
-   lattice of a square tiling. Test whether a short arithmetic certificate
-   can settle the same distances without searching physical error supports.
-   Include translated seeds, disconnected components, and even orders.
+The [binomial distance primitive](binomial_distance.md) verifies both sector
+distances and dimension from a two-vector period basis. It agrees with binary
+checks on all 1,596 ordered binomial pairs at orders two through eight, and
+settles the eight held-out representative distances left open by depth-three
+assessment. A checked structural distance currently identifies the value on
+its source construction.
+
+1. **Recover physical logical operators from the period lattice.** Translate a
+   shortest period into minimum-weight X and Z operators on the original qubit
+   ordering. Check the syndrome and pairing with a conjugate logical, including
+   disconnected components and cases where the conjugate support is expensive.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
