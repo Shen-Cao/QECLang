@@ -1,0 +1,61 @@
+\subsection{Two translations in a finite abelian product}
+\label{sec:abelian-binomials}
+
+Let $G=\prod_{i=1}^r\mathbb Z/m_i$ and $N=\prod_i m_i$. Take one
+scalar binary binomial in each seed. Its two exponents are now group
+elements. Write $P=a_1-a_0$ and $Q=b_1-b_0$ in $G$, using nonnegative
+residues for their coordinates. This is a special case of two-block
+group algebra codes~\cite{lin2023twoblock}. Define
+\[
+ H=\langle P,Q\rangle,\qquad g=[G:H],\qquad
+ K=\{(u,v)\in\mathbb Z^2:uP+vQ=0\text{ in }G\}.
+\]
+Each step and each endpoint in Section~\ref{sec:binomial-distance} is
+now evaluated by coordinatewise group addition. This reproduces the
+original scalar block incidences, even when a carry in a flattened
+qubit index would change another group coordinate. Each coset of $H$
+gives a square torus with period lattice $K$. Thus $n=2N$,
+$\rank H_X=\rank H_Z=N-g$, $k=2g$, and both distances are the shortest
+nonzero Manhattan norm in $K$. This description applies when an
+individual coordinate step vanishes or several coordinates impose
+dependent constraints.
+
+\paragraph{Constructing the period basis.}
+After admitting some coordinates, keep a basis $(a,0),(b,c)$ with
+$a,c>0$ and $0\le b<a$. Start from $a=c=1$ and $b=0$.
+For a new coordinate of modulus $m$, the two basis vectors map to
+$\alpha=aP_i$ and $\beta=bP_i+cQ_i$ modulo $m$. Put
+\[
+ h=\gcd(\alpha,m),\quad s=\gcd(h,\beta),\quad A=m/h,\quad B=h/s .
+\]
+In basis coordinates $(x,y)$, the condition is
+$\alpha x+\beta y=0\bmod m$. It forces $B\mid y$. At $y=B$, choose
+$X\equiv-(\beta/s)(\alpha/h)^{-1}\bmod A$ if $A>1$, and $X=0$ if
+$A=1$. The coefficient solutions have basis $(A,0),(X,B)$, since
+subtracting the appropriate multiple of $(X,B)$ leaves $y=0$ and
+$A\mid x$. In the original grid this gives the update
+\[
+ a'=aA,\qquad b'=(aX+bB)\bmod a',\qquad c'=cB.
+\]
+The final two vectors can be Gauss-reduced in the grid's Euclidean
+metric.
+
+\paragraph{Checking the component index.}
+Set $M=[\,\operatorname{diag}(m_1,\ldots,m_r)\mid P\mid Q\,]$ over
+the integers. Its columns span the preimage of $H$ in $\mathbb Z^r$.
+The index of this column lattice is the greatest common divisor of the
+absolute maximal minors~\cite{smith1861systems}. Indeed these minors
+generate the same ideal after unimodular row or column operations.
+In Smith normal form their gcd is the product of the nonzero diagonal
+entries, which is the index. In this presentation the relevant values are
+\[
+ N,\qquad \frac{N}{m_i}P_i,\qquad \frac{N}{m_i}Q_i,\qquad
+ \frac{N}{m_im_j}(P_iQ_j-P_jQ_i)\quad(i<j).
+\]
+Their gcd gives $g$ from the source exponents alone. A reader then checks
+both proposed periods in all $r$ congruences and verifies that the
+absolute basis determinant is $N/g=|H|$. These conditions give the whole
+kernel. The reduced-basis inequalities and four Manhattan norms certify
+the two distances as in the cyclic case. There are at most
+$1+2r+\binom r2$ minor values. Neither the group elements nor the
+binary check matrices need to be enumerated.
