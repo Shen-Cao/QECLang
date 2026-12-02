@@ -1,0 +1,45 @@
+"""Classify sparse residuals and verify saved outcomes on binomial CSS tori."""
+import json
+
+from .cli_binomial import _construction, distance_certificate
+from .workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
+
+
+def register(commands):
+    command = commands.add_parser("binomial-residual", help="classify a sparse Pauli residual on a binomial torus")
+    sub = command.add_subparsers(dest="residual_verb", required=True)
+    classify = sub.add_parser("classify", help="compute physical syndromes and closed logical classes")
+    check = sub.add_parser("check", help="independently verify a saved classification")
+    for parser in (classify, check):
+        parser.add_argument("manifest")
+        parser.add_argument("--max-input-bytes", type=int, default=8_000_000, help="maximum bytes per input file")
+        for name in ("max-integer-bits", "max-factors", "max-steps", "max-input-sites", "max-coordinate-steps"):
+            parser.add_argument("--" + name, type=int)
+    classify.add_argument("distance", help="binomial distance certificate or producer receipt")
+    classify.add_argument("error", help="qeclang.sparse_pauli.v1 error or residual")
+    classify.add_argument("--correction", help="optional qeclang.sparse_pauli.v1 correction")
+    check.add_argument("receipt")
+
+
+def run(args):
+    from .analysis.binomial_residual import BinomialResidualLimits, classify_binomial_residual
+    from .analysis.binomial_residual.check import check_binomial_residual
+    try:
+        names = ("max_integer_bits", "max_factors", "max_steps", "max_input_sites", "max_coordinate_steps")
+        limits = BinomialResidualLimits(**{n: getattr(args, n) for n in names if getattr(args, n) is not None})
+        wire = JSONLimits(max_bytes=args.max_input_bytes, max_integer_bits=4096)
+        lift = _construction(load_json(args.manifest, limits=wire), wire, max_factors=limits.max_factors)
+        if args.residual_verb == "check":
+            result = check_binomial_residual(lift, load_json(args.receipt, limits=wire), limits=limits)
+        else:
+            certificate = distance_certificate(load_json(args.distance, limits=wire))
+            error = load_json(args.error, limits=wire)
+            correction = load_json(args.correction, limits=wire) if args.correction is not None else None
+            result = classify_binomial_residual(lift, certificate, error, correction=correction, limits=limits)
+        ok = result["status"] == "checked"
+    except JSONLimitExceeded as error:
+        result, ok = {"status": "budget_exhausted", "reason": str(error)}, False
+    except (ValueError, TypeError, OSError, KeyError) as error:
+        result, ok = {"status": "invalid_request", "reason": str(error)}, False
+    print(json.dumps(result, sort_keys=True, allow_nan=False))
+    return 0 if ok else 2
