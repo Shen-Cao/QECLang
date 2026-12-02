@@ -18,7 +18,7 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 |---|---|---|
 | `lift.literal` | none → `lift` | `construction`: canonical finite abelian lifted-product seeds |
 | `lift.parameters` | `lift` → `parameters` | `backend`, `max_steps`, `record_operations`: symbolic dimension analysis of this instance |
-| `lift.import_binomial_distance` | `lift` → `structural_distance` | `certificate` supplies a reduced period-lattice basis and exact CSS parameters on a scalar cyclic lift with two binomial seeds. |
+| `lift.import_binomial_distance` | `lift` → `structural_distance` | `certificate` supplies a reduced period-lattice basis and exact CSS parameters on a scalar finite-abelian lift with two binomial seeds. |
 | `lift.css` | `lift` → `css` | Empty parameters; explicit, guarded binary expansion |
 | `css.literal` | none → `css` | `code`: existing `qeclang.code.v1` CSS support lists |
 | `css.chain` | `css` → `chain` | Empty parameters; `d1=Hx`, `d2=Hzᵀ` |
@@ -167,10 +167,14 @@ the adjoint blocks. Equal rank and blocklength alone would miss a misplaced shif
 The extra check has its own `lift_comparison_units` proxy.
 
 `lift.import_binomial_distance` accepts a
-`qeclang.binomial_distance_certificate.v1` record bound to the exact input
-construction fingerprint. The checker tests both basis vectors against the
-cyclic period congruence, verifies their determinant and Gauss reduction, and
-computes the shortest Manhattan length from the verified basis. For this
+`qeclang.binomial_distance_certificate.v1` record for one cyclic factor and a
+`qeclang.abelian_binomial_distance_certificate.v1` record for two or more
+factors. Each binds to the exact input construction fingerprint. The checker
+tests both basis vectors against every component congruence, verifies their
+determinant and Gauss reduction, and computes the shortest Manhattan length
+from the verified basis. For a product group it obtains the component count
+independently as the gcd of the maximal minors of the group presentation
+augmented by the two translation columns. For this
 binary two-binomial family the resulting length gives both CSS sector distances.
 The integer claim includes `n`, `k`, `rank_x`, `rank_z`, `d_x`, `d_z` and
 `distance`. Execution performs these checks even with optional relation checks
@@ -186,6 +190,15 @@ integer limits apply during execution. Inspection uses the smaller integer
 limit of its record and artifact policies. Packed-matrix budgets may be zero.
 Evidence bundles can be published and retrieved with fresh inspection under
 the receiving reader's limits.
+
+For orders `[m1, ..., mr]`, program admission bounds the number of factors
+(`max_group_factors`), each order (`max_cyclic_order`), their product
+(`max_group_size`), and the symbolic blocklength (`max_symbolic_sites`).
+The scalar blocklength is twice the product. The artifact reader sets its
+own `max_lift_factors`, `max_lift_group_size` and `max_lift_sites` ceilings.
+Archive readers can tighten the per-order bound through their program policy
+as well. The two integer coordinates of a basis vector count steps along
+the two translations and apply in every group factor.
 
 ```sh
 mkdir -p output

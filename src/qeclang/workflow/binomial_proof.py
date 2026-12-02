@@ -20,9 +20,10 @@ def certificate_payload(value, limits):
     return admit_certificate(value, limits.max_integer_bits)
 
 
-def _check(lift, certificate, max_steps, max_integer_bits):
+def _check(lift, certificate, max_steps, max_integer_bits, max_factors):
     from qeclang.analysis.binomial_distance import BinomialLimits, check_binomial_distance
-    policy = BinomialLimits(max_steps=min(max_steps, 2**63-1), max_integer_bits=max_integer_bits)
+    policy = BinomialLimits(max_steps=min(max_steps, 2**63-1), max_integer_bits=max_integer_bits,
+                            max_factors=min(max_factors, 2**63-1))
     return check_binomial_distance(lift, certificate, limits=policy)
 
 
@@ -34,7 +35,7 @@ class _VerificationLimit(BudgetExceeded):
 
 def execute_import(lift, certificate, ledger, program_limits):
     checked = _check(lift, certificate, ledger.remaining("lift_comparison_units"),
-                     program_limits.max_integer_bits)
+                     program_limits.max_integer_bits, program_limits.max_group_factors)
     ledger.charge("lift_comparison_units", checked["steps"])
     if checked["status"] == "budget_exhausted":
         raise _VerificationLimit(checked["reason"])
@@ -53,7 +54,8 @@ def inspect_import(node, lift, value, key, reader):
     if value != node.params["certificate"]:
         raise RelationError("structural distance certificate differs from the import instruction")
     checked = _check(lift, value, reader.lifts.remaining_comparison_units,
-                     min(reader.limits.record.max_integer_bits, reader.limits.artifacts.max_integer_bits))
+                     min(reader.limits.record.max_integer_bits, reader.limits.artifacts.max_integer_bits),
+                     reader.limits.artifacts.max_lift_factors)
     reader.lifts.remaining_comparison_units -= checked["steps"]
     if checked["status"] == "budget_exhausted":
         raise InspectionQuota(checked["reason"])

@@ -40,8 +40,7 @@ def _evidence(op, args, params, value, ledger, verify):
                 "lower_bound": value["lower_bound"], "upper_bound": value["upper_bound"]}
     if op == 'lift.import_binomial_distance':
         from .binomial_proof import instance_claim
-        return {'assurance': 'independently_checked', **instance_claim(value),
-                'verifier': 'qeclang.binomial_distance_certificate.v1'}
+        return {'assurance': 'independently_checked', **instance_claim(value), 'verifier': value['schema']}
     if op == 'lift.parameters':
         return {'assurance': 'producer_computed' if value['status'] == 'exact' else 'unavailable',
                 'scope': 'instance', 'predicate': 'logical_dimension', 'analysis_status': value['status'],
