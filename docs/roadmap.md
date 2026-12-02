@@ -52,7 +52,12 @@ The [paired BB72 decoder study](paired_decoding.md) records 81 discordant
 recoveries in 1,000 shared errors at a 5% depolarizing probability. The
 pointwise interval leaves the sign of the failure-rate difference open.
 
-1. **Use checked evidence during candidate selection.** Measure how explicit orbit recognition and verified distance intervals affect evaluations under matched budgets, keeping proposal identity distinct from the physical equivalence relation.
+The [live checked study](checked_studies.md) feeds certified representative
+scores back into mutation. On order 13 it found a distance-five candidate
+whose checked lower bound of four tied the incumbent. Earliest-trial
+tie-breaking kept the distance-four parent.
+
+1. **Allocate evidence work to unresolved contenders.** Test whether deeper exclusions on selected candidates can separate a genuine improvement from an incumbent tie under the same total work and assessment budgets. Preserve the earlier checked interval whenever an attempted refinement runs out of work.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

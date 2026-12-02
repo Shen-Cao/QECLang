@@ -164,6 +164,10 @@ research work described in the [roadmap](docs/roadmap.md).
 
 ## Reproducible experiments
 
+`qeclang checked-study run` selects candidates using independently checked
+distance and rank evidence. Its [resumable study](docs/checked_studies.md)
+keeps raw proposals separate from the canonical representatives it scores.
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.
