@@ -3,9 +3,10 @@ from dataclasses import asdict
 
 from qeclang.algebra.polynomial import ArithmeticBudget, WorkLimitExceeded, poly_mul
 from .chart import admit_chart
-from .logical import SCHEMA
+from .logical import SCHEMA, TRANSLATE_SCHEMA
 from .model import CyclicQuotientLimits, UnsupportedChart
-from .physical import coordinate_pair, keys, metadata, refusal, require, row_offsets, site_blocks, syndrome_rows
+from .physical import (canonical_coordinate, coordinate_pair, keys, metadata, refusal, require,
+                       row_offsets, site_blocks, syndrome_rows)
 from .words import cyclic_mul
 
 
@@ -17,10 +18,10 @@ _EVIDENCE = ("chart_certificate", "operator", "dual", "weight", "dual_weight", "
 def check_cyclic_logical(lift, receipt, *, limits=CyclicQuotientLimits()):
     """Check the forward image of the supplied sites and the actual physical dual.
 
-    The supplied primary must equal the canonical representative of the two
-    residue coordinates. A nonzero class accepts any opposite-sector support
-    with zero syndrome and odd physical overlap. Neither support is presumed
-    to have minimum weight.
+    A canonical receipt identifies the canonical representative. A translated
+    receipt additionally specifies its stabilizer multiplier. A nonzero class
+    accepts any opposite-sector support with zero syndrome and odd physical
+    overlap. Neither support is presumed to have minimum weight.
     """
     if not isinstance(limits, CyclicQuotientLimits):
         raise TypeError("expected CyclicQuotientLimits")
@@ -29,11 +30,13 @@ def check_cyclic_logical(lift, receipt, *, limits=CyclicQuotientLimits()):
                source=None, kind=None, sector=None, coordinates=None, weight=None, dual_weight=None,
                steps=0, limits=asdict(limits))
     try:
-        require(keys(receipt, _FIELDS) and receipt["schema"] == SCHEMA, "invalid cyclic logical schema or fields")
+        translated = type(receipt) is dict and receipt.get("schema") == TRANSLATE_SCHEMA
+        require(keys(receipt, (*_FIELDS, "boundary_multiplier") if translated else _FIELDS)
+                and receipt["schema"] in (SCHEMA, TRANSLATE_SCHEMA), "invalid cyclic logical schema or fields")
         metadata(receipt, limits)
         kind, sector = receipt["status"], receipt["sector"]
         if kind not in ("logical", "zero_class"):
-            refusal(receipt, _EVIDENCE)
+            refusal(receipt, (*_EVIDENCE, "boundary_multiplier") if translated else _EVIDENCE)
             return {**out, "status": "no_evidence", "reason": "producer retained no cyclic logical representative"}
         require(receipt["reason"] is None and sector in ("x", "z"), "invalid successful sector or reason")
         chart = admit_chart(lift, receipt["chart_certificate"], limits, budget)
@@ -59,7 +62,12 @@ def check_cyclic_logical(lift, receipt, *, limits=CyclicQuotientLimits()):
             data.t_prime, v, chart.modulus, budget)
         companion = cyclic_mul(data.beta, u, chart.modulus, budget) ^ cyclic_mul(
             data.alpha, v, chart.modulus, budget)
-        require(transformed == poly_mul(data.F, first, budget=budget) and companion == second,
+        expected_companion = second
+        if translated:
+            rho = canonical_coordinate(receipt["boundary_multiplier"], data.F, chart.order)
+            require(kind == "logical" or rho == 0, "the zero-class witness must be empty")
+            expected_companion ^= cyclic_mul(data.h, rho, chart.modulus, budget)
+        require(transformed == poly_mul(data.F, first, budget=budget) and companion == expected_companion,
                 "physical operator differs from the canonical coordinate representative")
         if dual is not None:
             dual_u, dual_v = site_blocks(dual[:dw], chart.order, budget)
@@ -73,6 +81,8 @@ def check_cyclic_logical(lift, receipt, *, limits=CyclicQuotientLimits()):
                     "physical witness does not have odd overlap")
         out.update(status="checked", source=chart.source, kind=kind, sector=sector,
                    coordinates=[hex(first), hex(second)], weight=w, dual_weight=dw)
+        if translated:
+            out["boundary_multiplier"] = hex(rho)
     except UnsupportedChart as exc:
         out.update(status="unsupported", reason=str(exc))
     except WorkLimitExceeded as exc:

@@ -8,6 +8,7 @@ from .model import CyclicQuotientLimits, UnsupportedChart
 from .words import cyclic_mul, decode_word, star
 
 SCHEMA = "qeclang.cyclic_quotient_logical.v1"
+TRANSLATE_SCHEMA = "qeclang.cyclic_coset_witness.v1"
 
 
 def representative(entry, a, b, modulus, budget):

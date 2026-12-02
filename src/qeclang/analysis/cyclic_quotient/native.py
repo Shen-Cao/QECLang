@@ -12,7 +12,7 @@ def to_native_cyclic_witness(lift, record, *, code=None, limits=None, max_axis=4
     out = native_envelope("qeclang.cyclic_quotient_logical_native.v1", code, max_axis=max_axis,
                           max_matrix_bits=max_matrix_bits, max_word_bits=max_word_bits,
                           max_lift_comparison_units=max_lift_comparison_units)
-    if type(record) is dict and len(record) == len(_FIELDS):
+    if type(record) is dict and len(record) in (len(_FIELDS), len(_FIELDS)+1):
         primary, dual = record.get("operator"), record.get("dual")
         if type(primary) is list and (dual is None or type(dual) is list):
             count = len(primary) + (len(dual) if dual is not None else 0)

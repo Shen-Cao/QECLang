@@ -16,21 +16,29 @@ def register(commands):
     synth = sub.add_parser("synthesize", help="realize a pair of quotient coordinates on the physical qubits")
     logical = sub.add_parser("inspect-logical", help="check a synthesized operator and its odd-pairing partner")
     native = sub.add_parser("native", help="export a synthesized logical to the native CSS witness format")
-    for parser in (certify, check, classify, residual, synth, logical, native):
+    minimum = sub.add_parser("minimize", help="minimize the physical weight in a specified quotient class")
+    replay = sub.add_parser("inspect-minimum", help="check the attained weight and any exact class minimum")
+    realize = sub.add_parser("materialize", help="emit a physical primary and dual for an attained weight")
+    for parser in (certify, check, classify, residual, synth, logical, native, minimum, replay, realize):
         parser.add_argument("manifest", help="finite scalar cyclic construction")
         parser.add_argument("--max-input-bytes", type=int, default=8_000_000, help="maximum bytes per JSON file")
         for name in ("max-order", "max-terms", "max-steps", "max-input-sites", "max-output-sites"):
             parser.add_argument("--" + name, type=int)
     certify.add_argument("--format", choices=("receipt", "certificate"), default="receipt")
-    for parser in (check, classify, synth):
+    for parser in (check, classify, synth, minimum):
         parser.add_argument("chart", help="bare chart certificate or producer receipt")
-    for parser in (logical, residual, native):
+    for parser in (logical, residual, native, replay, realize):
         parser.add_argument("receipt")
     classify.add_argument("error", help="qeclang.sparse_pauli.v1")
     classify.add_argument("--correction", help="optional sparse Pauli correction")
-    synth.add_argument("--sector", required=True, choices=("x", "z"))
-    synth.add_argument("--coordinates", required=True, nargs=2, metavar=("P", "Q"),
-                      help="two canonical hexadecimal GF(2) polynomial words")
+    for parser in (synth, minimum):
+        parser.add_argument("--sector", required=True, choices=("x", "z"))
+        parser.add_argument("--coordinates", required=True, nargs=2, metavar=("P", "Q"),
+                            help="two canonical hexadecimal GF(2) polynomial words")
+    for parser in (minimum, replay):
+        for name in ("max-span", "max-states", "max-metric-entries", "max-transitions",
+                     "max-state-visits", "max-traceback-entries"):
+            parser.add_argument("--" + name, type=int)
     native.add_argument("--format", choices=("receipt", "certificate", "program"), default="receipt")
     for name in ("max-axis", "max-matrix-bits", "max-word-bits", "max-lift-comparison-units"):
         native.add_argument("--" + name, type=int)
@@ -55,12 +63,36 @@ def _chart(record):
     return proof
 
 
+def _trellis_action(args, lift, quotient, read):
+    from .analysis.cyclic_quotient.trellis import CosetTrellisLimits, minimize_cyclic_coset
+    if args.quotient_verb == "materialize":
+        from .analysis.cyclic_quotient.trellis.materialize import materialize_cyclic_coset
+        row = materialize_cyclic_coset(lift, read(args.receipt), limits=CosetTrellisLimits(quotient=quotient))
+        return row, row["status"] in ("logical", "zero_class")
+    names = ("max_span", "max_states", "max_metric_entries", "max_transitions", "max_state_visits",
+             "max_traceback_entries")
+    limits = CosetTrellisLimits(quotient=quotient, **_options(args, names))
+    if args.quotient_verb == "inspect-minimum":
+        from .analysis.cyclic_quotient.trellis.check import check_cyclic_coset_minimum
+        row = check_cyclic_coset_minimum(lift, read(args.receipt), limits=limits)
+        return row, row["status"] == "checked"
+    data = read(args.chart)
+    try:
+        chart = _chart(data)
+    except ValueError as error:
+        return {"status": "invalid_record", "reason": str(error)}, False
+    row = minimize_cyclic_coset(lift, chart, sector=args.sector, coordinates=args.coordinates, limits=limits)
+    return row, row["status"] == "exact"
+
+
 def _action(args, lift, limits, read):
     from .analysis.cyclic_quotient import certify_cyclic_quotient, check_cyclic_quotient, synthesize_cyclic_logical
     from .analysis.cyclic_quotient.logical_check import check_cyclic_logical
     from .analysis.cyclic_quotient.native import to_native_cyclic_witness
     from .analysis.cyclic_quotient.residual import check_cyclic_residual, classify_cyclic_residual
     verb = args.quotient_verb
+    if verb in ("minimize", "inspect-minimum", "materialize"):
+        return _trellis_action(args, lift, limits, read)
     if verb == "certify":
         row = certify_cyclic_quotient(lift, limits=limits)
         ok = row["status"] == "certified"
