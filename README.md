@@ -180,6 +180,11 @@ computes exact dimension and distance from the seed exponents. Its portable
 certificate contains a basis for the square lattice's periods and can be checked
 without constructing the binary matrices. [Symbolic distance and example](docs/binomial_distance.md).
 
+`qeclang binomial-logical` realizes that distance as a list of physical
+qubit labels in either CSS sector. It can also construct a lightest
+anticommuting partner for the chosen logical and export a native witness
+for a bounded packed presentation. [Physical logicals and conjugate weights](docs/binomial_logicals.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.
