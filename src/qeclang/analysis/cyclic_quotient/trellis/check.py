@@ -9,6 +9,21 @@ from .evidence import admit_attainment, validate_envelope
 from .geometry import CosetTrellisLimits
 
 
+def verify_attained_interval(item, receipt, limits, algebra, used):
+    """Validate a supplied leaf's geometry and independently prove its claimed exactness."""
+    single = item.entry.F == 1
+    if receipt["geometry"] is None:
+        base_weight = sum(word.bit_count() for word in item.reference)
+        require(receipt["status"] == "bounded" or single or base_weight == item.trivial_lower,
+                "nontrivial exact search omitted its rotation geometry")
+        plan = None
+    else:
+        plan = checked_layout(item, receipt["geometry"], algebra)
+    if receipt["status"] == "exact" and not single and item.weight != item.trivial_lower:
+        found = backward_minimum(plan, limits, used)
+        require(found == item.weight, "backward minimum differs from the claimed attained weight")
+
+
 def check_cyclic_coset_minimum(lift, receipt, *, limits=CosetTrellisLimits()):
     """Verify the stated upper and, when exactness is claimed, the fixed-class minimum.
 
@@ -37,18 +52,8 @@ def check_cyclic_coset_minimum(lift, receipt, *, limits=CosetTrellisLimits()):
                               "boundary_multiplier", "geometry"))
             return {**result, "status": "no_evidence", "reason": "producer retained no fixed-class interval"}
         item = admit_attainment(lift, receipt, limits, algebra)
-        base_weight = sum(word.bit_count() for word in item.reference)
-        single = item.entry.F == 1
-        if receipt["geometry"] is None:
-            require(receipt["status"] == "bounded" or single or base_weight == item.trivial_lower,
-                    "nontrivial exact search omitted its rotation geometry")
-            plan = None
-        else:
-            plan = checked_layout(item, receipt["geometry"], algebra)
+        verify_attained_interval(item, receipt, limits, algebra, used)
         if receipt["status"] == "exact":
-            if not single and item.weight != item.trivial_lower:
-                found = backward_minimum(plan, limits, used)
-                require(found == item.weight, "backward minimum differs from the claimed attained weight")
             result.update(exact=True, minimum=item.weight)
         result.update(status="checked", source=item.chart.source, sector=item.sector,
                       coordinates=[hex(v) for v in item.coordinates], attainable=True,
