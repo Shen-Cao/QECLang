@@ -195,11 +195,11 @@ def test_deterministic_prior_bits_are_eliminated_and_unit_propagated():
 def test_osd_only_changes_unfixed_bits_and_uses_reduced_budget():
     checks = M((7,), 3)
     decoder = BPDecoder(checks, [1, .1, .1], max_iterations=0, fallback='osd0',
-                         max_osd_bits=2, llr_clip=1e-12)
+                         max_osd_bits=3, llr_clip=1e-12)
     result = decoder.decode(0)
     assert result.status == 'osd0' and result.error == 3
     assert result.error & 1 and checks.matvec(result.error) == 0
-    limited = BPDecoder(checks, [1, .1, .1], max_iterations=0, fallback='osd0', max_osd_bits=1)
+    limited = BPDecoder(checks, [1, .1, .1], max_iterations=0, fallback='osd0', max_osd_bits=2)
     assert limited.decode(0).status == 'fallback_limit'
     # The full system has solutions, but every solution requires excluded bit 3.
     contradictory = M((7, 15), 4)
@@ -211,6 +211,32 @@ def test_osd_only_changes_unfixed_bits_and_uses_reduced_budget():
     result = with_fallback.decode(2)
     assert result.status == 'inconsistent_priors' and result.error is None
     assert not result.last_decision & 8
+
+
+def test_osd_budget_includes_rhs_and_all_retained_rows(monkeypatch):
+    checks = SparseBinaryMatrix(((0, 1), (), (0, 1)), 2)
+    options = dict(max_iterations=0, fallback='osd0')
+    exact = BPDecoder(checks, max_osd_bits=9, **options).decode(5)
+    assert exact.status == 'osd0' and checks.matvec(exact.error) == 5
+
+    import qeclang.decoding.belief_propagation as bp
+    limited = BPDecoder(checks, max_osd_bits=8, **options)
+    def forbidden(*args, **kwargs):
+        raise AssertionError("packed matrix was constructed above the OSD limit")
+    monkeypatch.setattr(bp, 'BinaryMatrix', forbidden)
+    assert limited.decode(5).status == 'fallback_limit'
+
+
+@pytest.mark.parametrize('checks,priors,syndrome,status', [
+    (M((), 0), [], 0, 'converged'),
+    (M((), 2), [.7, .1], 0, 'converged'),
+    (M((0,), 0), [], 1, 'inconsistent'),
+    (M((3,), 2), [0, 1], 1, 'converged'),
+    (M((3,), 2), [0, 1], 0, 'inconsistent_priors'),
+])
+def test_no_osd_budget_required_without_elimination(checks, priors, syndrome, status):
+    decoder = BPDecoder(checks, priors, max_iterations=0, fallback='osd0', max_osd_bits=0)
+    assert decoder.decode(syndrome).status == status
 
 
 def test_all_fixed_zero_check_and_empty_endpoint_cases():
@@ -348,3 +374,13 @@ def test_graph_budget_configuration_and_zero_limits():
 def test_invalid_graph_budgets(name, value):
     with pytest.raises(ValueError, match=name):
         BPDecoder(M((), 0), **{name: value})
+def test_prior_iterable_is_bounded_by_the_graph_width():
+    from qeclang.algebra import BinaryMatrix
+    from qeclang.decoding import BPDecoder
+
+    def priors():
+        yield from (0.1, 0.2, 0.3)
+        raise AssertionError('read beyond the first excess prior')
+
+    with pytest.raises(ValueError, match='one finite value'):
+        BPDecoder(BinaryMatrix((3,), 2), priors())

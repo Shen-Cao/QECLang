@@ -96,9 +96,11 @@ remaining syndrome using independent pivot columns in that order; nonpivot
 corrections are zero, retaining the corresponding hard decisions. Variables fixed
 by endpoint priors or singleton propagation are never changed. This is a
 reliability-ordered order-zero postprocessor. It does not enumerate higher-order
-candidates or optimize likelihood. The `max_osd_bits` limit guards each packed
-matrix before materialization using `number_of_checks * number_of_unfixed_variables`;
-the exact original syndrome is verified after solving.
+candidates or optimize likelihood. The largest packed matrix has
+`number_of_checks * (number_of_unfixed_variables + 1)` bits, including the
+right-hand side. If this exceeds `max_osd_bits`, the decoder returns
+`fallback_limit` before packing either matrix. It verifies the original syndrome
+after solving.
 Unlike BP iterations, fallback elimination need not have linear cost.
 
 The combination of BP and ordered-statistics postprocessing is established for
@@ -133,7 +135,11 @@ record the decoder name and a snapshot of its complete configuration, failure
 counts, seed, and a Wilson confidence interval. Syndromes are cached, so custom
 decoders must be deterministic and expose `code`, `decode(sx, sz)`, `name`, and a
 JSON-compatible `configuration` dictionary. The exact CSS check presentation
-must match. Decoder failures and logical failures are counted separately.
+must match. A decoder failure counts a refusal, a malformed correction, or a
+correction that misses the observed syndrome. To accept a correction the
+simulator requires `success=True` and checks both words against the original
+checks. A logical failure counts a syndrome-matched correction whose residual
+acts nontrivially on the code space.
 
 Convergence can coincide with logical failure. For the Steane presentation with
 rows `(85, 102, 120)`, equal component priors `0.05`, and the default min-sum scale

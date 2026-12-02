@@ -8,6 +8,7 @@ quantum coset maximum-likelihood guarantee is implied.
 """
 from collections import deque
 from dataclasses import dataclass
+from itertools import islice
 from math import isfinite, log, log1p
 from numbers import Real
 from typing import Literal
@@ -46,7 +47,7 @@ def _probabilities(value, n):
             raise ValueError("probability must be finite and in [0, 1]")
         values = (probability,) * n
     else:
-        values = tuple(map(float, value))
+        values = tuple(islice(map(float, value), n + 1))
     if len(values) != n or any(not isfinite(p) or not 0 <= p <= 1 for p in values):
         raise ValueError("probabilities must provide one finite value in [0, 1] per site")
     return values
@@ -70,8 +71,9 @@ class BPDecoder:
     limits, not peak-memory or elapsed-time guarantees.
 
     No dense elimination is performed unless ``fallback='osd0'`` is requested
-    and BP fails. That fallback is bounded by ``max_osd_bits`` per packed matrix,
-    and retains the most reliable free hard decisions while solving less
+    and BP fails. That fallback is bounded by ``max_osd_bits`` per packed matrix
+    including the augmented right-hand side of the solve. It retains the most
+    reliable free hard decisions while solving less
     reliable pivot corrections. It is not minimum-weight or maximum-likelihood
     optimization. The original generator presentation is retained for BP.
     """
@@ -235,7 +237,7 @@ class BPDecoder:
         if self.fallback == "none":
             return self._result("not_converged", iteration, bits, syndrome, llrs)
         free_sites = tuple(site for site, bit in enumerate(fixed) if bit is None)
-        if len(free_sites) * self.m > self.max_osd_bits:
+        if (len(free_sites) + 1) * self.m > self.max_osd_bits:
             return self._result("fallback_limit", iteration, bits, syndrome, llrs)
         return self._osd0(syndrome, bits, llrs, iteration, free_sites, failure_status)
 
