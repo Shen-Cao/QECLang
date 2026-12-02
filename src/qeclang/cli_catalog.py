@@ -36,6 +36,8 @@ def register(commands):
         parser.add_argument('--max-axis', type=int, default=policy.max_axis)
         parser.add_argument('--max-matrix-bits', type=int, default=policy.max_matrix_bits)
     compare.add_argument('target', type=Path)
+    compare.add_argument('--emit-relation', action='store_true',
+                         help='emit a verified physical relation for paired decoding or archive reuse')
 
 
 def _read_css(path, limits):
@@ -75,6 +77,13 @@ def run(args):
             query = _read_css(args.query, policy)
             if args.catalog_command == 'compare':
                 result = find_css_permutation(query, _read_css(args.target, policy), limits=policy)
+                if args.emit_relation:
+                    if result['status'] == 'verified':
+                        from .archive.permutation_relation import METRIC_SCHEMA
+                        result = {'schema': METRIC_SCHEMA, **{key: result[key] for key in
+                                  ('source', 'target', 'permutation', 'maps')}}
+                    else:
+                        status = 2
             else:
                 limits = LookupLimits(max_axis=policy.max_axis, max_matrix_bits=policy.max_matrix_bits)
                 result = default_index(limits=limits).recognize(query, limits=policy)
