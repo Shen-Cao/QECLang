@@ -1,9 +1,10 @@
 """Command line boundary for versioned, data-only QEC programs."""
 import argparse
+from dataclasses import replace
 import json
 from pathlib import Path
 
-from qeclang.workflow import ExecutionLimits, Program, execute, replay
+from qeclang.workflow import ExecutionLimits, Program, ProgramLimits, execute, replay
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
@@ -18,6 +19,9 @@ def register(commands):
     parser.add_argument("--max-inspection-relations", type=int, default=512)
     parser.add_argument("--max-inspection-certificates", type=int, default=256)
     parser.add_argument("--max-record-bytes", type=int, default=32_000_000)
+    parser.add_argument("--max-lift-order", type=int, help="cyclic factor and total group order at symbolic admission")
+    parser.add_argument("--max-symbolic-sites", type=int, help="symbolic axis bound for construction metadata")
+    parser.add_argument("--max-program-integer-bits", type=int, help="input integer width for programs and artifacts")
     parser.add_argument("--no-relation-checks", action="store_true")
     for name, default in vars(ExecutionLimits()).items():
         parser.add_argument("--" + name.replace("_", "-"), type=int, default=default)
@@ -32,7 +36,16 @@ def run(args: argparse.Namespace):
     try:
         limits = ExecutionLimits(**{k: getattr(args, k) for k in vars(ExecutionLimits())})
         policy = {"limits": limits, "verify_relations": not args.no_relation_checks}
-        program = Program.load(args.program)
+        symbolic = {}
+        imported = {}
+        if args.max_lift_order is not None:
+            symbolic.update(max_cyclic_order=args.max_lift_order, max_group_size=args.max_lift_order)
+            imported["max_lift_group_size"] = args.max_lift_order
+        if args.max_symbolic_sites is not None:
+            symbolic["max_symbolic_sites"] = imported["max_lift_sites"] = args.max_symbolic_sites
+        if args.max_program_integer_bits is not None:
+            symbolic["max_integer_bits"] = imported["max_integer_bits"] = args.max_program_integer_bits
+        program = Program.load(args.program, limits=replace(ProgramLimits(), **symbolic))
         if args.allow_prefix and args.inspect is None:
             raise ValueError('--allow-prefix applies only to inspection')
         if args.inspect is not None:
@@ -53,7 +66,7 @@ def run(args: argparse.Namespace):
                                   max_payload_items=8_000_000),
                 artifacts=ImportLimits(max_bytes=limits.max_artifact_bytes, max_axis=limits.max_axis,
                     max_matrix_bits=limits.max_matrix_bits, max_validation_work=limits.max_validation_work,
-                    max_low_weight_indices=limits.max_exclusion_indices))
+                    max_low_weight_indices=limits.max_exclusion_indices, **imported))
             result = inspect_run(program, _read_record(args.inspect, args.max_record_bytes), limits=inspection,
                                  allow_prefix=args.allow_prefix)
             ok = result['status'] in ('checked', 'checked_prefix')

@@ -1,0 +1,11 @@
+{
+  "schema": "qeclang.construction.v1",
+  "kind": "abelian_lifted_product",
+  "coefficient_field": "GF(2)",
+  "orders": [13],
+  "action": "row-site-to-column-site-plus-exponent",
+  "convention": "hx=[A*kron*I,I*kron*B.star];hz=[I*kron*B,A.star*kron*I]",
+  "physical_ordering": "VV,CC;lexicographic-base-pairs;group-site-inside-block",
+  "a": {"shape": [1, 1], "entries": [[[[0], [1]]]]},
+  "b": {"shape": [1, 1], "entries": [[[[0], [5]]]]}
+}
