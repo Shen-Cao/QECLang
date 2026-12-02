@@ -18,16 +18,22 @@ def _norm2(vector):
     return x*x + y*y
 
 
-def _constraint_basis(order, p, q, work):
-    """Give the component count and Hermite basis for one linear congruence."""
-    # A Bezout coefficient of p is an inverse of p/h modulo order/h.
-    h, remainder = p, order
+def bezout_first(a, b, work):
+    """Return gcd(a,b) and its Bezout coefficient of a, charging each division."""
+    h, remainder = a, b
     coefficient, next_coefficient = 1, 0
     while remainder:
         work.charge()
         quotient, r = divmod(h, remainder)
         h, remainder = remainder, r
         coefficient, next_coefficient = next_coefficient, coefficient - quotient*next_coefficient
+    return h, coefficient
+
+
+def _constraint_basis(order, p, q, work):
+    """Give the component count and Hermite basis for one linear congruence."""
+    # A Bezout coefficient of p is an inverse of p/h modulo order/h.
+    h, coefficient = bezout_first(p, order, work)
     g = gcd_pair(h, q, work)
     work.charge()
     width, height = order//h, h//g
