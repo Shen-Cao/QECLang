@@ -106,11 +106,16 @@ published generalized bicycle codes A1--A6 and verifies which stabilizer
 rows separate a closed residual from its canonical representative.
 [Physical and repeated-root controls](cyclic_quotient/validation.md).
 
-1. **Minimize the weight in a specified logical class.** Treat the stabilizer
-   multiplier as a periodic binary input and the two physical blocks as its
-   shifted outputs. Evaluate an exact tail-biting trellis on short-span
-   generators, compare it with physical enumeration, and retain a verified
-   attainable weight when the trellis exceeds its budget.
+The [fixed-class trellis](cyclic_quotient/minimize.md) minimizes the
+weight over physical stabilizer translates. At order 255 it certifies a
+class minimum of 102 in a code with a weight-five logical in another class.
+[Complete small-class census and large examples](cyclic_quotient/coset_minima.md).
+
+1. **Compose class minima into a code-wide distance proof.** Use cyclic
+   translation to group equivalent nonzero quotient labels and a physical
+   block-swap/inversion map to relate X and Z sectors. Independently verify
+   orbit periods and coverage, retain an attainable upper when coverage is
+   partial, and bound work before enumerating a large logical space.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

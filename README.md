@@ -199,6 +199,8 @@ It certifies the dimension, extracts logical coordinates from physical errors,
 and constructs physical representatives and anticommuting witnesses. The
 included A2 example reproduces the dimension of a published 126-qubit code.
 [Polynomial coordinates and CLI](docs/cyclic_quotient/coordinates.md) · [Physical validation](docs/cyclic_quotient/validation.md).
+For a specified logical class, `cyclic-quotient minimize` can certify its
+least physical weight by a periodic trellis search. [Class minima, witnesses and limits](docs/cyclic_quotient/minimize.md).
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
