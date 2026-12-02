@@ -20,6 +20,8 @@ def register(commands):
     parser.add_argument("--max-inspection-certificates", type=int, default=256)
     parser.add_argument("--max-record-bytes", type=int, default=32_000_000)
     parser.add_argument("--max-lift-order", type=int, help="cyclic factor and total group order at symbolic admission")
+    parser.add_argument("--max-lift-group-size", type=int, help="override the total group order ceiling independently")
+    parser.add_argument("--max-lift-factors", type=int, help="number of cyclic factors at symbolic admission")
     parser.add_argument("--max-symbolic-sites", type=int, help="symbolic axis bound for construction metadata")
     parser.add_argument("--max-program-integer-bits", type=int, help="input integer width for programs and artifacts")
     parser.add_argument("--no-relation-checks", action="store_true")
@@ -41,6 +43,10 @@ def run(args: argparse.Namespace):
         if args.max_lift_order is not None:
             symbolic.update(max_cyclic_order=args.max_lift_order, max_group_size=args.max_lift_order)
             imported["max_lift_group_size"] = args.max_lift_order
+        if args.max_lift_group_size is not None:
+            symbolic["max_group_size"] = imported["max_lift_group_size"] = args.max_lift_group_size
+        if args.max_lift_factors is not None:
+            symbolic["max_group_factors"] = imported["max_lift_factors"] = args.max_lift_factors
         if args.max_symbolic_sites is not None:
             symbolic["max_symbolic_sites"] = imported["max_lift_sites"] = args.max_symbolic_sites
         if args.max_program_integer_bits is not None:
