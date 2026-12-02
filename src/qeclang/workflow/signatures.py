@@ -14,6 +14,7 @@ from .lift_types import construction_limits, validate_lift_literal, validate_par
 _SIGNATURES = MappingProxyType({
     "lift.literal": ((), "lift"),
     "lift.parameters": (("lift",), "parameters"),
+    "lift.import_binomial_distance": (("lift",), "structural_distance"),
     "lift.css": (("lift",), "css"),
     "css.literal": ((), "css"),
     "css.chain": (("css",), "chain"),
@@ -198,6 +199,13 @@ def derive_node_type(op, args, params, limits):
     elif op == "lift.parameters":
         validate_parameter_request(params)
         code_id = args[0].id
+    elif op == "lift.import_binomial_distance":
+        from .binomial_proof import admit_certificate
+        require_fields(params, ("certificate",))
+        certificate = admit_certificate(params["certificate"], limits.max_integer_bits)
+        if certificate["claim"]["n"] != n:
+            raise ValueError("structural distance claim has a different construction blocklength")
+        code_id, sector = args[0].id, "pauli"
     elif op == "css.literal":
         require_fields(params, ("code",))
         n = _literal(params["code"], limits)

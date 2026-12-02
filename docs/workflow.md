@@ -18,6 +18,7 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 |---|---|---|
 | `lift.literal` | none → `lift` | `construction`: canonical finite abelian lifted-product seeds |
 | `lift.parameters` | `lift` → `parameters` | `backend`, `max_steps`, `record_operations`: symbolic dimension analysis of this instance |
+| `lift.import_binomial_distance` | `lift` → `structural_distance` | `certificate` supplies a reduced period-lattice basis and exact CSS parameters on a scalar cyclic lift with two binomial seeds. |
 | `lift.css` | `lift` → `css` | Empty parameters; explicit, guarded binary expansion |
 | `css.literal` | none → `css` | `code`: existing `qeclang.code.v1` CSS support lists |
 | `css.chain` | `css` → `chain` | Empty parameters; `d1=Hx`, `d2=Hzᵀ` |
@@ -164,6 +165,27 @@ executor's limits, its relation checker reconstructs each expected physical
 incidence directly from the two seed translations, including inverse shifts in
 the adjoint blocks. Equal rank and blocklength alone would miss a misplaced shift.
 The extra check has its own `lift_comparison_units` proxy.
+
+`lift.import_binomial_distance` accepts a
+`qeclang.binomial_distance_certificate.v1` record bound to the exact input
+construction fingerprint. The checker tests both basis vectors against the
+cyclic period congruence, verifies their determinant and Gauss reduction, and
+computes the shortest Manhattan length from the verified basis. For this
+binary two-binomial family the resulting length gives both CSS sector distances.
+The integer claim includes `n`, `k`, `rank_x`, `rank_z`, `d_x`, `d_z` and
+`distance`. Execution performs these checks even with optional relation checks
+disabled. The structural-distance artifact retains the certificate for replay.
+
+Artifact decoding checks fixed-arity syntax and the reader's integer and
+symbolic-site limits. Scientific inspection compares the artifact with its
+import instruction, checks the arithmetic again on the input lift, and exposes
+the instance predicate `structural_css_distance` on success. Each import uses
+one reader certificate slot. Its arithmetic steps share the cumulative
+`max_lift_comparison_units` allowance with lift-expansion comparisons. Program
+integer limits apply during execution. Inspection uses the smaller integer
+limit of its record and artifact policies. Packed-matrix budgets may be zero.
+Evidence bundles can be published and retrieved with fresh inspection under
+the receiving reader's limits.
 
 ```sh
 mkdir -p output

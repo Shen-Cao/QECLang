@@ -242,6 +242,12 @@ def import_artifact(record, expected_kind, *, limits=ImportLimits(), budget=None
             value = import_lift_payload(record["payload"], limits=limits)
         elif expected_kind == "parameters":
             value = import_parameter_payload(record["payload"], limits=limits)
+        elif expected_kind == "structural_distance":
+            from .binomial_proof import admit_certificate
+            payload = admit_certificate(record["payload"], limits.max_integer_bits)
+            if payload["claim"]["n"] > limits.max_lift_sites:
+                raise ImportLimitExceeded("structural distance blocklength exceeds max_lift_sites")
+            value = json.loads(canonical_json(payload))
         elif expected_kind == "exclusion":
             value = import_exclusion_payload(record["payload"], limits=limits)
         elif expected_kind == "distance_claim":

@@ -38,6 +38,10 @@ def _evidence(op, args, params, value, ledger, verify):
         return {"assurance": "producer_computed", "scope": "instance", "predicate": "sector_distance",
                 "source": value["source"], "sector": value["sector"], "search_status": value["status"],
                 "lower_bound": value["lower_bound"], "upper_bound": value["upper_bound"]}
+    if op == 'lift.import_binomial_distance':
+        from .binomial_proof import instance_claim
+        return {'assurance': 'independently_checked', **instance_claim(value),
+                'verifier': 'qeclang.binomial_distance_certificate.v1'}
     if op == 'lift.parameters':
         return {'assurance': 'producer_computed' if value['status'] == 'exact' else 'unavailable',
                 'scope': 'instance', 'predicate': 'logical_dimension', 'analysis_status': value['status'],

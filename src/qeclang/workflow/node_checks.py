@@ -50,13 +50,17 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
     if node.op in BASED_RELATIONS or node.op in ('css.transport', 'lift.css', 'css.rebase_witness', 'css.transport_distance'):
         reader.charge('relation_checks')
     is_witness = node.result_type == 'witness'
-    if (is_witness or node.op in ('css.exclude', 'css.exclude_sparse', 'css.import_exclusion', 'css.witness_distance') or
+    if (is_witness or node.op in ('css.exclude', 'css.exclude_sparse', 'css.import_exclusion', 'css.witness_distance',
+                                 'lift.import_binomial_distance') or
             (node.op == 'lift.parameters' and node.params['record_operations'] and value['status'] == 'exact')):
         reader.charge('certificates')
     if node.op == 'css.literal':
         _literal(value, node.params['code'])
     elif node.op == 'lift.literal':
         _require(construction_record(value) == node.params['construction'], 'lift literal differs from program')
+    elif node.op == 'lift.import_binomial_distance':
+        from .binomial_proof import inspect_import
+        claims.append(inspect_import(node, args[0], value, key, reader))
     elif node.op == 'lift.parameters':
         verified = reader.lifts.parameters(node, args[0], value, key, limits)
         if verified is not None:

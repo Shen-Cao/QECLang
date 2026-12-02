@@ -68,7 +68,9 @@ def _stop_marker(node, step, status, bindings):
     if status == 'budget_exhausted':
         _require(type(step.get('resource')) is str and bool(step['resource']),
                  'budget stop requires a resource name')
-        extra = ({'resource'} if step['resource'] in ('artifact_admission', 'exclusion_verification')
+        if step['resource'] == 'binomial_verification':
+            _require(node.op == 'lift.import_binomial_distance', 'unexpected structural distance stop marker')
+        extra = ({'resource'} if step['resource'] in ('artifact_admission', 'exclusion_verification', 'binomial_verification')
                  else {'resource', 'requested', 'available'})
         _require(set(step) == _STOP_FIELDS | extra, 'invalid budget stop fields')
         if 'requested' in extra:
@@ -185,7 +187,7 @@ def inspect_run(program: Program, record, *, limits=InspectionLimits(), allow_pr
     structured = any(n.op.startswith('lift.') for n in program.nodes)
     scope = ('based_relations_css_upper_witnesses_and_traced_ranks' if structured
              else 'based_relations_and_css_upper_witnesses')
-    if any(n.result_type in ('exclusion', 'distance_claim') for n in program.nodes):
+    if any(n.result_type in ('exclusion', 'distance_claim', 'structural_distance') for n in program.nodes):
         scope = 'declared_workflow_relations_and_explicit_proof_premises'
     checked_nodes = {c['node'] for c in claims}
     inspected_nodes = ({node.id for node in program.nodes} if status == 'checked'

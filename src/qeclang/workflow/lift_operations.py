@@ -25,6 +25,9 @@ def evaluate_lift(op, args, params, ledger, program_limits):
         from .lift_types import construction_limits
         return from_dict(params['construction'], limits=construction_limits(program_limits))
     lift = args[0]
+    if op == 'lift.import_binomial_distance':
+        from .binomial_proof import execute_import
+        return execute_import(lift, params['certificate'], ledger, program_limits)
     if op == 'lift.css':
         ledger.matrices(lift.n, *lift.check_counts)
         bound_symbolic(lift, ledger)
