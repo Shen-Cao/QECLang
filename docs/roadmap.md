@@ -91,11 +91,15 @@ labels that can be recovered independently from the source. A sparse path
 and its winding can be checked in the original qubit coordinates, including
 when a much longer conjugate exceeds the output allowance.
 
-1. **Classify arbitrary sparse Pauli residuals.** Compute both check syndromes
-   and the mod-two winding on each occupied component of a binomial torus.
-   Compare the resulting logical-success decisions with exact stabilizer
-   membership, including stabilizer boundaries, pairs of homologous loops
-   that cancel, and residuals spanning several disconnected components.
+The [sparse residual classifier](binomial/residuals.md) reports both raw
+syndromes and the complete componentwise logical class of a closed Pauli.
+An independent reader obtains the classes by traversing the physical graph.
+
+1. **Reuse checked geometry for repeated decoder shots.** Prepare the source
+   proof and coordinate section once, then classify a sequence of errors under
+   explicit work limits. Measure preparation, per-shot classification and
+   independent verification separately, and compare the scientific outputs
+   with the one-shot interface.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
