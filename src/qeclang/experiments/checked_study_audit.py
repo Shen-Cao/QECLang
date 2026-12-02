@@ -10,6 +10,7 @@ from . import checked_study_storage as storage
 from .assessment import AssessmentLimits
 from .checked_score import check_historical_policy, inspect_representative
 from .checked_study import config_from_dict, recognize_candidate
+from .refinement_evidence import remaining_inspection
 from .study import _proposal
 
 
@@ -79,14 +80,20 @@ def _score(rep, row, state, limits, config):
                            'representative': key, 'exclusion_steps': spent}, 'invalid unscored storage refusal')
         objective = None
     else:
-        remaining = limits.assessment.inspection.max_exclusion_verify_steps - state['exclusion_verify_steps']
-        reader = replace(limits.assessment, inspection=replace(limits.assessment.inspection,
-                                                               max_exclusion_verify_steps=remaining))
+        if 'workflow' in state:
+            policy = remaining_inspection(limits.assessment.inspection, state)
+        else:
+            remaining = limits.assessment.inspection.max_exclusion_verify_steps - state['exclusion_verify_steps']
+            policy = replace(limits.assessment.inspection, max_exclusion_verify_steps=remaining)
+        reader = replace(limits.assessment, inspection=policy)
         review = inspect_representative(rep, score, limits=reader, max_lift_comparison_units=
                                         limits.max_lift_comparison_units - state['lift_comparison_units'])
         usage = review['reader_usage']
         for name in ('exclusion_verify_steps', 'lift_comparison_units', 'rank_records_verified'):
             state[name] += usage[name]
+        if 'workflow' in state:
+            for name, amount in usage.get('workflow', {}).items():
+                state['workflow'][name] = state['workflow'].get(name, 0) + amount
         if review['reader_status'] == 'budget_exhausted':
             raise JSONLimitExceeded(review['reason'])
         _require(review['reader_status'] == 'checked', review['reason'] or 'invalid scientific evidence')
@@ -100,7 +107,7 @@ def _score(rep, row, state, limits, config):
     return objective
 
 
-def _audit(db, limits, result):
+def _study_header(db, limits, result):
     used = result['reader_usage']
     meta = storage.metadata(db, max_bytes=limits.max_input_bytes)
     used['selected_bytes'], = db.execute('SELECT length(CAST(payload AS BLOB)) FROM checked_metadata WHERE id=1').fetchone()
@@ -116,47 +123,66 @@ def _audit(db, limits, result):
     _require(n <= config.max_trials and e <= config.max_evaluations, 'stored rows exceed the study policy')
     if n * config.lift > limits.max_proposal_sites:
         raise JSONLimitExceeded('trial proposal domains exceed the cumulative reader site allowance')
+    return config, meta, n, e
+
+
+def _replay_trial(db, i, parent, raw_seen, evaluated, config, limits, used):
+    row = _read_row(db, i, used, limits.max_input_bytes, include_score=False)
+    lift, proposal = _proposal(config, i, () if parent is None else (parent,))
+    used['proposal_sites'] += config.lift
+    _require(canonical_json(proposal) == canonical_json(row['proposal']), 'proposal or selected parent differs')
+    rep, identity = _identify(lift, config, row['identity'], limits, used)
+    raw, fp = identity['source'], identity['representative']
+    _require(row['raw_fingerprint'] == raw and row['representative_fingerprint'] == fp and
+             row['exact_repeat'] == (raw in raw_seen), 'incorrect proposal identity or repeat marker')
+    raw_seen.add(raw)
+    manifest = to_dict(rep) if rep is not None else None
+    _require(canonical_json(manifest) == canonical_json(row['representative']),
+             'assessed presentation differs from the replayed representative')
+    size = len(canonical_json({'identity': identity, 'proposal': proposal, 'representative': manifest}))
+    if rep is None:
+        status, first = 'identity_refused', None
+    elif fp in evaluated:
+        first, first_manifest = evaluated[fp]
+        _require(canonical_json(manifest) == first_manifest, 'cache hit differs from its original manifest')
+        status = 'cached'
+    elif len(evaluated) == config.max_evaluations:
+        status, first = 'evaluation_limit', None
+    else:
+        status, first = 'evaluated', i
+    _require((row['trial_status'], row['first_trial']) == (status, first), 'incorrect representative cache transition')
+    if status != 'evaluated':
+        return row, None, size
+    row = _read_row(db, i, used, limits.max_input_bytes, include_score=True)
+    before_workflow = used.get('workflow', {}).copy()
+    before_lift = used['lift_comparison_units']
+    objective = _score(rep, row, used, limits, config)
+    if 'workflow' in used:
+        row['_baseline_units'] = {'lift': used['lift_comparison_units']-before_lift,
+                                  'workflow': {k: v-before_workflow.get(k, 0)
+                                               for k, v in used['workflow'].items()}}
+    evaluated[fp] = i, canonical_json(manifest)
+    score_size = len(canonical_json(row['score']))
+    if row['evaluation_status'] != 'storage_limit':
+        _require(score_size <= config.max_score_bytes, 'individual saved score exceeds the study limit')
+    return row, objective, size + len(canonical_json(manifest)) + score_size
+
+
+def _audit(db, limits, result):
+    used = result['reader_usage']
+    config, _, n, e = _study_header(db, limits, result)
     raw_seen, evaluated, best, priority = set(), {}, None, None
     retained = 0
     for i in range(n):
         result['at_trial'] = i
-        row = _read_row(db, i, used, limits.max_input_bytes, include_score=False)
-        lift, proposal = _proposal(config, i, () if best is None else (best,))
-        used['proposal_sites'] += config.lift
-        _require(canonical_json(proposal) == canonical_json(row['proposal']), 'proposal or selected parent differs')
-        rep, identity = _identify(lift, config, row['identity'], limits, used)
-        raw, fp = identity['source'], identity['representative']
-        _require(row['raw_fingerprint'] == raw and row['representative_fingerprint'] == fp and
-                 row['exact_repeat'] == (raw in raw_seen), 'incorrect proposal identity or repeat marker')
-        raw_seen.add(raw)
-        manifest = to_dict(rep) if rep is not None else None
-        _require(canonical_json(manifest) == canonical_json(row['representative']),
-                 'assessed presentation differs from the replayed representative')
-        retained += len(canonical_json({'identity': identity, 'proposal': proposal, 'representative': manifest}))
-        if rep is None:
-            status, first = 'identity_refused', None
-        elif fp in evaluated:
-            first, first_manifest = evaluated[fp]
-            _require(canonical_json(manifest) == first_manifest, 'cache hit differs from its original manifest')
-            status = 'cached'
-        elif len(evaluated) == config.max_evaluations:
-            status, first = 'evaluation_limit', None
-        else:
-            status, first = 'evaluated', i
-        _require((row['trial_status'], row['first_trial']) == (status, first), 'incorrect representative cache transition')
-        if status == 'evaluated':
-            row = _read_row(db, i, used, limits.max_input_bytes, include_score=True)
-            objective = _score(rep, row, used, limits, config)
-            evaluated[fp] = i, canonical_json(manifest)
-            score_size = len(canonical_json(row['score']))
-            if row['evaluation_status'] != 'storage_limit':
-                _require(score_size <= config.max_score_bytes, 'individual saved score exceeds the study limit')
-            retained += len(canonical_json(manifest)) + score_size
+        row, objective, size = _replay_trial(db, i, best, raw_seen, evaluated, config, limits, used)
+        retained += size
+        if row['trial_status'] == 'evaluated':
             if objective is not None:
                 k, lower, weight, degree = objective
                 order = (lower, k, weight, degree, -i)
                 if priority is None or order > priority:
-                    best = {'construction': manifest, 'trial': i, 'evaluation': {'objective': objective}}
+                    best = {'construction': row['representative'], 'trial': i, 'evaluation': {'objective': objective}}
                     priority = order
             result['verified_evaluations'] += 1
         result['verified_trials'] += 1
