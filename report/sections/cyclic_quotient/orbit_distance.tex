@@ -1,0 +1,44 @@
+\subsection{Code distance from finite logical orbits}
+\label{sec:cyclic-orbit-distance}
+
+Two physical symmetries reduce the class coverage needed for a scalar
+binary cyclic code. First, let $(s,t)=(a^*,b)$ be the $Z$-sector
+syndrome polynomials. The $X$ sector uses $(t^*,s^*)$. Map a physical
+pair $(u,v)$ to $(v^*,u^*)$. Its $X$ syndrome is
+$(tv+su)^*$, and a $Z$ boundary $(t,s)\rho$ maps to the $X$ boundary
+$(s^*,t^*)\rho^*$. This involution exchanges the two physical blocks
+and reverses the site indices in each, so it preserves Hamming weight.
+Consequently $d_X=d_Z$, as in the generalized bicycle sector
+equivalence~\cite{wang2022gb}. The numeric quotient labels in the two
+sectors can still differ.
+
+Second, simultaneous translation of both blocks by one site multiplies
+each physical polynomial by $x$. In the $Z$-sector coordinates of
+Section~\ref{sec:cyclic-quotient} its action is
+\[
+   T(P,Q)=(xP\bmod g,\ xQ\bmod g).
+\]
+Indeed $xFP\bmod f=F(xP\bmod g)$, and reduction modulo $g$ commutes with
+multiplication by $x$. Because $g$ divides $x^L+1$, this action satisfies
+$T^L=1$. Every shift orbit therefore has a finite first-return period,
+and all of its labels have the same minimum physical weight.
+
+For $d_g=\deg g$, encode a pair by its polynomial coefficient words as
+$P+2^{d_g}Q$ in integer arithmetic. It suffices to retain the smallest
+encoded pair of each admitted orbit, its first-return period, and checked
+bounds for that class. A reader follows the shifts, checks minimality,
+and rejects a claimed period if an earlier return occurred. Distinct
+minimal labels give disjoint orbits. Thus the sum of their periods counts
+covered labels, including when the cyclic action has fixed points or
+periods strictly smaller than $L$.
+
+If $k=0$ there is no nonzero logical class. Otherwise the $Z$ sector
+contains $2^k-1$ such labels. Complete coverage gives a global lower
+bound equal to the minimum of the verified class lower bounds.
+Partial coverage gives the universal lower bound one for any uncovered
+label. A verified physical upper witness from any nonzero class bounds
+the code distance from above; the coordinate $(0,1)$ always supplies
+an initial representative when $\deg g>0$. Equal global endpoints
+settle the distance. In particular a weight-one logical suffices even
+if many orbits remain unvisited. This argument checks the size of the
+logical space without requiring storage for every label.
