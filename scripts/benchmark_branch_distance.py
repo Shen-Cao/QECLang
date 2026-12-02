@@ -125,15 +125,18 @@ def summary(rows):
         audit = result.get("audit") or {}
         assessment = audit.get("assessment") or {}
         calls = result["calls"]
+        complete = result["status"] == "observed"
+        def total(field, role):
+            return sum(c[field] for c in calls if c["role"] == role) if complete else None
         observations[row["job"]["name"]] = {
             "worker_status": result["status"], "audit_status": audit.get("status"),
             "interval": assessment.get("pauli"),
-            "producer_steps": sum(c["steps"] for c in calls if c["role"] == "producer"),
-            "historical_producer_nodes": sum(c["historical_nodes"] for c in calls if c["role"] == "producer"),
-            "producer_nanoseconds": sum(c["elapsed_nanoseconds"] for c in calls if c["role"] == "producer"),
-            "reader_steps": sum(c["steps"] for c in calls if c["role"] == "reader"),
-            "reader_nanoseconds": sum(c["elapsed_nanoseconds"] for c in calls if c["role"] == "reader"),
-            "reader_calls": sum(c["role"] == "reader" for c in calls),
+            "producer_steps": total("steps", "producer"),
+            "historical_producer_nodes": total("historical_nodes", "producer"),
+            "producer_nanoseconds": total("elapsed_nanoseconds", "producer"),
+            "reader_steps": total("steps", "reader"),
+            "reader_nanoseconds": total("elapsed_nanoseconds", "reader"),
+            "reader_calls": sum(c["role"] == "reader" for c in calls) if complete else None,
         }
     return {"kind": "summary", "jobs": observations,
             "unexpected_outcomes": any(row["result"]["status"] != "observed"
