@@ -36,20 +36,30 @@ def _program(lift, certificate):
     ], "outputs": ["metric"]}
 
 
-def _check(lift, evidence, limits):
-    from .analysis.binomial_distance import check_binomial_distance
+def distance_certificate(evidence):
+    """Extract the evidence payload and check any duplicated producer claims."""
     if type(evidence) is not dict or "certificate" not in evidence:
-        return check_binomial_distance(lift, evidence, limits=limits)
+        return evidence
     proof = evidence["certificate"]
     if (evidence.get("schema") != "qeclang.binomial_distance_producer.v1"
-            or evidence.get("status") != "exact" or type(proof) is not dict):
+            or evidence.get("status") != "exact" or type(proof) is not dict
+            or type(proof.get("claim")) is not dict):
         raise ValueError("producer result must contain an exact certificate")
-    checked = check_binomial_distance(lift, proof, limits=limits)
-    if checked["status"] == "checked":
-        for key in ("source", "n", "k", "rank_x", "rank_z", "d_x", "d_z", "distance"):
-            if key not in evidence or records.canonical_json(evidence[key]) != records.canonical_json(checked[key]):
-                return {"status": "invalid_record", "reason": f"producer field {key} differs from its certificate"}
-    return checked
+    for key in ("source", "n", "k", "rank_x", "rank_z", "d_x", "d_z", "distance"):
+        container = proof if key == "source" else proof["claim"]
+        if (key not in container or key not in evidence
+                or records.canonical_json(evidence[key]) != records.canonical_json(container[key])):
+            raise ValueError(f"producer field {key} differs from its certificate")
+    return proof
+
+
+def _check(lift, evidence, limits):
+    from .analysis.binomial_distance import check_binomial_distance
+    try:
+        proof = distance_certificate(evidence)
+    except ValueError as error:
+        return {"status": "invalid_record", "reason": str(error)}
+    return check_binomial_distance(lift, proof, limits=limits)
 
 
 def run(args):
