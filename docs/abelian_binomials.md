@@ -19,7 +19,7 @@ qeclang run output/rectangle-program.json --max-axis 0 --max-matrix-bits 0 > out
 qeclang run output/rectangle-program.json --max-axis 0 --max-matrix-bits 0 --inspect output/rectangle-run.json
 ```
 
-The sample completes both workflow execution and independent inspection with zero packed-matrix budget. Standalone `--max-factors`, `--max-integer-bits` and `--max-steps` control symbolic admission and arithmetic. Large workflow inputs also need bounds sufficient for the individual cyclic orders, total group order, number of factors, integer width and `2N` symbolic sites. Use `qeclang run --help` for the separate symbolic and inspection options. The product wire schema is `qeclang.abelian_binomial_distance_certificate.v1`. At this revision, exporting sparse physical logical paths remains a single-factor capability.
+The sample completes both workflow execution and independent inspection with zero packed-matrix budget. Standalone `--max-factors`, `--max-integer-bits` and `--max-steps` control symbolic admission and arithmetic. For larger workflow inputs, `--max-lift-order` admits the largest cyclic order and `--max-lift-group-size` sets a separate ceiling for the total group order. Set `--max-lift-factors`, `--max-symbolic-sites` and `--max-program-integer-bits` to admit the factor count, the `2N` physical site count as symbolic metadata, and the certificate integers. Supply the bounds to both execution and inspection. The product wire schema is `qeclang.abelian_binomial_distance_certificate.v1`. The physical witness primitive can use this certificate on a selected component. [Physical component and winding checks](product_logicals.md).
 
 ## Finite census
 

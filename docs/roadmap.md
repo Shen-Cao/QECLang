@@ -86,10 +86,16 @@ the component count independently using integer minors. It recovers the
 `[[48,2,4]]` rectangular torus and the eight logical qubits of a disconnected
 diagonal construction on 32 sites.
 
-1. **Recover physical operators over product groups.** Give disconnected
-   components reproducible labels, translate their selected paths on the
-   original mixed-radix qubit coordinates, and check the resulting winding
-   and conjugate weights with sparse or bounded physical witnesses.
+The [product-group physical witnesses](product_logicals.md) use component
+labels that can be recovered independently from the source. A sparse path
+and its winding can be checked in the original qubit coordinates, including
+when a much longer conjugate exceeds the output allowance.
+
+1. **Classify arbitrary sparse Pauli residuals.** Compute both check syndromes
+   and the mod-two winding on each occupied component of a binomial torus.
+   Compare the resulting logical-success decisions with exact stabilizer
+   membership, including stabilizer boundaries, pairs of homologous loops
+   that cancel, and residuals spanning several disconnected components.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

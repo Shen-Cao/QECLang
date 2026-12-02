@@ -181,10 +181,11 @@ from the seed exponents. The certificate gives the period lattice of the
 two translations and can be checked without constructing the binary matrices.
 [Cyclic example](docs/binomial_distance.md) · [Product groups and rectangular tori](docs/abelian_binomials.md).
 
-`qeclang binomial-logical` realizes the cyclic case as a list of physical
-qubit labels in either CSS sector. It can also construct a lightest
+`qeclang binomial-logical` realizes a shortest logical in either CSS sector
+on a selected connected component. It can also construct a lightest
 anticommuting partner for the chosen logical and export a native witness
-for a bounded packed presentation. [Physical logicals and conjugate weights](docs/binomial_logicals.md).
+for a bounded packed presentation. [Cyclic witnesses](docs/binomial_logicals.md) ·
+[Product-group components and physical witnesses](docs/product_logicals.md).
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
