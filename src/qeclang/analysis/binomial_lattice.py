@@ -1,0 +1,70 @@
+"""Exact two-dimensional congruence lattice arithmetic for binary binomial lifts."""
+
+
+def gcd_pair(a, b, work):
+    while b:
+        work.charge()
+        a, b = b, a % b
+    return a
+
+
+def _positive(vector):
+    x, y = vector
+    return (-x, -y) if x < 0 or (x == 0 and y < 0) else vector
+
+
+def _norm2(vector):
+    x, y = vector
+    return x*x + y*y
+
+
+def reduced_kernel_basis(order, p, q, work):
+    """Construct a Hermite basis, then apply exact Euclidean Gauss reduction."""
+    # A Bezout coefficient of p is an inverse of p/h modulo order/h.
+    h, remainder = p, order
+    coefficient, next_coefficient = 1, 0
+    while remainder:
+        work.charge()
+        quotient, r = divmod(h, remainder)
+        h, remainder = remainder, r
+        coefficient, next_coefficient = next_coefficient, coefficient - quotient*next_coefficient
+    g = gcd_pair(h, q, work)
+    work.charge()
+    width, height = order//h, h//g
+    u, v = (width, 0), ((-(q//g)*coefficient) % width, height)
+    while True:
+        work.charge()
+        u, v = sorted((_positive(u), _positive(v)), key=lambda w: (_norm2(w), w))
+        square = _norm2(u)
+        dot = u[0]*v[0] + u[1]*v[1]
+        if 2*abs(dot) <= square:
+            return g, (u, v)
+        # Nearest integer; at a half-integer tie choose away from zero.
+        nearest = (2*abs(dot) + square) // (2*square)
+        if dot < 0:
+            nearest = -nearest
+        v = v[0]-nearest*u[0], v[1]-nearest*u[1]
+
+
+def checked_basis_distance(order, p, q, components, basis, work):
+    """Verify the kernel basis and minimize the Manhattan norm on four vectors.
+
+    For a Euclidean Gauss-reduced basis (u,v), the height of v perpendicular to u
+    is at least sqrt(3)*|u|/2. Any Manhattan minimizer i*u+j*v has Euclidean
+    length at most sqrt(2)*|u|. The height gives |j| <= 1, and projecting onto u
+    then gives |i| <= sqrt(2) + 1/2 < 2. Signs leave four nonzero candidates.
+    """
+    work.charge()
+    (a, b), (c, d) = basis
+    if (p*a + q*b) % order or (p*c + q*d) % order:
+        raise ValueError("basis vector fails the cyclic congruence")
+    if abs(a*d-b*c) != order//components:
+        raise ValueError("basis determinant differs from the period lattice index")
+    square = a*a + b*b
+    if square > c*c+d*d or 2*abs(a*c+b*d) > square:
+        raise ValueError("basis is not Euclidean Gauss-reduced")
+    distances = []
+    for x, y in ((a, b), (c, d), (a+c, b+d), (a-c, b-d)):
+        work.charge()
+        distances.append(abs(x) + abs(y))
+    return min(distances)
