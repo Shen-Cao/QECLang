@@ -1,0 +1,81 @@
+\subsection{Physical representatives and their conjugates}
+\label{sec:binomial-logicals}
+
+Use the period lattice and edge labels of Section~\ref{sec:binomial-distance}.
+Choose a shortest period $W$ from the four candidates of a reduced basis
+$(U,V)$ and put $d=\|W\|_1$. Write a face coordinate as the index of its
+lower-left vertex. For a positive step from coordinate $r$, the qubit label
+is given by the following table, with arithmetic inside each block modulo $L$.
+\[
+\begin{array}{c|cc}
+ & +x\ (r\to r+p) & +y\ (r\to r+q)\\ \hline
+ \text{primal} & \mathrm{VV}_{r+a_1} & \mathrm{CC}_{r-b_0}\\
+ \text{dual}   & \mathrm{CC}_{r+p-b_0} & \mathrm{VV}_{r+q+a_1}
+\end{array}
+\]
+A negative step traverses the corresponding positive edge in reverse.
+The two blocks occupy global site intervals $[0,L)$ and $[L,2L)$,
+respectively. A walk starting at a chosen residue modulo $g$ stays in
+that component. A primal walk of displacement $W$ gives a $Z$ logical
+and a dual walk of displacement $W$ gives an $X$ logical. Each projected
+Manhattan path has binary support size $d$, since cancellation of an edge
+pair would give a shorter representative of the same nonzero class.
+
+For a primal period $W$ and a dual period $T$, the mod-two intersection
+form in the basis $U,V$ gives the physical overlap parity
+\[
+ \langle W,T\rangle_{\mathrm{phys}}
+ = \frac{\det(W,T)}{\det(U,V)} \pmod 2 .
+\]
+A primal and a dual
+cycle that both wind along $W$ consequently commute. To construct a
+conjugate one must choose a second period with odd intersection.
+
+\begin{proposition}
+Choose $T_0$ so that $(W,T_0)$ is a basis of $K$. The minimum physical
+weight of a zero-syndrome operator in the opposite CSS sector that
+anticommutes with the chosen logical is
+\[
+ d_{\mathrm{conj}}(W)=\min_{k\in\mathbb Z}\|T_0+kW\|_1 .
+\]
+It suffices to test the integers immediately below and above
+$-(T_0)_i/W_i$ for each nonzero coordinate $W_i$.
+\end{proposition}
+\begin{proof}
+The shortest candidates have primitive coefficients in the basis $U,V$,
+so one of these basis vectors can be chosen as $T_0$. An odd-intersection
+period has the form $kW+jT_0$ for odd $j$. For $j=1$, the minimum
+over real $k$ is $\rho=m/\|W\|_\infty$. Indeed
+$|\det(W,T)|\le\|W\|_\infty\|T\|_1$, and setting the appropriate
+coordinate of $T$ to zero attains equality on the affine line.
+Rounding a minimizing $k$ to an integer increases the norm by at most
+$d/2$. Every resulting vector is a nonzero lattice period, hence
+$d\le\rho+d/2$ and the integer minimum is at most $2\rho$.
+For $|j|\ge3$ the determinant bound gives length at least $3\rho$.
+The case $j=-1$ has the same minimum by negation. The remaining
+one-dimensional objective is convex and piecewise linear, with breakpoints
+at the listed coordinate zeros. Integer minimization on its linear
+pieces gives the stated test.
+
+An opposite-sector operator with zero syndrome decomposes into closed
+walks. If its overlap with the primary operator is odd, at least one
+walk in the same component has odd intersection with $W$, so its length
+is bounded below by the minimum above. Conversely a Manhattan path for
+a minimizing $T$ maps to an opposite-sector operator with odd pairing
+and weight at most that minimum. It realizes equality.
+\end{proof}
+
+Sparse incidence checks can verify a physical support using two endpoint
+labels per qubit. To check a short operator without materializing its
+conjugate, decompose its even-incidence graph into closed walks. Lift each
+traversed oriented edge by its signed grid step, express each resulting
+displacement in the period basis, and sum the coefficient pairs modulo two.
+A nonzero sum certifies a nontrivial logical. Equality of its support size
+with the certified distance establishes minimum weight. When both supports
+are available, the parity of their intersection also verifies anticommutation
+directly on the physical qubits.
+
+For example, when $p=q=1$ and $L$ is odd with $L\ge3$, $(1,-1)$ is a
+shortest period of length two. A conjugate period $(s,t)$ has $s+t$ an
+odd multiple of $L$, so its minimum length is $L$. This family separates
+the cost of producing a short operator from the cost of writing its dual.
