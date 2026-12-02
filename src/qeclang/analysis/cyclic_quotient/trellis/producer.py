@@ -5,7 +5,7 @@ from qeclang.algebra.polynomial import ArithmeticBudget, WorkLimitExceeded
 from ..model import UnsupportedChart
 from ..words import cyclic_mul
 from .forward import TrellisWork, solve
-from .geometry import SCHEMA, CosetTrellisLimits, admit_coset, plan_layout
+from .geometry import SCHEMA, CosetTrellisLimits, admit_coordinates, admit_coset, plan_layout
 
 
 def minimize_cyclic_coset(lift, chart_certificate, *, sector, coordinates, limits=CosetTrellisLimits()):
@@ -17,25 +17,40 @@ def minimize_cyclic_coset(lift, chart_certificate, *, sector, coordinates, limit
     subsequent resource refusal keeps a previously verified physical interval.
     Multipliers always refer to the original, unrotated stabilizer rows.
     """
+    return _minimize(lift, chart_certificate, sector, coordinates, limits, None, plan_layout)
+
+
+def minimize_admitted_coset(chart, *, sector, coordinates, limits, planner=plan_layout):
+    """Produce a compact leaf in a cover whose outer record retains the checked chart."""
+    return _minimize(None, None, sector, coordinates, limits, chart, planner)
+
+
+def _minimize(lift, certificate, sector, coordinates, limits, admitted, planner):
     if not isinstance(limits, CosetTrellisLimits):
         raise TypeError("expected CosetTrellisLimits")
     budget = ArithmeticBudget(limits.quotient.max_steps)
     work = TrellisWork(limits)
-    out = {"schema": SCHEMA, "status": "invalid_record", "source": None, "chart_certificate": None,
+    out = {"schema": SCHEMA, "status": "invalid_record", "source": None,
            "sector": sector if sector in ("x", "z") else None, "coordinates": None, "lower_bound": None,
            "upper_bound": None, "boundary_multiplier": None, "geometry": None, "reason": None,
            "limits": asdict(limits), "usage": work.usage}
+    if admitted is None:
+        out["chart_certificate"] = None
     try:
-        chart, entry, (a,b), base = admit_coset(lift, chart_certificate, sector, coordinates, limits, budget)
+        if admitted is None:
+            chart, entry, (a,b), base = admit_coset(lift, certificate, sector, coordinates, limits, budget)
+            out["chart_certificate"] = chart.certificate()
+        else:
+            chart, entry, (a,b), base = admit_coordinates(admitted, sector, coordinates, budget)
         upper = base[0].bit_count()+base[1].bit_count()
         # When F=1 the boundary submodule is zero and the coset is a singleton.
         lower = upper if entry.F == 1 else int(bool(a or b))
         if upper < lower:
             raise ArithmeticError("canonical representative contradicts its checked logical class")
-        out.update(source=chart.source, chart_certificate=chart.certificate(), coordinates=[hex(a),hex(b)],
+        out.update(source=chart.source, coordinates=[hex(a),hex(b)],
                    lower_bound=lower, upper_bound=upper, boundary_multiplier="0x0", status="exact")
         if upper > lower:
-            layout = plan_layout(entry, base, chart, budget)
+            layout = planner(entry, base, chart, budget)
             out["geometry"] = layout.wire()
             value, rho = solve(layout, upper, limits, work)
             if rho:

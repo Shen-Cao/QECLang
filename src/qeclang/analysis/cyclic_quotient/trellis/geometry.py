@@ -1,5 +1,5 @@
 """Per-block cyclic origins for a fixed, original-coordinate stabilizer coset."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from qeclang.algebra.binary import set_bits
 from qeclang.algebra.polynomial import WorkLimitExceeded
@@ -54,9 +54,22 @@ class Layout:
         return {"offsets": list(self.offsets), "spans": list(self.spans), "memory": self.memory,
                 "input_bits": self.input_bits}
 
+    def with_references(self, base, budget):
+        """Reuse these two tap masks for another class of the same sector."""
+        refs = []
+        for word, shift in zip(base, self.offsets):
+            budget.charge()
+            refs.append(_rotate(word, shift, self.order))
+        return replace(self, references=tuple(refs))
+
 
 def admit_coset(lift, certificate, sector, coordinates, limits, budget):
     chart = admit_chart(lift, certificate, limits.quotient, budget)
+    return admit_coordinates(chart, sector, coordinates, budget)
+
+
+def admit_coordinates(chart, sector, coordinates, budget):
+    """Construct a class representative on an already checked chart."""
     if sector not in ("x", "z") or type(coordinates) is not list or len(coordinates) != 2:
         raise ValueError("coset requires sector x or z and two quotient coordinates")
     entry = chart.sectors[sector]
