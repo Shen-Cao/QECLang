@@ -28,10 +28,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     from qeclang import cli_archive, cli_catalog, cli_checked_study, cli_circuits, cli_orbit, cli_paired, cli_published, cli_structured, cli_study, cli_workflow
-    from qeclang import cli_binomial, cli_binomial_logical, cli_binomial_residual, cli_feedback
+    from qeclang import cli_binomial, cli_binomial_logical, cli_binomial_residual, cli_cyclic_quotient, cli_feedback
     cli_binomial.register(commands)
     cli_binomial_logical.register(commands)
     cli_binomial_residual.register(commands)
+    cli_cyclic_quotient.register(commands)
     cli_checked_study.register(commands)
     cli_feedback.register(commands)
     cli_paired.register(commands)
@@ -88,6 +89,8 @@ def main(argv=None):
         return cli_binomial_logical.run(args)
     if args.command == 'binomial-residual':
         return cli_binomial_residual.run(args)
+    if args.command == 'cyclic-quotient':
+        return cli_cyclic_quotient.run(args)
     if args.command == 'decode-pair':
         return cli_paired.run(args)
     if args.command == 'orbit':

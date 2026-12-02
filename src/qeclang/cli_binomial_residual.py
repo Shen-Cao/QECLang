@@ -1,7 +1,8 @@
 """Classify sparse residuals and verify saved outcomes on binomial CSS tori."""
 import json
 
-from .cli_binomial import _construction, distance_certificate
+from .cli_binomial import distance_certificate
+from .cli_structured import construction_input
 from .workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
@@ -53,7 +54,7 @@ def run(args):
         names = ("max_integer_bits", "max_factors", "max_steps", "max_input_sites", "max_coordinate_steps")
         limits = BinomialResidualLimits(**{n: getattr(args, n) for n in names if getattr(args, n) is not None})
         wire = JSONLimits(max_bytes=args.max_input_bytes, max_integer_bits=4096)
-        lift = _construction(load_json(args.manifest, limits=wire), wire, max_factors=limits.max_factors)
+        lift = construction_input(load_json(args.manifest, limits=wire), wire, max_factors=limits.max_factors)
         if args.residual_verb in ("batch", "inspect-batch"):
             result, ok = _batch(args, wire, lift, limits)
         elif args.residual_verb == "check":

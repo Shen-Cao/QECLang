@@ -2,6 +2,7 @@
 import json
 
 from qeclang.constructions import records
+from qeclang.cli_structured import construction_input
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
@@ -18,26 +19,6 @@ def register(commands):
         command.add_argument("--max-input-bytes", type=int, default=1_000_000, help="maximum bytes per JSON input")
     certify.add_argument("--format", choices=("receipt", "certificate", "program"), default="receipt")
     check.add_argument("evidence", help="portable certificate or complete producer result")
-
-
-def _construction(data, policy, *, max_factors=16):
-    # This command only constructs ring seeds. The site bound concerns shape
-    # metadata and can exceed the packed and sparse materialization limits.
-    maximum = (1 << policy.max_integer_bits) - 1
-    orders = data.get("orders") if type(data) is dict else None
-    if type(orders) is list:
-        if len(orders) > max_factors:
-            raise JSONLimitExceeded("construction exceeds max_factors")
-        volume = 1
-        for order in orders:
-            if type(order) is not int or order <= 0:
-                raise ValueError("group orders must be positive integers")
-            if volume > maximum // order:
-                raise JSONLimitExceeded("ambient group size exceeds the portable integer width")
-            volume *= order
-    admission = records.ConstructionLimits(max_bytes=policy.max_bytes, max_order=maximum,
-                                           max_group_size=maximum, max_sites=2*maximum, max_factors=max_factors)
-    return records.from_dict(data, limits=admission)
 
 
 def _program(lift, certificate):
@@ -80,7 +61,7 @@ def run(args):
         limits = BinomialLimits(**{key: getattr(args, key) for key in ("max_steps", "max_integer_bits", "max_factors")
                                    if getattr(args, key) is not None})
         wire = JSONLimits(max_bytes=args.max_input_bytes, max_integer_bits=4096)
-        lift = _construction(load_json(args.manifest, limits=wire), wire, max_factors=limits.max_factors)
+        lift = construction_input(load_json(args.manifest, limits=wire), wire, max_factors=limits.max_factors)
         if args.binomial_verb == "check":
             result = _check(lift, load_json(args.evidence, limits=wire), limits)
             ok = result["status"] == "checked"

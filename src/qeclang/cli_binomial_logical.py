@@ -1,8 +1,8 @@
 """CLI for physical, sparse logical operators from cyclic period certificates."""
 import json
 
-from .cli_binomial import _construction, distance_certificate
-from .constructions.records import to_dict
+from .cli_binomial import distance_certificate
+from .cli_structured import construction_input, native_witness_program
 from .workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
@@ -43,15 +43,6 @@ def _logical_certificate(record):
     return proof
 
 
-def _witness_program(lift, certificate):
-    return {"schema": "qeclang.program.v1", "nodes": [
-        {"id": "lift", "op": "lift.literal", "inputs": [], "params": {"construction": to_dict(lift)}},
-        {"id": "code", "op": "lift.css", "inputs": ["lift"], "params": {}},
-        {"id": "logical", "op": "css.import_witness", "inputs": ["code"], "params": {"certificate": certificate}},
-        {"id": "bound", "op": "css.witness_distance", "inputs": ["code", "logical"], "params": {}},
-    ], "outputs": ["bound"]}
-
-
 def run(args):
     from .analysis.binomial_logicals import BinomialLogicalLimits, certify_binomial_logical
     from .analysis.binomial_logical_check import check_binomial_logical, to_native_binomial_witness
@@ -59,7 +50,7 @@ def run(args):
         wire = JSONLimits(max_bytes=args.max_input_bytes, max_integer_bits=4096)
         limits = BinomialLogicalLimits(**_options(args, ("max_integer_bits", "max_steps", "max_path_steps",
                                                          "max_support_indices", "max_factors", "max_coordinate_steps")))
-        lift = _construction(load_json(args.manifest, limits=wire), wire, max_factors=limits.max_factors)
+        lift = construction_input(load_json(args.manifest, limits=wire), wire, max_factors=limits.max_factors)
         record = load_json(args.evidence, limits=wire)
         try:
             record = distance_certificate(record) if args.logical_verb == "produce" else _logical_certificate(record)
@@ -77,7 +68,7 @@ def run(args):
                 args, ("max_axis", "max_matrix_bits", "max_word_bits", "max_lift_comparison_units")))
             ok = result["status"] == "checked"
             if ok and args.format == "program":
-                result = _witness_program(lift, result["certificate"])
+                result = native_witness_program(lift, result["certificate"])
             elif ok and args.format == "certificate":
                 result = result["certificate"]
         else:

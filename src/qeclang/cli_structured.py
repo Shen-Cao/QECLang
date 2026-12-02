@@ -4,6 +4,7 @@ from dataclasses import asdict
 from qeclang.analysis.structured import BACKENDS, analyze_lifted
 from qeclang.constructions.family import CyclicLiftFamily
 from qeclang.constructions import records
+from qeclang.workflow.json_input import JSONLimitExceeded
 
 LIMITS = {
     "max_degree": (512, "maximum cyclic modulus degree (crt/polynomial)"),
@@ -21,6 +22,35 @@ LIMITS = {
     "max_component_entries": (1_000_000, "mixed-abelian component entries"),
     "max_component_axis": (10_000, "each mixed-abelian component axis"),
 }
+
+
+def construction_input(data, policy, *, max_factors=16):
+    # This command only constructs ring seeds. The site bound concerns shape
+    # metadata and can exceed the packed and sparse materialization limits.
+    maximum = (1 << policy.max_integer_bits) - 1
+    orders = data.get("orders") if type(data) is dict else None
+    if type(orders) is list:
+        if len(orders) > max_factors:
+            raise JSONLimitExceeded("construction exceeds max_factors")
+        volume = 1
+        for order in orders:
+            if type(order) is not int or order <= 0:
+                raise ValueError("group orders must be positive integers")
+            if volume > maximum // order:
+                raise JSONLimitExceeded("ambient group size exceeds the portable integer width")
+            volume *= order
+    admission = records.ConstructionLimits(max_bytes=policy.max_bytes, max_order=maximum,
+                                           max_group_size=maximum, max_sites=2*maximum, max_factors=max_factors)
+    return records.from_dict(data, limits=admission)
+
+
+def native_witness_program(lift, certificate):
+    return {"schema": "qeclang.program.v1", "nodes": [
+        {"id": "lift", "op": "lift.literal", "inputs": [], "params": {"construction": records.to_dict(lift)}},
+        {"id": "code", "op": "lift.css", "inputs": ["lift"], "params": {}},
+        {"id": "logical", "op": "css.import_witness", "inputs": ["code"], "params": {"certificate": certificate}},
+        {"id": "bound", "op": "css.witness_distance", "inputs": ["code", "logical"], "params": {}},
+    ], "outputs": ["bound"]}
 
 
 def add_analysis_arguments(command, *, max_bits=100_000_000, trace=False):
