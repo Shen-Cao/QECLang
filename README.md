@@ -171,6 +171,10 @@ Use `qeclang checked-study decide` to spend additional work on a pair of
 trials and save a distance comparison that can be checked offline.
 See the [order-13 comparison and reproduction commands](docs/threshold_refinement.md).
 
+`qeclang feedback-study run` can use a verified distance improvement to
+break a tie before generating the next mutation. Each trial records its
+parent decision and the work charged to the search. [Live search experiment](docs/feedback_search.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.

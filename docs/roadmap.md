@@ -62,7 +62,16 @@ challenger has greater distance. Its checked interval of five to six lies
 strictly above the incumbent's exact distance of four. A standalone reader
 can check this ordering from the archived evidence.
 
-1. **Use checked comparisons to select future parents.** Measure whether spending a fixed share of a live search budget on contested parent choices changes later proposals and the verified distances reached. Evaluate on fresh seeds or lifts and count both initial assessments and refinements.
+The [live tie-breaking study](feedback_search.md) changed the order-13
+trajectory. On the four held-out order-17 and order-19 trajectories, 11
+comparisons tightened some distance intervals but selected the same parents
+as the earliest-tie rule. Both policies finished with distance-five parents.
+
+1. **Compute distance directly from binomial construction data.** For the
+   two-term scalar cyclic family, bind the X and Z checks to the period
+   lattice of a square tiling. Test whether a short arithmetic certificate
+   can settle the same distances without searching physical error supports.
+   Include translated seeds, disconnected components, and even orders.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

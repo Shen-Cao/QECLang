@@ -31,6 +31,37 @@ Work counts from discarded attempts and actual historical elapsed time
 remain producer reports. Generated SQLite databases and full proof JSON
 belong under an ignored output directory.
 
+## Use a checked tie decision during mutation
+
+The `feedback-study` command creates a separate SQLite study. Each fresh
+eligible assessment competes with the current parent. The ordinary priority
+order uses the original certified distance lower bound, logical dimension,
+check weight and qubit degree. When these four values tie, `refine_ties`
+promotes the challenger only if its checked lower bound exceeds the
+incumbent's checked upper bound. The next mutation uses the selected
+representative. Restarts continue to use the configured trial schedule.
+
+```sh
+mkdir -p output
+qeclang feedback-study run output/feedback.sqlite --lift 13 --terms 2 --trials 12 \
+  --seed 104729 --restart-interval 5 --max-evaluations 6 \
+  --max-total-exclusion-steps 60000 --max-exclusion-steps 20000 \
+  --pair-depth 5 --pair-method syndrome_classes --pair-steps 25000 --max-comparisons 3
+qeclang feedback-study summary output/feedback.sqlite
+qeclang feedback-study trial output/feedback.sqlite --trial 2
+qeclang feedback-study audit output/feedback.sqlite
+```
+
+A comparison spends from the same exclusion-production allowance as fresh
+assessments. A comparison whose evidence does not fit the remaining receipt
+space retains the incumbent and charges the work already performed. Each
+proposal and its parent decision commit together. The full audit replays
+selection and checks the retained proofs. Historical work on discarded
+attempts remains a producer report. The `earliest` mode supplies the original
+tie rule for a matched control. The experiment reports outcomes on fresh orders
+and separates certified interval changes from changes in actual parent distance.
+[Feedback study design and results](feedback_search.md).
+
 ## Fixed cohort and budgets
 
 The two lifts have orders 11 and 13, with two distinct terms in each scalar seed over GF(2). These orders are held out from the earlier study at lifts 3, 5 and 7. Each order runs four arms, crossing random sampling or greedy mutation with exact-description identity or affine normalization. Each arm uses seed 104729, 12 proposals, a restart interval of five, at most six fresh assessments, at most 20,000 exclusion-production steps per assessment, and at most 60,000 exclusion-production steps across the study. Affine normalization has a separate 20,000-step allowance per proposal. Execution, independent inspection, proof storage and normalization have separate policies recorded in the output. The experiment fixes ceilings in advance and reports actual expenditures.
