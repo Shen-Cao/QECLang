@@ -4,8 +4,10 @@ from dataclasses import asdict
 from qeclang.algebra.polynomial import WorkLimitExceeded
 from qeclang.codes import CSSCode
 from qeclang.constructions import LiftedProduct
+from .binomial_distance import BinomialLimits, check_binomial_distance
 from .binomial_geometry import manhattan, optimal_conjugate
-from .binomial_logicals import BinomialLogicalLimits, SCHEMA, _CYCLIC_ONLY, _cyclic_distance_review
+from .binomial_logicals import BinomialLogicalLimits, PRODUCT_SCHEMA, SCHEMA
+from .binomial_product_winding import ProductWitnessGeometry
 from .binomial_winding import overlap_is_odd, period_class, support_class
 
 
@@ -30,10 +32,15 @@ def _vector(value, bits):
     return tuple(value)
 
 
-def _charge(out, limits):
-    if out["steps"] == limits.max_steps:
-        raise WorkLimitExceeded("physical witness checks exceed max_steps")
-    out["steps"] += 1
+class _Work:
+    def __init__(self, out, maximum):
+        self.out = out
+        self.maximum = maximum
+
+    def charge(self):
+        if self.out["steps"] == self.maximum:
+            raise WorkLimitExceeded("physical witness checks exceed max_steps")
+        self.out["steps"] += 1
 
 
 def check_binomial_logical(lift, record, *, limits=BinomialLogicalLimits()):
@@ -43,24 +50,33 @@ def check_binomial_logical(lift, record, *, limits=BinomialLogicalLimits()):
     distance. Each supplied edge costs one path unit and one support index for
     the bounded incidence, winding and overlap passes. Arithmetic units cover
     the original certificate and three fixed groups for metadata, winding and
-    conjugate optimality. No allocation scales with the cyclic order alone.
+    conjugate optimality. For a product of r cyclic factors, coordinate work
+    is r per supplied edge. The prefix-index gcds and construction of the
+    component anchor also draw from the arithmetic budget. No allocation
+    scales with the number of group elements or cosets.
     """
     if not isinstance(lift, LiftedProduct) or not isinstance(limits, BinomialLogicalLimits):
         raise TypeError("expected a LiftedProduct and BinomialLogicalLimits")
     out = dict(schema="qeclang.binomial_logical_inspection.v1", status="invalid_record", reason=None,
-               steps=0, support_indices=0, path_steps=0, limits=asdict(limits), **dict.fromkeys(_FACTS))
-    if len(lift.a.orders) != 1:
-        return {**out, "status": "unsupported", "reason": _CYCLIC_ONLY}
+               steps=0, support_indices=0, path_steps=0, coordinate_steps=0, component_anchor=None,
+               operator_anchor=None, limits=asdict(limits), **dict.fromkeys(_FACTS))
+    factors = len(lift.a.orders)
+    product = factors > 1
+    work = _Work(out, limits.max_steps)
     try:
-        if (type(record) is not dict or len(record) != len(_FIELDS) or not all(k in record for k in _FIELDS)
-                or record["schema"] != SCHEMA):
+        if factors > limits.max_factors:
+            raise WorkLimitExceeded("cyclic factor count exceeds max_factors")
+        fields = (*_FIELDS, "operator_offset") if product else _FIELDS
+        if (type(record) is not dict or len(record) != len(fields) or not all(k in record for k in fields)
+                or record["schema"] != (PRODUCT_SCHEMA if product else SCHEMA)):
             raise ValueError("invalid binomial logical certificate schema or fields")
         dc = record["distance_certificate"]
-        checked = _cyclic_distance_review(lift, dc, limits)
+        checked = check_binomial_distance(lift, dc, limits=BinomialLimits(
+            max_integer_bits=limits.max_integer_bits, max_steps=limits.max_steps, max_factors=limits.max_factors))
         out["steps"] = checked["steps"]
         if checked["status"] != "checked":
             return {**out, "status": checked["status"], "reason": checked["reason"]}
-        _charge(out, limits)
+        work.charge()
         bits = limits.max_integer_bits
         if type(record["source"]) is not str or record["source"] != checked["source"]:
             raise ValueError("physical witness is bound to a different construction")
@@ -77,10 +93,12 @@ def check_binomial_logical(lift, record, *, limits=BinomialLogicalLimits()):
         count = len(operator) + (0 if dual is None else len(dual))
         if count > limits.max_support_indices or count > limits.max_path_steps:
             raise WorkLimitExceeded("supplied support exceeds max_support_indices or max_path_steps")
+        if product and factors*count > limits.max_coordinate_steps:
+            raise WorkLimitExceeded("supplied support exceeds max_coordinate_steps")
         if len(operator) != distance or (dual is not None and len(dual) != conjugate_weight):
             raise ValueError("physical support weight differs from the claimed weight")
 
-        _charge(out, limits)
+        work.charge()
         basis = dc["basis"]
         w, t = _vector(record["winding"], bits), _vector(record["conjugate_winding"], bits)
         op_class, partner_class = period_class(w, basis), period_class(t, basis)
@@ -88,17 +106,26 @@ def check_binomial_logical(lift, record, *, limits=BinomialLogicalLimits()):
             raise ValueError("winding is not a shortest nontrivial period")
         if (op_class[0]*partner_class[1]-op_class[1]*partner_class[0]) % 2 != 1:
             raise ValueError("declared conjugate winding does not pair oddly")
-        _charge(out, limits)
+        work.charge()
         if manhattan(t) != conjugate_weight or manhattan(optimal_conjugate(basis, w)) != conjugate_weight:
             raise ValueError("declared conjugate is not a minimum odd-pairing period")
+
+        geometry = None
+        if product:
+            offset = _vector(record["operator_offset"], bits)
+            geometry = ProductWitnessGeometry.from_lift(lift, component, components, offset, work)
+        else:
+            a, b = (sorted(term[0] for term in seed.rows[0][0].terms) for seed in (lift.a, lift.b))
 
         def actual_class(sites, kind):
             out["support_indices"] += len(sites)
             out["path_steps"] += len(sites)
+            if geometry is not None:
+                out["coordinate_steps"] += factors*len(sites)
+                return geometry.support_class(sites, kind, basis, bits, primary=kind == sector)
             return support_class(sites, sector=kind, order=lift.a.orders[0], a=a, b=b, components=components,
                                  component=component, basis=basis, integer_bits=bits)
 
-        a, b = (sorted(term[0] for term in seed.rows[0][0].terms) for seed in (lift.a, lift.b))
         if actual_class(operator, sector) != op_class:
             raise ValueError("physical operator disagrees with its declared winding class")
         if dual is not None:
@@ -111,6 +138,8 @@ def check_binomial_logical(lift, record, *, limits=BinomialLogicalLimits()):
                    distance=distance, weight=len(operator), conjugate_weight=conjugate_weight,
                    dual_weight=None if dual is None else len(dual), operator_class=list(op_class),
                    dual_class=None if dual is None else list(partner_class))
+        if geometry is not None:
+            out.update(component_anchor=list(geometry.component_anchor), operator_anchor=list(geometry.operator_anchor))
     except WorkLimitExceeded as error:
         out.update(status="budget_exhausted", reason=str(error))
     except ValueError as error:
@@ -144,10 +173,12 @@ def to_native_binomial_witness(lift, record, *, code=None, limits=BinomialLogica
         raise TypeError("expected BinomialLogicalLimits")
     # Snapshot only fixed-size metadata and admitted site arrays. Later
     # expansion or a caller-supplied code cannot change which labels we pack.
-    if type(record) is dict and len(record) == len(_FIELDS):
+    if type(record) is dict and len(record) in (len(_FIELDS), len(_FIELDS)+1):
         op, dual = record.get("operator"), record.get("dual")
         if type(op) is list and (dual is None or type(dual) is list):
             cap = min(limits.max_support_indices, limits.max_path_steps)
+            if isinstance(lift, LiftedProduct) and len(lift.a.orders) > 1:
+                cap = min(cap, limits.max_coordinate_steps//len(lift.a.orders))
             if len(op) + (len(dual) if dual is not None else 0) <= cap:
                 record = {**record, "operator": op[:cap+1], "dual": None if dual is None else dual[:cap+1]}
     sparse = check_binomial_logical(lift, record, limits=limits)

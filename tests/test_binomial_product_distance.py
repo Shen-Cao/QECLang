@@ -108,10 +108,11 @@ def test_factor_and_volume_admission_precedes_hash_and_quota_counts_are_exact(mo
         metric.BinomialLimits(max_factors=False)
 
 
-def test_cyclic_physical_witness_entry_points_refuse_product_sources_before_expansion(monkeypatch):
+def test_product_distance_supports_separate_sparse_logical_construction(monkeypatch):
     source = lifted((3,3), (1,0), (0,1))
     proof = metric.certify_binomial_distance(source)["certificate"]
     monkeypatch.setattr(LiftedProduct, "lower", forbidden)
-    assert certify_binomial_logical(source, proof, sector="z")["status"] == "unsupported"
-    assert check_binomial_logical(source, {})["status"] == "unsupported"
-    assert to_native_binomial_witness(source, {})["status"] == "unsupported"
+    logical = certify_binomial_logical(source, proof, sector="z")
+    assert logical["status"] == "paired"
+    assert check_binomial_logical(source, logical["certificate"])["status"] == "checked"
+    assert to_native_binomial_witness(source, logical["certificate"], max_axis=0)["status"] == "budget_exhausted"
