@@ -1,0 +1,84 @@
+\subsection{Exact distance from two cyclic binomials}
+\label{sec:binomial-distance}
+
+Consider the scalar lifted product over $\F[x]/(x^L-1)$ whose two entries
+have supports $\{a_0,a_1\}$ and $\{b_0,b_1\}$. Each support has two distinct
+residues, ordered using their representatives in $[0,L-1]$. Let
+\[
+ p=a_1-a_0,\qquad q=b_1-b_0,\qquad g=\gcd(L,p,q),\qquad
+ K=\{(u,v)\in\mathbb Z^2:pu+qv\equiv0\pmod L\}.
+\]
+The square-lattice covering of weight-four generalized bicycle codes and
+the decomposition into congruence components appear in
+Wang and Pryadko~\cite{wang2022gb}. Arnault, Gaborit and Saussay use
+Manhattan lengths in a related lattice to bound the distance and construct
+explicit optimal families~\cite{arnault2025gb}. We give the edge and face
+identifications for the physical ordering used by the compiler and a
+finite arithmetic test for the resulting distance.
+
+\begin{proposition}
+The construction has $n=2L$, $\rank H_X=\rank H_Z=L-g$, and $k=2g$.
+Its two sector distances and its full Pauli distance are all equal to
+$\min_{0\ne w\in K}\|w\|_1$.
+\end{proposition}
+\begin{proof}
+Index the $X$ checks by vertices $r\in\mathbb Z/L$. The first-block
+qubit $j$ is the oriented horizontal edge from $j-a_1$ to $j-a_0$.
+The second-block qubit $j$ is the oriented vertical edge from $j+b_0$
+to $j+b_1$. These endpoints reproduce the two nonzeros in each column
+of $H_X$. The $Z$ check at $s$ has horizontal edges $s+b_0,s+b_1$
+and vertical edges $s-a_1,s-a_0$. They bound the unit square whose
+lower left vertex is $s+b_0-a_1$. All edge indices are in their respective
+blocks. This construction retains parallel edges as distinct qubits.
+
+The image of $(u,v)\mapsto pu+qv$ has size $m=L/g$. Its $g$ cosets index
+the connected components. Each component is the square cellulation of
+$\mathbb R^2/K$, with $m$ vertices, $2m$ edges and $m$ faces.
+The connected primal and dual graphs each have binary incidence rank
+$m-1$. Summation over components gives both ranks and the claimed $k$.
+
+A binary primal cycle decomposes into closed walks whose total length is
+its support size. Lifting a walk to the square grid gives a displacement
+in $K$. Its binary homology class is that displacement modulo $2K$,
+since the integral first homology of $\mathbb R^2/K$ is $K$.
+A cycle representing a nonzero class has a walk with displacement outside
+$2K$, and each grid walk has length at least the Manhattan norm of its
+displacement. Conversely a shortest nonzero $w\in K$ cannot belong to
+$2K$, since halving it would yield a shorter nonzero period. A Manhattan
+path from $0$ to $w$ projects to a closed walk with nonzero binary
+homology and support size at most $\|w\|_1$. The translated dual grid
+has the same periods, giving the same argument for the opposite sector.
+The distance of the direct sum is the minimum over its identical components.
+\end{proof}
+
+\begin{proposition}
+Let $U,V\in K$ satisfy
+\[
+ |\det(U,V)|=m,\quad \|U\|_2^2\le\|V\|_2^2,\quad
+ 2|\langle U,V\rangle|\le\|U\|_2^2.
+\]
+The distance is the least of the four Manhattan norms of $U$, $V$,
+$U+V$ and $U-V$.
+\end{proposition}
+\begin{proof}
+The image size gives $[\mathbb Z^2:K]=m$. The determinant condition
+therefore makes $U,V$ a basis of $K$. Write an $\ell^1$-shortest
+nonzero vector as $w=iU+jV$. It satisfies
+$\|w\|_2\le\|w\|_1\le\|U\|_1\le\sqrt{2}\|U\|_2$.
+The component of $V$ perpendicular to $U$ has squared length at least
+$3\|U\|_2^2/4$. Projecting $w$ onto this perpendicular direction gives
+$|j|\le\sqrt{8/3}<2$. Projection onto $U$ then gives
+$|i|\le\sqrt{2}+|j|/2<2$. Up to sign, the four listed vectors exhaust
+the nonzero integer pairs with these bounds.
+\end{proof}
+
+For construction of a certificate let $h=\gcd(L,p)$, $A=L/h$ and
+$B=h/g$. A starting kernel basis is $(A,0),(X,B)$, where
+$X\equiv-(q/g)(p/h)^{-1}\pmod A$. Its determinant is $L/g$, including
+when neither step generates the whole cyclic group. Two-dimensional Gauss
+reduction supplies the norm inequalities. An independent reader checks
+the original supports, the two congruences, the index and the inequalities
+using integer arithmetic. It evaluates four norms directly. This certificate
+establishes a distance on the declared construction. A physical Pauli
+representative or a certificate for a different presentation requires its
+own construction or transport.
