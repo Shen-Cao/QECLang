@@ -1,4 +1,4 @@
-# Lean parity certificates
+# Lean CSS certificates
 
 This standalone Lean 4 project proves the soundness of a finite binary parity
 checker for row-span nonmembership and zero CSS-sector syndrome. The toolchain is pinned in `lean-toolchain`;
@@ -23,3 +23,7 @@ trusted boundary. Build products and the empty generated Lake manifest are
 ignored. The executable runs concrete fixtures. `scripts/verify_lean_witness.py` separately
 validates Python JSON certificates and replays bounded Boolean literals in Lean;
 its Python translation remains outside the formal proof.
+
+`scripts/verify_lean_exclusion.py` checks small v3 lower-bound certificates
+against an independent Lean enumeration. The universal support-splitting
+theorem and the finite replay have distinct costs. [Reproduction and limits](../docs/formal_exclusion.md).

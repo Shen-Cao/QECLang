@@ -40,9 +40,10 @@ python scripts/verify_lean_witness.py results/code.json results/logical-certific
 
 The inputs use the existing `qeclang.code.v1` CSS schema and `qeclang.certificate.v1` logical-certificate schema. The script checks byte/dimension/work budgets before code construction or literal rendering, validates the source fingerprint and certificate using Python, then writes a temporary Lean source containing only validated natural-number and Boolean literals. Arbitrary names, comments, hexadecimal strings, or other user text are never inserted into Lean code. Both compiler invocations have timeouts; generated source is removed afterward.
 
-Lean checks `checkCSSRaw = true` by kernel reduction (`decide`), then applies the proved soundness theorem to establish concrete zero-syndrome and nonmembership statements. Successful output is labeled `lean_literal_verified`. The weight remains explicitly `python_checked_weight`, because no Lean Hamming-weight theorem is currently included. The source fingerprint binds the Python record to the physical presentation but is not a formal hashing theorem or authenticity signature.
+Lean checks `checkCSSRaw = true` by kernel reduction (`decide`), then applies the proved soundness theorem to establish concrete zero-syndrome and nonmembership statements. Successful output is labeled `lean_literal_verified`. The upper-witness exporter labels the numerical weight `python_checked_weight`. Its generated theorem establishes parity and nonmembership. The source fingerprint binds the Python record to the physical presentation but is not a formal hashing theorem or authenticity signature.
 
-The Python exporter remains trusted to translate that input faithfully. A formal parser/serialization correspondence would reduce this boundary further. Matrix-rank and polynomial-factorization certificates remain outside the Lean proof's scope. Optional exporter/compiler integration tests can be run with `QECLANG_TEST_LEAN=1 python -m pytest tests/test_lean_export.py`; ordinary Python tests use a fake compiler and do not require Lean.
+The Python exporter remains trusted to translate that input faithfully. A formal parser/serialization correspondence would reduce this boundary further. Matrix-rank and polynomial-factorization certificates remain outside the Lean proof's scope. Optional exporter/compiler integration tests can be run with `QECLANG_TEST_LEAN=1 python -m pytest tests/test_lean_export.py tests/test_lean_exclusion_export.py`.
+
 ## Finite Hamming-weight arguments
 
 `QECLang.Weight` proves that a bit vector of weight at most `a+b` splits
@@ -57,3 +58,6 @@ minimum-weight argument used by the [sparse branch checker](syndrome_branch.md).
 These statements concern typed finite vectors and row spans. The Python
 branch traversal, site-orbit checks, and serialized branch records have
 their own implementation and validation boundary.
+
+The [half-support theorem and literal replay](formal_exclusion.md) extend
+the formal development to finite CSS lower-bound evidence.

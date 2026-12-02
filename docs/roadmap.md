@@ -14,7 +14,7 @@ The initial release is a binary-qubit research foundation. Mathematical generali
 | Analysis/decoding | Exact logical/erasure/locality tools, bounded distance and a verified-witness portfolio, optional numerical MILP; exhaustive/erasure/min-sum+OSD0 decoders with exact deterministic priors | Generic distance remains hard; iterative logical performance is unguaranteed |
 | Experiments | Sparse perfect-syndrome simulation, bounded CSS memory circuits with explicit Pauli faults and strict Stim detector models, Wilson intervals, transactional SQLite studies | Circuit initialization remains ideal; sequential one-basis experiments do not establish fault tolerance or thresholds; no novelty classification |
 | General semantics | Optional dense isometry/subsystem oracle, numerical Knill–Laflamme checks, finite CPTP channels and explicit fixed-gauge encoding preparation and fixed-CPTP-encoder recovery SDP | Exponential storage; recovery is numerical, assumes maximally mixed logical input and a fixed preparation, and does not optimize the encoder |
-| Formal checking | Pinned Lean CSS syndrome/nonmembership theorem, concrete bounded literal replay | Python parsing/translation, code semantics, weight and rank proofs remain outside Lean |
+| Formal checking | Lean CSS syndrome and nonmembership, finite weight splitting, half-support criterion, bounded upper and lower literal replay | Python parsing/translation, large branch-tree coverage and rank certificates remain separate |
 
 The source APIs and tests define executable coverage. Exact arithmetic, independently replayable evidence, numerical solver status, and formal proof have different guarantees; one does not silently replace another.
 
@@ -45,9 +45,11 @@ The [sparse branch audit](syndrome_branch.md) closes the 90- and 144-qubit
 gaps and independently checks distance eighteen on the 288-qubit code.
 Its verified site symmetries reduce the root set before branching.
 
-1. **Formalize the half-support criterion.** Use the proved split of a finite bit vector to derive exclusion from representative memberships in Lean. Check concrete small instances and specify the translation boundary for portable records.
-2. **Measure decoder dependence on the presentation.** Compare generator-equivalent presentations on identical physical errors, verifying syndrome consistency and logical residuals in a common frame. Report paired failures and finite-sample uncertainty.
-3. **Use checked evidence during candidate selection.** Measure how explicit orbit recognition and verified distance intervals affect evaluations under matched budgets, keeping proposal identity distinct from the physical equivalence relation.
+The [Lean half-support theorem](formal_exclusion.md) now covers arbitrary
+finite widths. Its companion executable checks small v3 literal instances.
+
+1. **Measure decoder dependence on the presentation.** Compare generator-equivalent presentations on identical physical errors, verifying syndrome consistency and logical residuals in a common frame. Report paired failures and finite-sample uncertainty.
+2. **Use checked evidence during candidate selection.** Measure how explicit orbit recognition and verified distance intervals affect evaluations under matched budgets, keeping proposal identity distinct from the physical equivalence relation.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
@@ -78,6 +80,6 @@ Performance results should be generated into ignored output directories. Commit 
 
 ## Formalization boundary
 
-The current Lean project proves the CSS parity-witness checker and replays concrete literals. Next proof targets are faithful parsing/translation, physical weight, rank-certificate identities, and selected construction identities; asymptotic distance theorems require their own hypotheses and mathematical development. Keep toolchains pinned and certificates replayable independently of their producer.
+The current Lean project proves the CSS parity-witness checker, the half-support criterion and soundness of bounded literal exclusion replay. Next proof targets include faithful parsing/translation, rank-certificate identities, and selected construction identities; asymptotic distance theorems require their own hypotheses and mathematical development. Keep toolchains pinned and certificates replayable independently of their producer.
 
 A proved abstract identity does not automatically verify Python parsing, bit ordering, serialization, or a numerical solver. State the trusted boundary explicitly and test the translation between representations.
