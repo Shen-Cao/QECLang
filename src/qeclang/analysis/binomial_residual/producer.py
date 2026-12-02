@@ -11,7 +11,7 @@ SCHEMA = "qeclang.binomial_residual.v1"
 PAULI_SCHEMA = "qeclang.sparse_pauli.v1"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class BinomialResidualLimits:
     """Budgets for structural admission, source preparation and sparse edges.
 
@@ -35,10 +35,14 @@ class BinomialResidualLimits:
                 raise ValueError(f"{name} must be a nonnegative bounded integer")
 
 
+def _usage(steps=0):
+    return dict(steps=steps, input_sites=0, residual_sites=0, coordinate_steps=0, located_vertices=0)
+
+
 class _Work:
     def __init__(self, limits):
         self.limits = limits
-        self.used = dict(steps=0, input_sites=0, residual_sites=0, coordinate_steps=0, located_vertices=0)
+        self.used = _usage()
 
     def charge(self):
         if self.used["steps"] >= self.limits.max_steps:
@@ -95,6 +99,37 @@ def _xor(left, right):
     return result
 
 
+def _distance_review(lift, certificate, work):
+    limits = work.limits
+    policy = BinomialLimits(limits.max_integer_bits, limits.max_steps, limits.max_factors)
+    review = check_binomial_distance(lift, certificate, limits=policy)
+    work.used["steps"] = review["steps"]
+    return review
+
+
+def _residual_supports(words, n, work):
+    _validate_sites(words, n, work.limits.max_integer_bits)
+    errors = {s: words[0][s] if len(words) == 1 else _xor(words[0][s], words[1][s]) for s in SECTORS}
+    work.used["residual_sites"] = len(errors["x"]) + len(errors["z"])
+    return errors
+
+
+def _prepare_geometry(lift, n, work):
+    geometry = PhysicalGeometry.from_lift(lift, n//2, work)
+    return geometry, prepare_section(geometry.orders, geometry.p, geometry.q, work)
+
+
+def _classify(geometry, section, errors, work):
+    syndrome = raw_syndrome(geometry, errors, work)
+    components = None
+    classification = "detectable"
+    if not any(syndrome.values()):
+        components = logical_components(geometry, section, errors, work)
+        classification = "logical" if components else "stabilizer"
+    return dict(basis=[list(v) for v in section.basis], weight=len(set(errors["x"]).union(errors["z"])),
+                syndrome=syndrome, classification=classification, logical_components=components)
+
+
 def classify_binomial_residual(lift, distance_certificate, error, *, correction=None, limits=BinomialResidualLimits()):
     """Check a sparse Pauli residual and classify its closed homology components.
 
@@ -112,27 +147,15 @@ def classify_binomial_residual(lift, distance_certificate, error, *, correction=
     try:
         words = (error,) if correction is None else (error, correction)
         _admit_layout(words, work)
-        policy = BinomialLimits(limits.max_integer_bits, limits.max_steps, limits.max_factors)
-        review = check_binomial_distance(lift, distance_certificate, limits=policy)
-        work.used["steps"] = review["steps"]
+        review = _distance_review(lift, distance_certificate, work)
         result["source"] = review["source"]
         if review["status"] != "checked":
             return {**result, "status": review["status"], "reason": review["reason"]}
-        _validate_sites(words, review["n"], limits.max_integer_bits)
-        errors = {s: error[s] if correction is None else _xor(error[s], correction[s]) for s in SECTORS}
-        work.used["residual_sites"] = len(errors["x"]) + len(errors["z"])
-        geometry = PhysicalGeometry(lift, review["n"]//2, work)
-        section = prepare_section(geometry.orders, geometry.p, geometry.q, work)
-        syndrome = raw_syndrome(geometry, errors, work)
-        components = None
-        classification = "detectable"
-        if not any(syndrome.values()):
-            components = logical_components(geometry, section, errors, work)
-            classification = "logical" if components else "stabilizer"
+        errors = _residual_supports(words, review["n"], work)
+        geometry, section = _prepare_geometry(lift, review["n"], work)
+        facts = _classify(geometry, section, errors, work)
         result.update(status="checked", distance_certificate=deepcopy(distance_certificate),
-                      error=deepcopy(error), correction=deepcopy(correction), basis=[list(v) for v in section.basis],
-                      weight=len(set(errors["x"]).union(errors["z"])), syndrome=syndrome,
-                      classification=classification, logical_components=components)
+                      error=deepcopy(error), correction=deepcopy(correction), **facts)
     except WorkLimitExceeded as exc:
         result.update(status="budget_exhausted", reason=str(exc))
     except ValueError as exc:

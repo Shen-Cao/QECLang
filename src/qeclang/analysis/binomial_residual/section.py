@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from ..binomial_lattice import bezout_first
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _Stage:
     order: int
     p: int
@@ -20,7 +20,7 @@ class _Stage:
     new: tuple[int, int, int]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Section:
     stages: tuple[_Stage, ...]
     basis: tuple[tuple[int, int], tuple[int, int]]

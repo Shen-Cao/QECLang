@@ -1,4 +1,6 @@
 """Raw check incidence and componentwise homology from section jumps."""
+from dataclasses import dataclass
+from types import MappingProxyType
 
 SECTORS = ("x", "z")
 
@@ -9,25 +11,35 @@ def _toggle(indices, value):
         indices.add(value)
 
 
+@dataclass(frozen=True, slots=True)
 class PhysicalGeometry:
     """Primal vertices and dual check rows in the source's mixed-radix order."""
 
-    def __init__(self, lift, volume, work):
-        self.orders, self.volume = lift.a.orders, volume
+    orders: tuple[int, ...]
+    volume: int
+    p: tuple[int, ...]
+    q: tuple[int, ...]
+    face_shift: tuple[int, ...]
+    edges: MappingProxyType
+
+    @classmethod
+    def from_lift(cls, lift, volume, work):
+        orders = lift.a.orders
         # The distance reader has already confirmed each term's width and arity.
-        for _ in self.orders:
+        for _ in orders:
             work.charge()
         a0, a1 = sorted(lift.a.rows[0][0].terms)
         b0, b1 = sorted(lift.b.rows[0][0].terms)
-        self.p = tuple((y-x) % m for x,y,m in zip(a0,a1,self.orders))
-        self.q = tuple((y-x) % m for x,y,m in zip(b0,b1,self.orders))
-        self.face_shift = tuple(b-a for b,a in zip(b0,a1))
-        self.edges = {
+        p = tuple((y-x) % m for x,y,m in zip(a0,a1,orders))
+        q = tuple((y-x) % m for x,y,m in zip(b0,b1,orders))
+        face_shift = tuple(b-a for b,a in zip(b0,a1))
+        edges = {
             ("z",0): (tuple(-a for a in a1), tuple(-a for a in a0), (1,0)),
             ("z",1): (b0,b1,(0,1)),
             ("x",0): (tuple(-b for b in b1), tuple(-b for b in b0), (0,1)),
             ("x",1): (a0,a1,(1,0)),
         }
+        return cls(orders, volume, p, q, face_shift, MappingProxyType(edges))
 
     def edge(self, site, sector, *, common):
         block, j = divmod(site, self.volume)
