@@ -25,6 +25,8 @@ def initialize(connection, config, provenance):
                                                  "provenance": provenance})
     connection.execute("BEGIN IMMEDIATE")
     try:
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE name='checked_metadata'").fetchone():
+            raise ValueError("checked study database uses a different schema")
         connection.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         current = dict(connection.execute("SELECT key,value FROM metadata"))
         if current:
@@ -103,10 +105,17 @@ class StudySummary:
 
 
 def summary(connection):
-    return StudySummary(trial_count(connection),
-                        connection.execute("SELECT COUNT(*) FROM evaluations").fetchone()[0],
-                        connection.execute("SELECT COALESCE(SUM(cache_hit),0) FROM trials").fetchone()[0],
-                        pareto(records(connection)))
+    own_transaction = not connection.in_transaction
+    if own_transaction:
+        connection.execute("BEGIN")
+    try:
+        return StudySummary(trial_count(connection),
+                            connection.execute("SELECT COUNT(*) FROM evaluations").fetchone()[0],
+                            connection.execute("SELECT COALESCE(SUM(cache_hit),0) FROM trials").fetchone()[0],
+                            pareto(records(connection)))
+    finally:
+        if own_transaction:
+            connection.rollback()
 
 
 def read_study(path):
