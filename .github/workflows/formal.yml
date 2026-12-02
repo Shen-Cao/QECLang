@@ -16,6 +16,6 @@ jobs:
           use-mathlib-cache: false
       - run: python -m pip install -e . pytest
       - run: python scripts/check_formal.py
-      - run: python -m pytest tests/test_lean_export.py
+      - run: python -m pytest tests/test_lean_export.py tests/test_lean_exclusion_export.py
         env:
           QECLANG_TEST_LEAN: "1"

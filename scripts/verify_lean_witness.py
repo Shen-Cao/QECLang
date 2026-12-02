@@ -9,11 +9,11 @@ from dataclasses import dataclass, fields
 import json
 from pathlib import Path
 import subprocess
-import tempfile
 
 from qeclang.analysis.certificate_io import verify_certificate_record
 from qeclang.codes import CSSCode
 from qeclang.io import from_dict
+from qeclang.interop.lean import check_literal_source
 
 
 @dataclass(frozen=True)
@@ -127,13 +127,7 @@ def verify_files(code_path, certificate_path, *, limits=ReplayLimits(), runner=s
     code, record = read_inputs(code_path, certificate_path, limits=limits)
     source = render_lean_witness(code, record, limits=limits)
     project = Path(__file__).resolve().parents[1] / "formal"
-    runner(["lake", "build", "QECLang"], cwd=project, check=True,
-           timeout=limits.timeout_seconds, capture_output=True, text=True)
-    with tempfile.TemporaryDirectory(prefix="qeclang-lean-") as directory:
-        target = Path(directory) / "Witness.lean"
-        target.write_text(source, encoding="utf-8")
-        runner(["lake", "env", "lean", str(target)], cwd=project, check=True,
-               timeout=limits.timeout_seconds, capture_output=True, text=True)
+    check_literal_source(source, project=project, filename="Witness.lean", timeout=limits.timeout_seconds, runner=runner)
     return {"status": "lean_literal_verified", "source": record["source"],
             "sector": record["certificate"]["sector"],
             "python_checked_weight": record["certificate"]["weight"],
