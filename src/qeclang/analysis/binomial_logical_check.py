@@ -2,7 +2,6 @@
 from dataclasses import asdict
 
 from qeclang.algebra.polynomial import WorkLimitExceeded
-from qeclang.codes import CSSCode
 from qeclang.constructions import LiftedProduct
 from .binomial_distance import BinomialLimits, check_binomial_distance
 from .binomial_geometry import manhattan, optimal_conjugate
@@ -157,18 +156,9 @@ def to_native_binomial_witness(lift, record, *, code=None, limits=BinomialLogica
     bounds two physical words in aggregate. The source comparison works on
     the original rows, including their order. No logical dual is solved for.
     """
-    from .certificate_io import certificate_record, verify_certificate_record
-    from .certificates import LogicalWitness
-    from qeclang.workflow.lift_relations import check_lift, comparison_units
-
-    budgets = dict(max_axis=max_axis, max_matrix_bits=max_matrix_bits, max_word_bits=max_word_bits,
-                   max_lift_comparison_units=max_lift_comparison_units)
-    if any(type(v) is not int or not 0 <= v < 2**63 for v in budgets.values()):
-        raise ValueError("native admission limits must be nonnegative bounded integers")
-    if code is not None and not isinstance(code, CSSCode):
-        raise TypeError("native witness conversion requires a packed CSSCode")
-    out = dict(schema="qeclang.binomial_logical_native.v1", status=None, reason=None, source=None,
-               presentation=None, certificate=None, comparison_units=0, limits=budgets)
+    from .lifted_witness import export_admitted_pair, native_envelope
+    out = native_envelope("qeclang.binomial_logical_native.v1", code, max_axis=max_axis, max_matrix_bits=max_matrix_bits,
+                          max_word_bits=max_word_bits, max_lift_comparison_units=max_lift_comparison_units)
     if not isinstance(limits, BinomialLogicalLimits):
         raise TypeError("expected BinomialLogicalLimits")
     # Snapshot only fixed-size metadata and admitted site arrays. Later
@@ -186,26 +176,8 @@ def to_native_binomial_witness(lift, record, *, code=None, limits=BinomialLogica
         return {**out, "status": sparse["status"], "reason": sparse["reason"]}
     if sparse["evidence"] == "operator_only":
         return {**out, "status": "operator_only", "reason": "native witness requires an explicit opposite-sector dual"}
-    n = lift.n
-    mx, mz = lift.check_counts
-    required = (max(n, mx, mz), (mx+mz)*n+mx*mz, 2*n, comparison_units(lift))
-    for (key, maximum), cost in zip(budgets.items(), required):
-        if cost > maximum:
-            return {**out, "status": "budget_exhausted", "reason": f"native witness conversion exceeds {key}"}
-    if code is None:
-        code = lift.lower(max_sites=max_axis, max_blocks=4, max_bits=max_matrix_bits)
-    try:
-        out["comparison_units"] = required[-1]
-        check_lift(lift, code)
-        operator = sum(1 << site for site in record["operator"])
-        dual = sum(1 << site for site in record["dual"])
-        certificate = certificate_record(code, LogicalWitness(sparse["sector"], operator, dual, sparse["weight"]))
-        if not verify_certificate_record(code, certificate, max_axis=max_axis, max_bits=max_word_bits):
-            raise ValueError("native CSS witness failed independent verification")
-    except ValueError as error:
-        return {**out, "status": "invalid_record", "reason": str(error)}
-    return {**out, "status": "checked", "source": sparse["source"],
-            "presentation": certificate["source"], "certificate": certificate}
+    return export_admitted_pair(lift, code, sparse["source"], sparse["sector"], record["operator"], record["dual"],
+                                sparse["weight"], out)
 
 
 __all__ = ["check_binomial_logical", "to_native_binomial_witness"]
