@@ -1,7 +1,9 @@
 """Canonical HNF and per-coset winding from verified periods and physical Euler trails."""
+from dataclasses import dataclass
+
 from ..binomial_product_winding import prefix_radices
 from ..binomial_winding import euler_displacements, period_class
-from .section import prepare_section
+from .section import Section, prepare_section
 
 
 def canonical_basis(reduced, work):
@@ -54,9 +56,17 @@ def _component(raw, sector, orders, a, b, p, q, radices, components, locator, wo
     return component
 
 
-def logical_components(graphs, residuals, orders, a, b, basis, components, work):
-    if not any(residuals.values()):
-        return []
+@dataclass(frozen=True)
+class EulerChart:
+    p: tuple[int, ...]
+    q: tuple[int, ...]
+    radices: tuple[int, ...]
+    locator: Section
+    section_steps: int
+
+
+def prepare_chart(orders, a, b, basis, components, work):
+    """Independently check the section against prefix minors and the verified HNF."""
     p, q = [], []
     for i, m in enumerate(orders):
         work.charge()
@@ -65,15 +75,25 @@ def logical_components(graphs, residuals, orders, a, b, basis, components, work)
     radices, index = prefix_radices(orders, p, q, work)
     if index != components:
         raise ValueError("component index differs from independently checked distance evidence")
+    before_section = work.usage["steps"]
     locator = prepare_section(orders, p, q, work)
     if tuple(radices) != tuple(locator.radices) or basis != tuple(tuple(col) for col in locator.basis):
         raise ValueError("locator presentation differs from the checked prefix indices or HNF")
+    return EulerChart(tuple(p), tuple(q), tuple(radices), locator, work.usage["steps"]-before_section)
+
+
+def logical_components(graphs, residuals, orders, a, b, basis, components, work, *, chart=None):
+    if not any(residuals.values()):
+        return []
+    if chart is None:
+        chart = prepare_chart(orders, a, b, basis, components, work)
     totals = {}
     for sector in ("x", "z"):
         for root, displacement in euler_displacements(graphs[sector], len(residuals[sector])):
             work.charge()
             h1 = period_class(displacement, basis)
-            component = _component(root, sector, orders, a, b, p, q, radices, components, locator, work)
+            component = _component(root, sector, orders, a, b, chart.p, chart.q, chart.radices,
+                                   components, chart.locator, work)
             both = totals.setdefault(component, {"x": [0, 0], "z": [0, 0]})
             both[sector][0] ^= h1[0]
             both[sector][1] ^= h1[1]

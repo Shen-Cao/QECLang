@@ -1,5 +1,5 @@
 """Inspect sparse binomial residuals by winding physical Euler trails."""
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 
 from qeclang.algebra.polynomial import WorkLimitExceeded
 from qeclang.constructions import LiftedProduct
@@ -101,25 +101,38 @@ def _residuals(words, volume, work):
     return residuals
 
 
-def _facts(lift, receipt, review, words, work):
-    volume = review["n"]//2
-    orders = lift.a.orders
-    residuals = _residuals(words, volume, work)
-    basis = canonical_basis(receipt["distance_certificate"]["basis"], work)
-    a, b = (sorted(seed.rows[0][0].terms) for seed in (lift.a, lift.b))
+@dataclass(frozen=True)
+class _EulerGeometry:
+    orders: tuple[int, ...]
+    volume: int
+    a: tuple
+    b: tuple
+    basis: tuple
+    components: int
+
+    @classmethod
+    def from_checked_certificate(cls, lift, certificate, review, work):
+        basis = canonical_basis(certificate["basis"], work)
+        a, b = (tuple(sorted(seed.rows[0][0].terms)) for seed in (lift.a, lift.b))
+        return cls(lift.a.orders, review["n"]//2, a, b, basis, review["k"]//2)
+
+
+def _case_facts(geometry, residuals, work, *, chart=None):
     graphs, syndrome = {}, {}
     for sector, check_rows in (("x", "z_checks"), ("z", "x_checks")):
         sites = residuals[sector]
-        work.coordinates(len(orders)*len(sites))
-        graph = physical_graph(sites, sector, orders, volume, a, b, work.limits.max_integer_bits)
+        work.coordinates(len(geometry.orders)*len(sites))
+        graph = physical_graph(sites, sector, geometry.orders, geometry.volume, geometry.a, geometry.b,
+                               work.limits.max_integer_bits)
         graphs[sector] = graph
         syndrome[check_rows] = sorted(v for v, incident in graph.items() if len(incident) % 2)
     components = None
     classification = "detectable"
     if not any(syndrome.values()):
-        components = logical_components(graphs, residuals, orders, a, b, basis, review["k"]//2, work)
+        components = logical_components(graphs, residuals, geometry.orders, geometry.a, geometry.b,
+                                        geometry.basis, geometry.components, work, chart=chart)
         classification = "logical" if components else "stabilizer"
-    return dict(basis=[list(column) for column in basis],
+    return dict(basis=[list(column) for column in geometry.basis],
                 weight=len(set(residuals["x"]).union(residuals["z"])), syndrome=syndrome,
                 classification=classification, logical_components=components)
 
@@ -152,7 +165,9 @@ def check_binomial_residual(lift, receipt, *, limits=BinomialResidualLimits()):
             return {**result, "status": review["status"], "reason": review["reason"]}
         if receipt["source"] != review["source"]:
             raise ValueError("residual receipt is not bound to this construction")
-        facts = _facts(lift, receipt, review, words, work)
+        residuals = _residuals(words, review["n"]//2, work)
+        geometry = _EulerGeometry.from_checked_certificate(lift, receipt["distance_certificate"], review, work)
+        facts = _case_facts(geometry, residuals, work)
         for key, value in facts.items():
             if not _same(receipt[key], value):
                 raise ValueError(f"stored residual {key} differs from its independent physical check")
