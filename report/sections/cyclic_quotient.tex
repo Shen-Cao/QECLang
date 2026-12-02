@@ -1,0 +1,83 @@
+\subsection{Logical coordinates for arbitrary scalar cyclic seeds}
+\label{sec:cyclic-quotient}
+
+Let $R=\F[x]/(f)$ with $f=x^L+1$, and identify site $j$ in each block
+with the coefficient of $x^j$. Write $a^*=a(x^{-1})\bmod f$.
+For a physical $Z$ vector $(u,v)$ the syndrome polynomial is
+$su+tv\bmod f$, where $(s,t)=(a^*,b)$. Its same-sector stabilizers
+are $(t,s)\rho$, since the $Z$ row indexed by $j$ has first block
+$x^j b$ and second block $x^j a^*$. The $X$ sector has the identical
+form with $(s,t)=(b^*,a)$. These conventions include empty, monomial
+and higher-weight seeds. The generalized bicycle dimension and
+codeword description are given by Wang and Pryadko~\cite{wang2022gb}.
+
+Take the standard polynomial representatives of $s,t$ of degree below $L$,
+put $h=\gcd(s,t)$ and write $s=hs'$, $t=ht'$. Choose
+$\alpha s'+\beta t'=1$ in the ordinary polynomial ring. For $t'\ne0$,
+take the unique $\alpha$ of degree below $\deg t'$; when $t'=1$ this
+means $\alpha=0$. If $t'=0$ use $\alpha=1,\ \beta=0$. If $s=t=0$,
+set $h=0,\ s'=1,\ t'=0$ and use this latter choice. The matrices
+\[
+ U=\begin{pmatrix}\alpha&t'\\ \beta&s'\end{pmatrix},
+ \qquad U^{-1}=\begin{pmatrix}s'&t'\\ \beta&\alpha\end{pmatrix}
+\]
+are inverse over $R$. In the coordinates $(w,c)=U^{-1}(u,v)$ the
+syndrome is $hw$ and the stabilizers have the form $(0,h\rho)$.
+
+\begin{proposition}
+Let $g=\gcd(h,f)$ and $F=f/g$. A closed vector has the complete logical
+coordinate pair
+\[
+ (P,Q)=\bigl(w/F,\ c\bmod g\bigr)\ \in\
+ \bigl(\F[x]/(g)\bigr)^2 ,
+\]
+where $w,c$ are first reduced modulo $f$.
+The associated check rank is $L-\deg g$. The quantum dimension is
+$k=2\deg g$.
+\end{proposition}
+\begin{proof}
+Write $h=gh_1$. Coprimality of $h_1$ and $F$ gives
+$hw=0\bmod f$ exactly when $F$ divides $w$. The quotient $w/F$ then
+already has degree below $\deg g$. The ideal $hR$ equals $gR$,
+so $c$ is defined modulo $g$ in homology. Mapping $(P,Q)$ back to
+$U(FP,Q)$ proves surjectivity, and the kernel on closed vectors consists
+exactly of $(t,s)\rho$. The syndrome image is $hR$ and has binary
+dimension $L-\deg g$. The two sector ideals are exchanged by reciprocal
+substitution and have equal dimension, even when their monic gcd
+polynomials differ. Summing the check ranks gives the claimed $k$.
+The argument permits repeated factors of $f$. In particular it does
+not use a decomposition into fields.
+\end{proof}
+
+The structural certificate supplies the two ordinary Bézout identities,
+the second being $\gamma h_1+\delta F=1$. A checker verifies the exact
+products and sums before passing to $R$. A residual certificate can also
+provide a physical stabilizer multiplier. For a closed input, put
+\[
+ \rho=\gamma\,((c+Q)/g)\bmod F .
+\]
+Then $(u,v)=U(FP,Q)+(t,s)\rho\bmod f$. A reader can verify this
+identity on both blocks directly. For $g=1$ every closed input is a
+stabilizer. For $h=0$ one has $g=f$, $F=1$, and the two coordinates
+recover the two original physical blocks.
+
+A nonzero coordinate pair also yields an explicit opposite-sector
+logical with odd overlap. If $w\ne0$, choose a nonzero coefficient $j$
+of $w$ and use $x^j((s')^*,(t')^*)$. Its syndrome vanishes by
+$ts'+st'=0$, and the physical overlap equals coefficient $j$ of
+$s'u+t'v$. Otherwise $Q\ne0$, so $Fc\ne0\bmod f$. A nonzero
+coefficient $j$ of $Fc$ gives $x^j((F\beta)^*,(F\alpha)^*)$.
+Its opposite syndrome vanishes by $Fh=0\bmod f$, and its overlap is
+the selected coefficient. These representatives give finite weight
+upper bounds. The change of module coordinates need not preserve
+physical Hamming weights.
+
+For the generalized bicycle examples A1--A6 of Panteleev and
+Kalachev~\cite[Appendix B]{panteleev2021degenerate}, the paper specifies a
+circulant by its first column. A term $x^e$ puts a nonzero entry in
+column $r-e$ of row $r$. To obtain the same ordered $H_X=[A\mid B]$
+and $H_Z=[B^\mathsf{T}\mid A^\mathsf{T}]$ in QECLang, the first
+native seed uses the negatives of the published first seed's exponents,
+and the second uses the published second seed unchanged. This explicit
+conversion allows both syndrome labels and physical logical witnesses
+to be compared in the authors' qubit ordering.
