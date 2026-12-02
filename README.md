@@ -175,12 +175,13 @@ See the [order-13 comparison and reproduction commands](docs/threshold_refinemen
 break a tie before generating the next mutation. Each trial records its
 parent decision and the work charged to the search. [Live search experiment](docs/feedback_search.md).
 
-For a scalar cyclic lift with two terms per seed, `qeclang binomial-distance`
-computes exact dimension and distance from the seed exponents. Its portable
-certificate contains a basis for the square lattice's periods and can be checked
-without constructing the binary matrices. [Symbolic distance and example](docs/binomial_distance.md).
+For a scalar lift with two terms per seed over a finite product of cyclic
+groups, `qeclang binomial-distance` computes exact dimension and distance
+from the seed exponents. The certificate gives the period lattice of the
+two translations and can be checked without constructing the binary matrices.
+[Cyclic example](docs/binomial_distance.md) · [Product groups and rectangular tori](docs/abelian_binomials.md).
 
-`qeclang binomial-logical` realizes that distance as a list of physical
+`qeclang binomial-logical` realizes the cyclic case as a list of physical
 qubit labels in either CSS sector. It can also construct a lightest
 anticommuting partner for the chosen logical and export a native witness
 for a bounded packed presentation. [Physical logicals and conjugate weights](docs/binomial_logicals.md).

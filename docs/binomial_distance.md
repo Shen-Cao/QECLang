@@ -4,6 +4,10 @@ A scalar binary cyclic lifted product with exactly two nonzero terms in each see
 
 ## Certificate and conventions
 
+For product groups, the same CLI accepts vector-valued exponents and emits a
+product-specific certificate. Its reader checks the component count across all
+group factors. [Product-group distance verification](abelian_binomials.md).
+
 Write the seed supports as `A={a₀,a₁}` and `B={b₀,b₁}` in the cyclic group of order `L`. Let `p=a₁−a₀`, `q=b₁−b₀` and `g=gcd(L,p,q)`. The physical model retains `2L` qubits, with X and Z ranks `L−g` and `2g` logical qubits. Within each connected component both distances are the shortest nonzero Manhattan length in the period lattice `{(u,v) : pu+qv = 0 mod L}`.
 
 The wire certificate contains the exact construction fingerprint, two signed integer basis vectors and seven claims. The checker verifies the congruences, the covolume `L/g` and the Gauss-reduction inequalities. These conditions reduce the norm minimum to four candidate vectors, up to sign. Checking needs neither a physical check matrix nor a search across `2L` sites. The fingerprint binds the original ordered seed description, so a translated manifest needs its own certificate or a verified transport. The four integers describing the basis certify the minimum through the structural theorem. This format concerns binary scalar cyclic binomials and does not encode a physical Pauli correction or decoder.

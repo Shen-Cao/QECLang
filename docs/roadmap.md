@@ -80,11 +80,16 @@ incidence. At lift order 102 the minimum operator has weight three, and the
 minimum conjugate for its class has weight 51. A short operator can therefore
 remain useful when the output limit prevents materializing its conjugate.
 
-1. **Recognize binomial tori over products of cyclic groups.** Compute the
-   common period lattice of two translation vectors in a finite abelian
-   group. Compare its predicted components and distances with explicit
-   rectangular toric codes, twisted translations, and disconnected lifts
-   for which no single cyclic coordinate describes the entire group.
+The [product-group calculation](abelian_binomials.md) intersects the two
+translation constraints one cyclic coordinate at a time. Its reader checks
+the component count independently using integer minors. It recovers the
+`[[48,2,4]]` rectangular torus and the eight logical qubits of a disconnected
+diagonal construction on 32 sites.
+
+1. **Recover physical operators over product groups.** Give disconnected
+   components reproducible labels, translate their selected paths on the
+   original mixed-radix qubit coordinates, and check the resulting winding
+   and conjugate weights with sparse or bounded physical witnesses.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
