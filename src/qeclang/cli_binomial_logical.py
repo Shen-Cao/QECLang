@@ -7,7 +7,7 @@ from .workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
 def register(commands):
-    command = commands.add_parser("binomial-logical", help="construct and check minimum physical logical operators")
+    command = commands.add_parser("binomial-logical", help="construct and check physical logicals on binomial lifts")
     sub = command.add_subparsers(dest="logical_verb", required=True)
     produce = sub.add_parser("produce", help="walk a shortest period in one connected component")
     check = sub.add_parser("check", help="check the original physical supports and their winding")
@@ -17,10 +17,11 @@ def register(commands):
         parser.add_argument("evidence", help="input distance certificate" if parser is produce
                             else "input sparse logical certificate")
         parser.add_argument("--max-input-bytes", type=int, default=8_000_000, help="maximum bytes per input file")
-        for name in ("max-integer-bits", "max-steps", "max-path-steps", "max-support-indices"):
+        for name in ("max-integer-bits", "max-steps", "max-path-steps", "max-support-indices",
+                     "max-factors", "max-coordinate-steps"):
             parser.add_argument("--" + name, type=int)
     produce.add_argument("--sector", choices=("x", "z"), required=True)
-    produce.add_argument("--component", type=int, default=0)
+    produce.add_argument("--component", type=int, default=0, help="zero-based connected-component index")
     produce.add_argument("--format", choices=("receipt", "certificate"), default="receipt")
     native.add_argument("--format", choices=("receipt", "certificate", "program"), default="receipt")
     for name in ("max-axis", "max-matrix-bits", "max-word-bits", "max-lift-comparison-units"):
@@ -57,8 +58,8 @@ def run(args):
     try:
         wire = JSONLimits(max_bytes=args.max_input_bytes, max_integer_bits=4096)
         limits = BinomialLogicalLimits(**_options(args, ("max_integer_bits", "max_steps", "max_path_steps",
-                                                         "max_support_indices")))
-        lift = _construction(load_json(args.manifest, limits=wire), wire)
+                                                         "max_support_indices", "max_factors", "max_coordinate_steps")))
+        lift = _construction(load_json(args.manifest, limits=wire), wire, max_factors=limits.max_factors)
         record = load_json(args.evidence, limits=wire)
         try:
             record = distance_certificate(record) if args.logical_verb == "produce" else _logical_certificate(record)
