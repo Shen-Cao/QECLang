@@ -79,4 +79,6 @@ mkdir -p output
 PYTHONPATH=src python scripts/benchmark_binomial_distance.py > output/binomial-distance.jsonl
 ```
 
+The frozen capture used the code and driver at commit `d6e5ae3` with CPython 3.12.12. Summed across the 1,596 small cases, native production took 63.1 ms, native verification 46.2 ms and the physical reference 127.7 ms. Across the 17 search representatives those stages took 1.4 ms, 0.7 ms and 693.9 ms. The general assessment and subsequent score replay took 603.8 ms and 147.3 ms. These single-run timings depend on runtime and environment. They exclude process startup and JSONL emission.
+
 JSONL retains every input, paired native receipt and inspection, physical or analytic reference, general-assessment status where requested, certificate size and per-stage nanoseconds. The symbolic calls run with the packed and sparse lowering entry points disabled. The small physical oracles run separately. The summary checks all 1,643 positive cases and ten controls and requires unchanged source and driver hashes. The finite checks validate this implementation on the specified inputs. Distance beyond these inputs relies on the mathematical derivation.
