@@ -80,32 +80,37 @@ class ProductWitnessGeometry:
         return cls(orders, lift.a.group_size, a, b, tuple(anchor), tuple(shifted), vertex_label, face_label)
 
     def support_class(self, sites, sector, basis, bits, *, primary):
-        if sector == "z":
-            vv = self.a[1], self.a[0], -1, 1, 0
-            cc = self.b[0], self.b[1], 1, 0, 1
-            anchor = self.vertex_label
-        else:
-            vv = self.b[1], self.b[0], -1, 0, 1
-            cc = self.a[0], self.a[1], 1, 1, 0
-            anchor = self.face_label
-        adjacent = {}
-        previous = -1
-        for edge_id, site in enumerate(sites):
-            validate_site(site, previous, self.volume, bits)
-            previous = site
-            block, j = divmod(site, self.volume)
-            lo, hi, sign, dx, dy = cc if block else vv
-            tail = head = 0
-            stride = 1
-            for i in reversed(range(len(self.orders))):
-                m = self.orders[i]
-                j, digit = divmod(j, m)
-                tail += ((digit+sign*lo[i]) % m)*stride
-                head += ((digit+sign*hi[i]) % m)*stride
-                stride *= m
-            attach(adjacent, edge_id, tail, head, dx, dy)
+        adjacent = physical_graph(sites, sector, self.orders, self.volume, self.a, self.b, bits)
+        anchor = self.vertex_label if sector == "z" else self.face_label
         if primary and anchor not in adjacent:
             raise ValueError("operator offset does not reach an incident vertex in the declared component")
         # Every edge preserves its H coset. For a connected counterpart one
         # shared physical qubit with the primary binds that coset as well.
         return winding_class(adjacent, len(sites), basis, connected=True)
+
+
+def physical_graph(sites, sector, orders, volume, a, b, bits):
+    """Build adjacency on original ordered check labels, charging no work to absent sites."""
+    if sector == "z":
+        vv = a[1], a[0], -1, 1, 0
+        cc = b[0], b[1], 1, 0, 1
+    else:
+        vv = b[1], b[0], -1, 0, 1
+        cc = a[0], a[1], 1, 1, 0
+    adjacent = {}
+    previous = -1
+    for edge_id, site in enumerate(sites):
+        validate_site(site, previous, volume, bits)
+        previous = site
+        block, j = divmod(site, volume)
+        lo, hi, sign, dx, dy = cc if block else vv
+        tail = head = 0
+        stride = 1
+        for i in reversed(range(len(orders))):
+            m = orders[i]
+            j, digit = divmod(j, m)
+            tail += ((digit+sign*lo[i]) % m)*stride
+            head += ((digit+sign*hi[i]) % m)*stride
+            stride *= m
+        attach(adjacent, edge_id, tail, head, dx, dy)
+    return adjacent

@@ -40,19 +40,14 @@ def attach(adjacent, edge_id, tail, head, dx, dy):
     adjacent.setdefault(head, []).append((edge_id, tail, -dx, -dy))
 
 
-def winding_class(adjacent, count, basis, *, connected):
-    """Orient each Euler component by splicing closed walks at shared vertices."""
+def euler_displacements(adjacent, count):
+    """Yield one raw root and oriented grid displacement per nonempty Euler component."""
     if any(len(row) % 2 for row in adjacent.values()):
         raise ValueError("physical operator has a nonzero CSS syndrome")
     used = bytearray(count)
-    first = second = 0
-    components = 0
     for root, row in adjacent.items():
         if not row:
             continue
-        components += 1
-        if connected and components > 1:
-            raise ValueError("minimum physical support must be connected")
         stack = [root]
         x = y = 0
         while stack:
@@ -66,7 +61,16 @@ def winding_class(adjacent, count, basis, *, connected):
                 stack.append(other)
                 x += dx
                 y += dy
-        i, j = period_class((x, y), basis)
+        yield root, (x, y)
+
+
+def winding_class(adjacent, count, basis, *, connected):
+    """Orient each Euler component by splicing closed walks at shared vertices."""
+    first = second = 0
+    for index, (_, displacement) in enumerate(euler_displacements(adjacent, count)):
+        if connected and index:
+            raise ValueError("minimum physical support must be connected")
+        i, j = period_class(displacement, basis)
         first ^= i
         second ^= j
     return first, second
