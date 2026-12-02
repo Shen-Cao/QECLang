@@ -1,0 +1,54 @@
+\subsection{Sparse syndromes and logical classes of arbitrary residuals}
+
+Represent a Pauli modulo phase by two subsets $(E_X,E_Z)$ of the physical
+qubits. A qubit in both sets carries a $Y$ error. A proposed correction
+$(C_X,C_Z)$ gives residual supports $R_X=E_X\mathbin{\triangle} C_X$ and
+$R_Z=E_Z\mathbin{\triangle} C_Z$. The physical weight is $|R_X\cup R_Z|$.
+The violated $X$ checks are the odd-incidence primal vertices of $R_Z$,
+and the violated $Z$ checks are the odd-incidence dual faces of $R_X$,
+in the original check ordering. In particular, if $r$ is the lower-left
+coordinate of a dual vertex, its reported $Z$-check label is the
+mixed-radix encoding of $r-b_0+a_1$ in $G$.
+
+If both syndromes vanish, each residual support is a binary cycle.
+Let $a$ be the canonical anchor of a component. For each incident
+vertex or lower-left face coordinate $t$ in this component, choose a
+section $S(t)=(i,j)$ with $t=a+iP+jQ$. Choose the canonical column
+Hermite basis $(A,0),(B,C)$ of $K$, with $A,C>0$ and $0\le B<A$.
+This basis fixes a common convention for reporting winding coordinates
+across different valid reduced-basis distance certificates.
+
+For an edge oriented from $t$ to $h$ with positive horizontal or vertical
+unit grid step $e$, its period contribution is
+\[
+ d_e=S(t)+e-S(h)\in K .
+\]
+Express $d_e$ in the Hermite basis and sum its coefficients modulo two,
+separately for each component and CSS sector. Over a closed walk the
+section values telescope. Reversing edges leaves coefficient parities
+unchanged, so the sum gives the winding class in $K/2K$ of the supplied
+binary cycle. Component classes of zero may be omitted from the output.
+If both sector classes vanish on every component, the residual is a
+product of stabilizers modulo phase. Any nonzero entry gives a logical
+error. Equal winding parities in different components contribute to
+independent summands of the logical space.
+
+The section can be found without enumerating cosets. After fixing the
+earlier coordinates, maintain a particular grid pair $(x,y)$ and a
+homogeneous basis $(a_1',0),(b',c')$ for their kernel. Let $\alpha,\beta$
+be the images of these two vectors on the next cyclic coordinate of
+modulus $m$. The reachable changes are the multiples of
+$s=\gcd(m,\alpha,\beta)$. For the target digit $t_i$, put
+$\delta=(t_i-xP_i-yQ_i)\bmod m$. The canonical anchor digit is
+$\delta\bmod s$. Subtract it from $\delta$ and solve the resulting
+two-variable congruence in the current homogeneous basis. Reducing the
+updated $(x,y)$ modulo the next Hermite basis keeps its coordinates
+bounded. The resulting section and anchor can be checked directly by
+substituting into $t=a+xP+yQ$ on every cyclic factor.
+
+An alternative verification traverses the even-incidence physical graph.
+It sums the signed grid steps of closed trails, checks their period-basis
+coordinates, and groups them by the component of a root. This provides an
+independent calculation of the logical signature from the supplied
+residual. When the syndrome is nonzero, the output reports the failed
+checks and leaves the closed-cycle signature undefined.
