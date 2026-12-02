@@ -48,8 +48,11 @@ Its verified site symmetries reduce the root set before branching.
 The [Lean half-support theorem](formal_exclusion.md) now covers arbitrary
 finite widths. Its companion executable checks small v3 literal instances.
 
-1. **Measure decoder dependence on the presentation.** Compare generator-equivalent presentations on identical physical errors, verifying syndrome consistency and logical residuals in a common frame. Report paired failures and finite-sample uncertainty.
-2. **Use checked evidence during candidate selection.** Measure how explicit orbit recognition and verified distance intervals affect evaluations under matched budgets, keeping proposal identity distinct from the physical equivalence relation.
+The [paired BB72 decoder study](paired_decoding.md) records 81 discordant
+recoveries in 1,000 shared errors at a 5% depolarizing probability. The
+pointwise interval leaves the sign of the failure-rate difference open.
+
+1. **Use checked evidence during candidate selection.** Measure how explicit orbit recognition and verified distance intervals affect evaluations under matched budgets, keeping proposal identity distinct from the physical equivalence relation.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

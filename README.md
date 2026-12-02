@@ -164,6 +164,10 @@ research work described in the [roadmap](docs/roadmap.md).
 
 ## Reproducible experiments
 
+`qeclang decode-pair` compares two equivalent CSS presentations on identical
+physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
+verified individual recoveries and paired failure-rate intervals.
+
 ```sh
 mkdir -p results
 qeclang export --code steane results/steane.json
