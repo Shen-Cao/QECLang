@@ -26,6 +26,52 @@ def _incidence(site, sector, order, a, b):
     return (j+a[0]) % order, (j+a[1]) % order, 1, 0
 
 
+def validate_site(site, previous, volume, integer_bits):
+    if type(site) is not int:
+        raise ValueError("physical site must be an integer")
+    if site.bit_length() > integer_bits:
+        raise WorkLimitExceeded("physical site exceeds max_integer_bits")
+    if not previous < site < 2*volume:
+        raise ValueError("physical support must list sorted, distinct in-range integer sites")
+
+
+def attach(adjacent, edge_id, tail, head, dx, dy):
+    adjacent.setdefault(tail, []).append((edge_id, head, dx, dy))
+    adjacent.setdefault(head, []).append((edge_id, tail, -dx, -dy))
+
+
+def winding_class(adjacent, count, basis, *, connected):
+    """Orient each Euler component by splicing closed walks at shared vertices."""
+    if any(len(row) % 2 for row in adjacent.values()):
+        raise ValueError("physical operator has a nonzero CSS syndrome")
+    used = bytearray(count)
+    first = second = 0
+    components = 0
+    for root, row in adjacent.items():
+        if not row:
+            continue
+        components += 1
+        if connected and components > 1:
+            raise ValueError("minimum physical support must be connected")
+        stack = [root]
+        x = y = 0
+        while stack:
+            edges = adjacent[stack[-1]]
+            if not edges:
+                stack.pop()
+                continue
+            edge, other, dx, dy = edges.pop()
+            if not used[edge]:
+                used[edge] = 1
+                stack.append(other)
+                x += dx
+                y += dy
+        i, j = period_class((x, y), basis)
+        first ^= i
+        second ^= j
+    return first, second
+
+
 def support_class(sites, *, sector, order, a, b, components, component, basis, integer_bits):
     """Follow edge-disjoint closed trails; parallel physical edges have distinct IDs.
 
@@ -37,40 +83,13 @@ def support_class(sites, *, sector, order, a, b, components, component, basis, i
     previous = -1
     offset = b[0]-a[1] if sector == "x" else 0
     for edge_id, site in enumerate(sites):
-        if type(site) is not int:
-            raise ValueError("physical site must be an integer")
-        if site.bit_length() > integer_bits:
-            raise WorkLimitExceeded("physical site exceeds max_integer_bits")
-        if not previous < site < 2*order:
-            raise ValueError("physical support must list sorted, distinct in-range integer sites")
+        validate_site(site, previous, order, integer_bits)
         previous = site
         tail, head, dx, dy = _incidence(site, sector, order, a, b)
         if (tail+offset) % components != component or (head+offset) % components != component:
             raise ValueError("physical support leaves its declared torus component")
-        adjacent.setdefault(tail, []).append((edge_id, head, dx, dy))
-        adjacent.setdefault(head, []).append((edge_id, tail, -dx, -dy))
-    if any(len(row) % 2 for row in adjacent.values()):
-        raise ValueError("physical operator has a nonzero CSS syndrome")
-    used = bytearray(len(sites))
-    first = second = 0
-    for start, row in adjacent.items():
-        if not row:
-            continue
-        vertex = start
-        x = y = 0
-        while adjacent[vertex]:
-            edge, other, dx, dy = adjacent[vertex].pop()
-            if not used[edge]:
-                used[edge] = 1
-                vertex = other
-                x += dx
-                y += dy
-        if vertex != start:
-            raise ValueError("physical edge traversal failed to close")
-        i, j = period_class((x, y), basis)
-        first ^= i
-        second ^= j
-    return first, second
+        attach(adjacent, edge_id, tail, head, dx, dy)
+    return winding_class(adjacent, len(sites), basis, connected=False)
 
 
 def overlap_is_odd(left, right):
