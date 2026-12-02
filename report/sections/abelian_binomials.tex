@@ -59,3 +59,55 @@ kernel. The reduced-basis inequalities and four Manhattan norms certify
 the two distances as in the cyclic case. There are at most
 $1+2r+\binom r2$ minor values. Neither the group elements nor the
 binary check matrices need to be enumerated.
+
+\paragraph{Labelling the connected components.}
+Retain the ordering of the cyclic factors in the source manifest. Write
+$G_i$ for their first $i$ factors and $H_i$ for the image of the two
+translations in $G_i$. Let $N_i=|G_i|$, $g_i=[G_i:H_i]$, with
+$N_0=g_0=1$. Projection from $H_i$ onto $H_{i-1}$ is surjective.
+Its kernel in the $i$th cyclic coordinate is the subgroup of multiples
+of $s_i=g_i/g_{i-1}$, since its order is $m_i/s_i$. The integer $s_i$
+is also the value $s$ in the corresponding Hermite update above.
+
+The vectors $a$ with $0\le a_i<s_i$ form a transversal for $G/H$.
+For if two such vectors differ first in coordinate $i$, their difference
+there is nonzero of magnitude below $s_i$. An element of $H$ with the
+preceding coordinates zero must have a multiple of $s_i$ at that position.
+The candidate anchors are thus in distinct cosets, and their number
+$\prod_i s_i=g$ is the full index. A component number $0\le c<g$
+specifies an anchor by mixed-radix expansion in the $s_i$, with the last
+coordinate varying fastest.
+
+An independent reader can recover every prefix index without producing
+the Hermite bases. Writing $N=N_{i-1}$ for a single step, take the gcd of
+\[
+ m_i g_{i-1},\quad NP_i,\quad NQ_i,\quad
+ \frac{N}{m_j}(P_jQ_i-P_iQ_j)\quad(1\le j<i).
+\]
+The old maximal minors all acquire a factor $m_i$. The other terms replace
+the new diagonal column, either alone or along with an earlier one.
+This gives $g_i$ by the same determinantal-divisor identity. Each prefix
+must be considered even if an earlier prefix had index one.
+
+\paragraph{Checking physical membership.}
+Within the chosen component the original edge formulas of
+Section~\ref{sec:binomial-logicals} use vector addition in $G$. Only
+after adding the exponent offsets is a group label encoded in the
+physical block's mixed-radix order. For example, in
+$\mathbb Z_2\times\mathbb Z_2$ the diagonal step $(1,1)$ connects
+$(0,0)$ to $(1,1)$. Reading the second coordinate alone would place
+these vertices in different components.
+
+A minimum nontrivial primary support is connected. If it split into
+several disjoint connected pieces, some piece would already have nonzero
+homology and therefore at least the full distance. Similarly a minimum
+conjugate has one piece with odd overlap, which already requires its
+full minimum weight. To bind a connected primary to the requested
+component, the certificate supplies two grid coordinates $(i,j)$.
+The reader requires $a+iP+jQ$ to occur among the incident vertices of
+the supplied primary, using lower-left coordinates for dual faces.
+Closure and winding are checked on the actual support. For a supplied
+connected conjugate, odd physical overlap puts it in the same torus.
+This witness also admits routes translated away from the canonical
+anchor. The reader visits the coordinates of the supplied edges and
+does not enumerate unvisited sites or other components.
