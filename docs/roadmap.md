@@ -100,11 +100,17 @@ source verification across decoder shots. The batch receipt binds each row
 to a caller-supplied workload and supports independent verification of an
 explicitly stopped prefix. [Matched experiment](binomial/prepared_residuals.md).
 
-1. **Extend quotient coordinates beyond binomial seeds.** Over a single cyclic
-   factor, use polynomial Bézout identities to compute the logical dimension
-   and classify residuals for arbitrary scalar generalized bicycle seeds.
-   Test reconstruction on repeated-root rings and published finite codes.
-   Any distance claim needs separate physical weight evidence.
+The [polynomial quotient primitive](cyclic_quotient/coordinates.md) handles
+arbitrary scalar binary cyclic seeds. It recovers the logical dimensions of
+published generalized bicycle codes A1--A6 and verifies which stabilizer
+rows separate a closed residual from its canonical representative.
+[Physical and repeated-root controls](cyclic_quotient/validation.md).
+
+1. **Minimize the weight in a specified logical class.** Treat the stabilizer
+   multiplier as a periodic binary input and the two physical blocks as its
+   shifted outputs. Evaluate an exact tail-biting trellis on short-span
+   generators, compare it with physical enumeration, and retain a verified
+   attainable weight when the trellis exceeds its budget.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

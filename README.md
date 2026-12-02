@@ -194,6 +194,12 @@ traversing the physical edges. [Residual classification and decoder study](docs/
 For repeated shots, `qeclang binomial-residual batch` prepares one geometry
 and saves one proof for the ordered workload. [Batch execution and inspection](docs/binomial/residual_batches.md).
 
+`qeclang cyclic-quotient` handles scalar cyclic seeds of any support size.
+It certifies the dimension, extracts logical coordinates from physical errors,
+and constructs physical representatives and anticommuting witnesses. The
+included A2 example reproduces the dimension of a published 126-qubit code.
+[Polynomial coordinates and CLI](docs/cyclic_quotient/coordinates.md) · [Physical validation](docs/cyclic_quotient/validation.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.
