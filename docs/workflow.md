@@ -17,6 +17,7 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 | Operation | Input → output | Parameters and meaning |
 |---|---|---|
 | `lift.literal` | none → `lift` | `construction`: canonical finite abelian lifted-product seeds |
+| `lift.cyclic_component` | `lift` → `lift` | `certificate` binds a scalar cyclic parent to a normalized direct summand and its multiplicity |
 | `lift.parameters` | `lift` → `parameters` | `backend`, `max_steps`, `record_operations`: symbolic dimension analysis of this instance |
 | `lift.import_binomial_distance` | `lift` → `structural_distance` | `certificate` supplies a reduced period-lattice basis and exact CSS parameters on a scalar finite-abelian lift with two binomial seeds. |
 | `lift.css` | `lift` → `css` | Empty parameters; explicit, guarded binary expansion |
@@ -165,6 +166,16 @@ executor's limits, its relation checker reconstructs each expected physical
 incidence directly from the two seed translations, including inverse shifts in
 the adjoint blocks. Equal rank and blocklength alone would miss a misplaced shift.
 The extra check has its own `lift_comparison_units` proxy.
+
+`lift.cyclic_component` verifies the parent and component fingerprints, the
+original exponents, the two seed origins, and the maximal common divisor
+before returning the normalized lift. This check also runs with optional
+relation checks disabled. Independent inspection reconstructs the component
+and compares it with the returned artifact. It charges one relation check
+and draws arithmetic work from `max_lift_comparison_units`. Its relation
+record identifies the two constructions and the copy count. A certified
+dimension on the child scales by that count and finite sector distances
+carry over directly. [Direct-sum lowering and transport](cyclic_components/direct_sum.md).
 
 `lift.import_binomial_distance` accepts a
 `qeclang.binomial_distance_certificate.v1` record for one cyclic factor and a

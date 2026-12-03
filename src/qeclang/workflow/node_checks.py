@@ -47,7 +47,8 @@ def _witness(value, code, report):
 def inspect_node(node, args, refs, value, key, reader, claims, relations, reported):
     """Accumulate fresh findings after the caller checks the graph edge bindings."""
     limits = reader.limits
-    if node.op in BASED_RELATIONS or node.op in ('css.transport', 'lift.css', 'css.rebase_witness', 'css.transport_distance'):
+    if node.op in BASED_RELATIONS or node.op in ('css.transport', 'lift.css', 'lift.cyclic_component',
+                                                 'css.rebase_witness', 'css.transport_distance'):
         reader.charge('relation_checks')
     is_witness = node.result_type == 'witness'
     if (is_witness or node.op in ('css.exclude', 'css.exclude_sparse', 'css.import_exclusion', 'css.witness_distance',
@@ -58,6 +59,9 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
         _literal(value, node.params['code'])
     elif node.op == 'lift.literal':
         _require(construction_record(value) == node.params['construction'], 'lift literal differs from program')
+    elif node.op == 'lift.cyclic_component':
+        from .cyclic_component import inspect_component
+        relations.append(inspect_component(node, args[0], value, refs[0], key, reader))
     elif node.op == 'lift.import_binomial_distance':
         from .binomial_proof import inspect_import
         claims.append(inspect_import(node, args[0], value, key, reader))

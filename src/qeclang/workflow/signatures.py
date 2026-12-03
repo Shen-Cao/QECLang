@@ -13,6 +13,7 @@ from .lift_types import construction_limits, validate_lift_literal, validate_par
 
 _SIGNATURES = MappingProxyType({
     "lift.literal": ((), "lift"),
+    "lift.cyclic_component": (("lift",), "lift"),
     "lift.parameters": (("lift",), "parameters"),
     "lift.import_binomial_distance": (("lift",), "structural_distance"),
     "lift.css": (("lift",), "css"),
@@ -196,6 +197,10 @@ def derive_node_type(op, args, params, limits):
         require_fields(params, ("construction",))
         shape = validate_lift_literal(params["construction"], limits=construction_limits(limits))
         n, mx, mz = shape.n, shape.x_checks, shape.z_checks
+    elif op == "lift.cyclic_component":
+        from .cyclic_component import static_shape
+        require_fields(params, ("certificate",))
+        n, mx, mz = static_shape(params["certificate"], args[0], limits)
     elif op == "lift.parameters":
         validate_parameter_request(params)
         code_id = args[0].id

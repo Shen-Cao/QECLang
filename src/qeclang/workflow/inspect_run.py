@@ -70,7 +70,10 @@ def _stop_marker(node, step, status, bindings):
                  'budget stop requires a resource name')
         if step['resource'] == 'binomial_verification':
             _require(node.op == 'lift.import_binomial_distance', 'unexpected structural distance stop marker')
-        extra = ({'resource'} if step['resource'] in ('artifact_admission', 'exclusion_verification', 'binomial_verification')
+        if step['resource'] == 'cyclic_component_verification':
+            _require(node.op == 'lift.cyclic_component', 'unexpected cyclic component stop marker')
+        extra = ({'resource'} if step['resource'] in ('artifact_admission', 'exclusion_verification',
+                                                      'binomial_verification', 'cyclic_component_verification')
                  else {'resource', 'requested', 'available'})
         _require(set(step) == _STOP_FIELDS | extra, 'invalid budget stop fields')
         if 'requested' in extra:
