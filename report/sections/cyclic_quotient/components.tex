@@ -1,0 +1,63 @@
+\subsection{Lowering a cyclic construction to identical summands}
+\label{sec:cyclic-components}
+
+For finite scalar supports $A,B\subset\mathbb Z/L$, choose $a_0=\min A$
+and $b_0=\min B$ using canonical nonnegative exponents. The origin of an
+empty support is zero. Set
+\[
+ \Delta=\gcd\bigl(L,\{a-a_0:a\in A\},\{b-b_0:b\in B\}\bigr),
+ \qquad T=L/\Delta .
+\]
+Dividing the shifted exponents by $\Delta$ gives supports $A',B'$ in
+$\mathbb Z/T$. If both supports have at most one term then $\Delta=L$.
+The unshifted commensurate generalized bicycle decomposition is given
+in Wang and Pryadko~\cite[Statement 4]{wang2022gb}. The following maps
+include the independent origins of the two input seeds.
+
+\begin{proposition}
+The original ordered CSS presentation is equivalent, by permutations
+of qubits and checks, to the direct sum of $\Delta$ copies of the
+order-$T$ construction with seeds $A',B'$.
+\end{proposition}
+\begin{proof}
+Label copies by $0\le c<\Delta$ and local within-block indices by
+$j\in\mathbb Z/T$. The image within each parent block or check sector
+is given modulo $L$ by
+\[
+\begin{array}{c|c}
+ \text{label} & \text{parent within-block index}\\ \hline
+ \mathrm{VV}(c,j)&c+a_0+\Delta j\\
+ \mathrm{CC}(c,j)&c-b_0+\Delta j\\
+ X(c,j)&c+\Delta j\\
+ Z(c,j)&c+a_0-b_0+\Delta j .
+\end{array}
+\]
+The global CC index also includes the parent block offset $L$.
+Inverting any map amounts to subtracting its origin, taking the least
+residue modulo $L$, and dividing by $\Delta$ with remainder. The
+remainder is $c$, so the copies are disjoint and exhaust the labels.
+
+The local $X$ check at $j$ contains first-block sites $j+A'$ and
+second-block sites $j-B'$. Under the table these become exactly the
+sites of the parent $X$ row at $c+\Delta j$. Likewise the local
+$Z$ row on $j+B'$ and $j-A'$ maps to the parent $Z$ row at
+$c+a_0-b_0+\Delta j$. This proves the claim for arbitrary offsets,
+including zero or empty check blocks.
+\end{proof}
+
+The two ranks and $k$ add over copies. Each sector's finite distance equals
+the component distance because some component of a nontrivial logical must
+itself be nontrivial. An operator in a single component attains the
+corresponding upper bound. A component with no logicals gives a parent
+with no logicals. For two nonempty supports each physical site occurs
+in an opposite-sector check, so a nonzero logical must have weight at
+least two. If either seed is a monomial, its circulant and transpose
+are permutations, and both checks have full row rank.
+
+The relation can be checked using just the sparse exponents. Reconstructing
+every parent term from its origin and scaled local exponent proves the
+support identities. A gcd of one between $T$ and the normalized differences
+proves maximality of this common exponent divisor. This certifies a
+specific direct-sum reduction; some summands can admit further decompositions
+by other equivalences. All label formulas remain evaluable on a single
+chosen copy even when listing all copies is infeasible.
