@@ -117,12 +117,11 @@ minima cover all 15 nonzero Z labels in a 30-qubit example of distance three.
 Its reader distinguishes complete coverage, exact distance and an independently
 attained physical upper bound.
 
-1. **Reduce repeated cyclic components before searching logical classes.**
-   Detect the common divisor of within-seed exponent differences, account for
-   the two unshifted physical block origins, and verify an explicit direct-sum
-   decomposition. Test whether a distance certificate on one small component
-   can determine the distance of a much larger construction without expanding
-   its checks or enumerating the logical classes of the full code.
+The [cyclic direct-sum reduction](cyclic_components/direct_sum.md) verifies
+the index maps for both qubit blocks and both check sectors, then transports
+one component's evidence to all copies. Four shifted copies of the 30-qubit
+code give a 120-qubit code with 16 logical qubits and distance three.
+The remaining distance-search cost depends on the normalized component.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

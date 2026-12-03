@@ -204,6 +204,10 @@ least physical weight by a periodic trellis search. [Class minima, witnesses and
 Use `cyclic-quotient distance` for a code-wide interval and a record of which
 logical classes were covered. [Cyclic orbit distance](docs/cyclic_quotient/code_distance.md).
 
+`cyclic-components` recognizes repeated scalar cyclic summands from the seeds.
+It verifies the original qubit and check labels and transports one component's
+dimension and distance evidence to the full code. [Direct-sum example and CLI](docs/cyclic_components/direct_sum.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.
