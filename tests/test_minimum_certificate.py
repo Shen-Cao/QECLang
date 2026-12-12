@@ -7,7 +7,8 @@ import pytest
 from qeclang.algebra import BinaryMatrix, SparseBinaryMatrix
 from qeclang.analysis.certificate_io import presentation_fingerprint
 from qeclang.decoding.minimum_certificate import (
-    admit_minimum_input, check_minimum_correction, make_minimum_correction,
+    MinimumLimitExceeded, admit_minimum_input, admit_minimum_shape, check_minimum_correction,
+    make_minimum_correction,
 )
 
 
@@ -138,3 +139,14 @@ def test_shared_preflight_rejects_oversize_before_materialization_and_impossible
             check_minimum_correction(checks, 5, proof, **kwargs)
     with pytest.raises(ValueError, match="max_axis"):
         check_minimum_correction(BinaryMatrix((), 1 << 80), 0, {})
+
+
+def test_preflight_for_unexpanded_check_shapes():
+    assert admit_minimum_shape(3, 3, max_axis=3, max_bits=408) is None
+    with pytest.raises(MinimumLimitExceeded, match="max_bits"):
+        admit_minimum_shape(3, 3, max_bits=407)
+    with pytest.raises(MinimumLimitExceeded, match="max_axis"):
+        admit_minimum_shape(0, 1 << 80)
+    for dims in ((True, 0), (0, False), (0, -1), (2.0, 3)):
+        with pytest.raises(ValueError, match="dimensions"):
+            admit_minimum_shape(*dims)

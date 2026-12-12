@@ -8,23 +8,33 @@ SCHEMA = "qeclang.minimum_correction.v1"
 _FIELDS = ("schema", "source", "syndrome", "correction", "weight", "prices", "capacity", "parity_rows")
 
 
+class MinimumLimitExceeded(ValueError):
+    """A shape or payload budget prevented admission of a correction proof."""
+
+
 def _count(value, name):
     if type(value) is not int or not 0 <= value < 2**63:
         raise ValueError(f"{name} must be a nonnegative bounded integer")
     return value
 
 
-def _shape(checks, max_axis, max_bits):
-    if not isinstance(checks, BinaryMatrix):
-        raise ValueError("expected a packed BinaryMatrix")
-    m, n = checks.shape
+def admit_minimum_shape(m, n, *, max_axis=4096, max_bits=8_000_000):
+    """Check the exact verifier's payload proxy before materializing a matrix."""
+    if type(m) is not int or type(n) is not int or min(m, n) < 0:
+        raise ValueError("expected nonnegative integer dimensions")
     if max(m, n) > _count(max_axis, "max_axis"):
-        raise ValueError("minimum correction exceeds max_axis")
+        raise MinimumLimitExceeded("minimum correction exceeds max_axis")
     # Packed rows, syndrome, correction, parity mask, prices, parity indices
     # and column loads. Each column can receive up to m full 63-bit prices.
     payload = m*n + m + 2*n + (m+n)*(63+m.bit_length())
     if payload > _count(max_bits, "max_bits"):
-        raise ValueError("minimum correction exceeds max_bits")
+        raise MinimumLimitExceeded("minimum correction exceeds max_bits")
+
+
+def _shape(checks, max_axis, max_bits):
+    if not isinstance(checks, BinaryMatrix):
+        raise ValueError("expected a packed BinaryMatrix")
+    admit_minimum_shape(*checks.shape, max_axis=max_axis, max_bits=max_bits)
 
 
 def _solution(checks, syndrome, correction):
@@ -118,4 +128,5 @@ def check_minimum_correction(checks, syndrome, record, *, max_axis=4096, max_bit
     return True
 
 
-__all__ = ["SCHEMA", "admit_minimum_input", "make_minimum_correction", "check_minimum_correction"]
+__all__ = ["SCHEMA", "MinimumLimitExceeded", "admit_minimum_shape", "admit_minimum_input",
+           "make_minimum_correction", "check_minimum_correction"]
