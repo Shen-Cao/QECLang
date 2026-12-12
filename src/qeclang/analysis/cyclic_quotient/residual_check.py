@@ -17,6 +17,14 @@ def _reconstruct(chart, sector, pair, rho_word, offsets, blocks, budget):
     data = chart.sectors[sector]
     first, second = coordinate_pair(pair, data, chart.order)
     rho = canonical_coordinate(rho_word, data.F, chart.order)
+    verify_reconstruction(chart, sector, (first, second), rho, offsets, blocks, budget)
+    return [hex(first), hex(second)], hex(rho)
+
+
+def verify_reconstruction(chart, sector, coordinates, rho, offsets, blocks, budget):
+    """Check the physical reconstruction identity for admitted residues and multiplier."""
+    data = chart.sectors[sector]
+    first, second = coordinates
     # Columns of U are (alpha,beta) and (t',s'); F*first has degree < L.
     lifted = poly_mul(data.F, first, budget=budget)
     rep_u = cyclic_mul(data.alpha, lifted, chart.modulus, budget) ^ cyclic_mul(
@@ -25,7 +33,6 @@ def _reconstruct(chart, sector, pair, rho_word, offsets, blocks, budget):
         data.s_prime, second, chart.modulus, budget)
     du, dv = expanded_boundary(rho, offsets[sector], chart.order, budget)
     require((rep_u ^ du, rep_v ^ dv) == blocks, "declared coordinates and original generator rows do not reconstruct the residual")
-    return [hex(first), hex(second)], hex(rho)
 
 
 def check_cyclic_residual(lift, receipt, *, limits=CyclicQuotientLimits()):
