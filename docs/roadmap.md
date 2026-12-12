@@ -238,6 +238,11 @@ from integer prices. It covers both a whole search node and a specified
 child. Exhaustiveness of a complete decoding tree remains a separate
 obligation.
 
+[Global binary correction certificates](minimum_correction.md) combine
+integer prices with row-span parity. The complete Lean checker verifies
+126-site sector minima of nine, eight and six. A four-site example
+shows a gap in the original-row price relaxation.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

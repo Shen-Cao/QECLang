@@ -31,3 +31,7 @@ theorem and the finite replay have distinct costs. [Reproduction and limits](../
 The [coverage checker](../docs/formal_coverage.md) proves the soundness
 of whole-node and individual-child exclusions in a binary decoder search.
 Its literal bridge checks real residual states at width 126.
+
+The [minimum correction checker](../docs/minimum_correction.md) verifies
+the candidate syndrome and a global binary minimum bound from prices and
+an optional parity witness. The literal bridge preserves all ordered rows.

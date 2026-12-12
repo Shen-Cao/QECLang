@@ -23,6 +23,9 @@ stabilizer row spaces.
 partition a bounded support search. It accepts packed or sparse inputs
 and deterministic prior bits. Its BP adapter retains the original
 decision if the search fails to find a strictly lighter correction.
+The [minimum-correction checker](minimum_correction.md) can certify
+a candidate independently of its search using integer prices and an
+optional all-ones row combination.
 
 `erasure_decode(H, syndrome, erased)` solves the restricted linear system for
 known erased sites using exact GF(2) elimination. `css_erasure_decode` additionally
