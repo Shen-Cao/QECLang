@@ -1,0 +1,50 @@
+\subsection{Counting fixed-weight lifts at a given logical dimension}
+\label{sec:cyclic-rate-census}
+
+Let $f=x^L+1$ and fix the weights $w_A,w_B$ of the two syndrome
+polynomials. A minimum dimension requirement $k\geq K$ does not
+specify which common divisor supplies that dimension. Define
+$N_w(p)$ to be the number of anchored weight-$w$ polynomials $s$ of
+degree below $L$ with $\gcd(s,f)=p$. The zero polynomial contributes
+once to $N_0(f)$. For a nonempty support the anchor is site zero.
+The number of ordered anchored pairs with exact common gcd $g$ is
+\[
+ C(g)=\sum_{\gcd(p,q)=g} N_{w_A}(p)N_{w_B}(q).
+\]
+Indeed $\gcd(s,t,f)=\gcd(\gcd(s,f),\gcd(t,f))$.
+By Section~\ref{sec:cyclic-quotient}, each pair in this class has
+$k=2\deg g$. The sum of $C(g)$ over $2\deg g\geq K$ counts the
+eligible pairs with no duplication. Multiplication by $x$ modulo
+$f$ preserves the exact gcd. The incidence argument of
+Section~\ref{sec:cyclic-divisor-domain} therefore holds separately
+for every class. To remove the anchor convention, multiply each
+$C(g)$ by $L/w$ for each of the two positive weights $w$.
+
+\paragraph{Parallel divisibility calculation.}
+Write $L=mq$ where $q$ is odd and $m$ is a power of two.
+Factor $x^q+1$ into distinct monic irreducibles $p_i$.
+In characteristic two, $f=\prod_i p_i^m$. Precompute the remainder of
+each monomial at every power $p_i^j$ for $1\le j\le m$.
+XOR of the columns selected by a support gives all remainders of
+the corresponding polynomial. The zero positions encode precisely
+the powers dividing that polynomial. Intersecting two such sets
+yields the exponents in their common gcd with $f$.
+
+For a packed implementation, append a guard bit above each remainder.
+Set all guards and subtract one in each field simultaneously. The
+smallest possible guarded field is $2^b$ for a $b$-bit remainder, so
+no borrow crosses a field boundary. A guard becomes zero exactly
+when its remainder was zero. This permits one integer subtraction
+and a mask after the support XOR. An independent calculation uses
+leading-term cancellation on each anchored polynomial and the full
+modulus, without a factor table.
+
+\paragraph{Converting an exact partition into construction domains.}
+Among realized eligible gcds, take the divisibility-minimal ones.
+Each eligible $g$ is divisible by at least one of these $D$, and
+every pair in the domain of $D$ is eligible. These domains thus cover
+the search space. Their individual sizes need not sum to the size
+of the union. At order 24, weights four and $K=6$, the two minimal
+divisors are $1+x^3$ and $1+x+x^2+x^3$. Their least common multiple
+is $(1+x^3)(1+x^2)$. Consequently the anchored population is
+$427^2+451^2-115^2=372505$.

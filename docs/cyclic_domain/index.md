@@ -4,6 +4,7 @@ A [domain specification](../../examples/domains/a2_divisor.json) fixes a cyclic 
 
 To rule out a distance target before indexing any support pairs, try the [domain ceiling](distance.md).
 To prove that a particular member attains the maximum distance, use the [optimality checker](optimum.md).
+If the requirement is a minimum rate with no specific divisor, start with a [dimension census](../cyclic_rate/census.md).
 
 ## Reproduce an indexed construction
 
