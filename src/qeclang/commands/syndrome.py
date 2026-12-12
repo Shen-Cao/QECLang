@@ -35,6 +35,8 @@ def register(commands):
     parser.add_argument("--sx", required=True, help="hexadecimal syndrome Hx z")
     parser.add_argument("--sz", required=True, help="hexadecimal syndrome Hz x")
     parser.add_argument("--max-weight", required=True, type=int, help="search radius in each sector")
+    parser.add_argument("--bound", choices=("packing", "coverage"), default="packing",
+                        help="add integer coverage pruning to the default disjoint-row bound")
     for key, (default, help_text) in _LIMITS.items():
         flags = ["--" + key.replace("_", "-")]
         if key == "max_qubits":
@@ -84,6 +86,7 @@ def _decode(args):
         raise ValueError("search radius exceeds the code width")
     code = checked_expansion(item, args, args.max_matrix_bits)
     policy = dict(max_weight=args.max_weight, max_nodes=args.max_nodes, max_variables=args.max_qubits,
+                  bound=args.bound,
                   max_checks=args.max_checks, max_edges=args.max_edges, max_bits=args.max_bits)
     x_decoder = BranchDecoder(code.hz, **policy)
     z_decoder = BranchDecoder(code.hx, **policy)

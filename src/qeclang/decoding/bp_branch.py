@@ -50,12 +50,12 @@ class BPBranchDecoder:
 
     name = "binary_bp_branch"
 
-    def __init__(self, checks, probabilities=0.1, *, max_weight, max_nodes=100_000,
+    def __init__(self, checks, probabilities=0.1, *, max_weight, max_nodes=100_000, bound="packing",
                  max_bits=8_000_000, max_variables=4096, max_checks=4096, max_edges=100_000,
                  fallback="osd0", **bp_options):
         shape = dict(max_variables=max_variables, max_checks=max_checks, max_edges=max_edges)
         self.search = BranchDecoder(checks, max_weight=max_weight, max_nodes=max_nodes, max_bits=max_bits,
-                                    **shape)
+                                    bound=bound, **shape)
         self.bp = BPDecoder(checks, probabilities, fallback=fallback, **shape, **bp_options)
         self.fixed_mask = sum(1 << i for i, pin in enumerate(self.bp.prior_pins) if pin is not None)
         self.fixed_value = sum(1 << i for i, pin in enumerate(self.bp.prior_pins) if pin == 1)
