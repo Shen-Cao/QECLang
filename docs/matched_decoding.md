@@ -1,5 +1,8 @@
 # Matched physical errors across CSS codes
 
+For fixed native policies, [`memory-pair`](memory_pair.md) also supplies a
+compact, replayable receipt that commits to every sector decision.
+
 How often does one code recover a physical error that defeats another?
 When the block lengths agree, two codes can share a stream of site errors
 even when their stabilizers, syndromes, check counts and logical

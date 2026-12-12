@@ -271,6 +271,8 @@ study](docs/cyclic_rate/decoding.md).
 minimum-weight binary corrections under separate weight and node limits.
 The [held-out fallback study](docs/cyclic_rate/branch_results.md) measures
 changes in block failure and decoder cost on both codes.
+[`qeclang memory-pair`](docs/memory_pair.md) produces compact receipts
+for independently replaying a specified decoder comparison.
 
 ```sh
 mkdir -p results

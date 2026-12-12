@@ -218,6 +218,11 @@ block failure with refinement for both codes at both noise levels. The
 comparison between codes remains unresolved. Many sector searches hit
 the node cap, leaving a measurable cost and recovery tradeoff to study.
 
+The [compact memory receipt](memory_pair.md) generalizes this comparison
+to any two equal-length packed CSS codes under explicit native decoder
+policies. It reproduces the four 5% paired results and also supports a
+toric-code control. Full verification repeats the numerical computation.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
