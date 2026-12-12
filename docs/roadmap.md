@@ -271,6 +271,11 @@ edge transitions. Its state space is exponential in the seed check
 rank. Counting minimum corrections still leaves the total likelihood
 of each logical class undetermined.
 
+The [logical posterior calculation](simplex_posterior.md) sums the
+entire Z-stabilizer class under rational independent flip probabilities.
+At p = 1/4, the 29-site example has 295 syndromes where every
+minimum-weight choice loses to a more probable class.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

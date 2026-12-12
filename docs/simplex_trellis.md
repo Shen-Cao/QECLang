@@ -124,3 +124,5 @@ single process CPU observations with setup, excluding separate
 physical verification. Costs of individual operations differ between
 the methods. Minimum-weight counts do not include heavier stabilizer
 translates and therefore do not determine posterior probabilities.
+The [exact posterior decoder](simplex_posterior.md) includes those
+translates under independent Z noise.
