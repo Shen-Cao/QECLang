@@ -45,3 +45,7 @@ import QECLang
 #print axioms QECLang.Minimum.same_syndrome_append
 #print axioms QECLang.Minimum.checkRedundant_sound
 #print axioms QECLang.RedundantFixtures.certified
+
+#print axioms QECLang.Coverage.incidence_exchange
+#print axioms QECLang.Coverage.price_obstruction
+#print axioms QECLang.Coverage.impossible_gap

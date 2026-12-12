@@ -13,3 +13,4 @@ import QECLang.MinimumCorrection
 import QECLang.MinimumFixtures
 import QECLang.RedundantMinimum
 import QECLang.RedundantFixtures
+import QECLang.CoverageDuality

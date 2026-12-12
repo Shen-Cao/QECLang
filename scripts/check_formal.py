@@ -26,6 +26,8 @@ _REQUIRED_THEOREMS = {
     "QECLang.MinimumFixtures.certified",
     "QECLang.Minimum.same_syndrome_append", "QECLang.Minimum.checkRedundant_sound",
     "QECLang.RedundantFixtures.certified",
+    "QECLang.Coverage.incidence_exchange", "QECLang.Coverage.price_obstruction",
+    "QECLang.Coverage.impossible_gap",
 }
 
 
