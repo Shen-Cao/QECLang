@@ -7,6 +7,7 @@ from .erasure import (CSSErasureDecodeResult, ErasureDecodeResult,
 from .exhaustive import (CSSDecodeResult, DecodeResult, css_decode,
                          css_logical_success, minimum_weight_decode)
 from .simulation import MemoryExperiment, simulate_css_memory, wilson_interval
+from .walsh import WalshLimitExceeded, affine_weights, decode_affine_syndrome
 
 __all__ = ["CSSDecodeResult", "DecodeResult", "css_decode", "css_logical_success",
            "minimum_weight_decode", "MemoryExperiment", "simulate_css_memory",
@@ -14,4 +15,4 @@ __all__ = ["CSSDecodeResult", "DecodeResult", "css_decode", "css_logical_success
            "css_erasure_decode", "erasure_decode", "BPDecoder", "BPResult",
            "CSSBPDecoder", "CSSBPResult", "BranchDecoder", "BranchDecodingLimitExceeded",
            "BranchResult", "BPBranchDecoder", "BPBranchResult", "CSSBPBranchDecoder",
-           "CSSBPBranchResult"]
+           "CSSBPBranchResult", "WalshLimitExceeded", "affine_weights", "decode_affine_syndrome"]
