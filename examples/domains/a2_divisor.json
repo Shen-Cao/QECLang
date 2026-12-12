@@ -1,0 +1,8 @@
+{
+  "schema": "qeclang.cyclic_divisor_spec.v1",
+  "order": 63,
+  "divisor": "0x7c39",
+  "weight_a": 5,
+  "weight_b": 5,
+  "anchored": true
+}

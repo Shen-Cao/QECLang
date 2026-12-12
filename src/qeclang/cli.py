@@ -29,8 +29,9 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     from qeclang import cli_archive, cli_catalog, cli_checked_study, cli_circuits, cli_orbit, cli_paired, cli_published, cli_structured, cli_study, cli_workflow
     from qeclang import cli_binomial, cli_binomial_logical, cli_binomial_residual, cli_cyclic_quotient, cli_feedback
-    from qeclang.commands import cyclic_components, cyclic_portfolio, portfolio_study
+    from qeclang.commands import cyclic_components, cyclic_domain, cyclic_portfolio, portfolio_study
     cyclic_components.register(commands)
+    cyclic_domain.register(commands)
     cyclic_portfolio.register(commands)
     portfolio_study.register(commands)
     cli_binomial.register(commands)
@@ -97,6 +98,8 @@ def main(argv=None):
         return cli_cyclic_quotient.run(args)
     if args.command == 'cyclic-components':
         return cyclic_components.run(args)
+    if args.command == 'cyclic-domain':
+        return cyclic_domain.run(args)
     if args.command == 'cyclic-portfolio':
         return cyclic_portfolio.run(args)
     if args.command == 'portfolio-study':
