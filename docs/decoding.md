@@ -27,6 +27,10 @@ The [minimum-correction checker](minimum_correction.md) can certify
 a candidate independently of its search using integer prices and an
 optional all-ones row combination.
 
+[Integer Walsh decoding](simplex_decode.md) computes a complete
+affine weight table under a state limit. For the simplex product,
+projection makes this practical on a large physical block.
+
 `erasure_decode(H, syndrome, erased)` solves the restricted linear system for
 known erased sites using exact GF(2) elimination. `css_erasure_decode` additionally
 reports whether the entire erased region is correctable. Its `success` field

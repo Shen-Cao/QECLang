@@ -15,6 +15,9 @@ For instance, at m = 4 the default code is `[[197,4,8]]`. Its selected
 syndrome has 15 weight-seven corrections in 15 distinct logical
 classes. The fractional optimum is five.
 
+The [projection decoder](simplex_decode.md) computes this minimum from
+the syndrome and also handles arbitrary single-slice inputs.
+
 ## Inspect a correction
 
 ```sh

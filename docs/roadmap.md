@@ -259,6 +259,12 @@ gap even with every redundant parity equation. The sparse implementation
 retains maximum check weight and qubit degree at most seven. For the
 selected syndrome, minimum corrections occur in distinct logical classes.
 
+The [projection decoder](simplex_decode.md) solves any single-slice
+syndrome and reports physical bounds on arbitrary inputs. The finite
+oracle left 85 of 284 multi- and single-slice queries with open weight
+intervals. Simultaneous optimization of the slice and edge choices
+could resolve more cases.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

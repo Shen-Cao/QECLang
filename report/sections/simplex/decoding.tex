@@ -1,0 +1,63 @@
+\subsection{An exact transform for single-slice syndromes}
+\label{sec:simplex-projection}
+
+For a consistent binary system parameterize its solutions by
+$e_i(a)=u_i\oplus(a\cdot g_i)$, with $a\in\F^k$. Here $u$ is
+one solution, and $g_i$ is column $i$ of a kernel basis. For
+nonnegative integer site costs $c_i$, collect
+$f(g)=\sum_{i:g_i=g}c_i(-1)^{u_i}$. The Walsh transform gives
+\[
+  \sum_i c_i e_i(a)
+  = \frac{\sum_i c_i-\sum_{g\in\F^k} f(g)(-1)^{a\cdot g}}{2}.
+\]
+Grouping and repeated sum-and-difference butterflies cost
+$O(n+k2^k)$ integer operations after obtaining the affine description.
+The required table is exponential in the kernel dimension.
+For the simplex seed $k=m$ and $2^m=n+1$, so this cost is
+$O(n\log n)$. The labels themselves give the columns $g_i$. Fix the
+power-of-two coordinates to zero. In each path the XOR difference
+has already been determined in a lower layer. Starting from the
+fixed endpoint, each measured edge parity determines the next site.
+This constructs the offset in linear work.
+
+Now split an arbitrary product syndrome into repetition slices
+$s_0,\ldots,s_{b-1}$. Write $w(t)$ for the seed minimum at syndrome
+$t$. Define
+\[
+  W=w\left(\bigoplus_j s_j\right),\quad I=\sum_j w(s_j),\quad
+  h=\sum_j\wt(s_j).
+\]
+The projection argument gives the lower bound $W$. The VV-only
+minimum is $I$, since the slice equations decouple when CC is empty.
+A correction with at least one CC bit has weight at least $W+1$.
+The VV and CC columns of $H_X$ have respective weights at most three
+and two. Thus a correction of weight $u$ using CC satisfies
+$h\le3u-1$. The global minimum lies between
+\[
+  \min\{I,\max(W+1,\lceil(h+1)/3\rceil)\}
+  \qquad\text{and}\qquad I .
+\]
+Another upper bound comes from putting a projected minimum at one
+common slice. The remaining syndrome in each check row has even
+parity. Its prefix parities uniquely determine the CC edge bits on
+the open chain. Moving the common slice one position toggles just
+the intervening edge in every row with odd total syndrome. This
+allows a scan over all anchor choices.
+
+\begin{proposition}
+If $I=W$, the product of the individual slice multiplicities is
+both the number of minimizing physical corrections and the number
+of their logical classes. In particular, every syndrome supported on
+one slice has an exact solution and a complete count by one transform.
+\end{proposition}
+\begin{proof}
+Each seed coordinate is balanced as the affine label varies. The
+mean weight is $n/2$, so $W\le D-1$. Equality $I=W$ excludes CC
+sites in any minimizing word. All independent choices of minimizing
+slice words are optimal, and these exhaust the minima. Their summed
+projection has weight $W$, so no two slices of a solution overlap.
+If two solutions have the same projection, the difference within
+each slice is a kernel word supported on this projection. Its weight
+is below $D$ and hence it vanishes. Distinct projections are distinct
+logical classes by Section~\ref{sec:simplex-path}.
+\end{proof}
