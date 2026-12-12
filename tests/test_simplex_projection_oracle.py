@@ -28,6 +28,9 @@ def test_all_physical_syndromes(reference, m, length, n, single, histogram, mini
     assert row["syndromes"] == row["exact"] + row["bounded"] == sum(histogram)
     assert single == row["single_slice"] <= row["counted"] <= row["exact"]
     assert single <= row["projected_tight"] <= row["syndromes"]
+    assert row["trellis_exact"] == row["trellis_class_counts_checked"] == row["syndromes"]
+    assert row["newly_resolved"] == row["bounded"]
+    assert row["newly_counted"] == row["syndromes"] - row["counted"]
     assert len(row["unresolved_examples"]) == min(5, row["bounded"])
     for case in row["unresolved_examples"]:
         assert len({i % length for i in case["syndrome"]}) > 1
@@ -116,3 +119,34 @@ def test_unresolved_example_reports_enumerated_truth(reference, monkeypatch):
     row = reference.oracle(2, 3)
     assert {"syndrome": [0, 2], "lower_bound": 1, "upper_bound": 3, "minimum_weight": 2,
             "multiplicity": 10, "logical_classes": 4} in row["unresolved_examples"]
+    assert row["newly_resolved"] >= 1
+
+
+@pytest.mark.parametrize("change,error", [
+    ({"status": "bounded"}, "status"),
+    ({"minimum_weight": 1}, "minimum_weight"),
+    ({"lower_bound": 1}, "lower_bound"),
+    ({"upper_bound": 3}, "upper_bound"),
+    ({"multiplicity": 4}, "multiplicity"),
+    ({"logical_classes": 10}, "logical_classes"),
+    ({"optimal_labels": [0, 1, 2]}, "optimal_labels"),
+    ({"optimal_labels": [0, 1, 2, 3, 3]}, "optimal_labels"),
+    ({"optimal_labels": [0, 2, 1, 3]}, "optimal_labels"),
+    ({"optimal_labels": [False, 1, 2, 3]}, "optimal_labels"),
+    ({"correction": [0, 1]}, "syndrome"),
+    ({"correction": [0, 2], "label": 1}, "label"),
+    ({"correction": [0, 1, 10], "label": 0}, "minimum physical word"),
+])
+def test_trellis_wrong_answers_in_degenerate_fiber(reference, monkeypatch, change, error):
+    decode = reference.decode_simplex_trellis
+
+    def tamper(m, syndrome, length):
+        result = decode(m, syndrome, length)
+        # This syndrome has ten minimizing physical words in four logical classes.
+        if syndrome == [0, 2]:
+            return result | change
+        return result
+
+    monkeypatch.setattr(reference, "decode_simplex_trellis", tamper)
+    with pytest.raises(ArithmeticError, match=error):
+        reference.oracle(2, 3)
