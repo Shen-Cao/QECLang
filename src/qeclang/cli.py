@@ -31,7 +31,7 @@ def main(argv=None):
     from qeclang import cli_binomial, cli_binomial_logical, cli_binomial_residual, cli_cyclic_quotient, cli_feedback
     from qeclang.commands import (
         cyclic_components, cyclic_domain, cyclic_portfolio, cyclic_rate, memory_pair, minimum,
-        portfolio_study, stabilizer_support, syndrome,
+        portfolio_study, simplex_gap, stabilizer_support, syndrome,
     )
     cyclic_components.register(commands)
     cyclic_domain.register(commands)
@@ -40,6 +40,7 @@ def main(argv=None):
     memory_pair.register(commands)
     minimum.register(commands)
     portfolio_study.register(commands)
+    simplex_gap.register(commands)
     stabilizer_support.register(commands)
     syndrome.register(commands)
     cli_binomial.register(commands)
@@ -118,6 +119,8 @@ def main(argv=None):
         return minimum.run(args)
     if args.command == 'portfolio-study':
         return portfolio_study.run(args)
+    if args.command == 'simplex-gap':
+        return simplex_gap.run(args)
     if args.command == 'stabilizer-support':
         return stabilizer_support.run(args)
     if args.command in ('decode-pair', 'decode-matched'):
