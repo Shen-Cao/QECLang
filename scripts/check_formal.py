@@ -28,6 +28,8 @@ _REQUIRED_THEOREMS = {
     "QECLang.RedundantFixtures.certified",
     "QECLang.Coverage.incidence_exchange", "QECLang.Coverage.price_obstruction",
     "QECLang.Coverage.impossible_gap",
+    "QECLang.PriceSeparation.charge_positive", "QECLang.PriceSeparation.obstructed",
+    "QECLang.PriceSeparation.minimum", "QECLang.PriceSeparation.weight_four",
 }
 
 

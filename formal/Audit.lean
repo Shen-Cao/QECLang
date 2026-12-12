@@ -49,3 +49,7 @@ import QECLang
 #print axioms QECLang.Coverage.incidence_exchange
 #print axioms QECLang.Coverage.price_obstruction
 #print axioms QECLang.Coverage.impossible_gap
+#print axioms QECLang.PriceSeparation.charge_positive
+#print axioms QECLang.PriceSeparation.obstructed
+#print axioms QECLang.PriceSeparation.minimum
+#print axioms QECLang.PriceSeparation.weight_four

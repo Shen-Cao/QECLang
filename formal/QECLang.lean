@@ -14,3 +14,4 @@ import QECLang.MinimumFixtures
 import QECLang.RedundantMinimum
 import QECLang.RedundantFixtures
 import QECLang.CoverageDuality
+import QECLang.PriceSeparation
