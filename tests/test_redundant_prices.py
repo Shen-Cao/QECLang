@@ -1,9 +1,11 @@
 """Bounded redundant-row selection and reduction to checked integer evidence."""
 from itertools import combinations
+from pathlib import Path
 
 import pytest
 
 from qeclang.algebra import BinaryMatrix
+from qeclang.constructions.records import load
 from qeclang.decoding.minimum_certificate import MinimumLimitExceeded, make_minimum_correction
 from qeclang.decoding.minimum_prices import propose_minimum_correction
 from qeclang.decoding.redundant import producer
@@ -77,7 +79,8 @@ def test_pair_count_is_admitted_before_enumeration_and_noop_checks_never_solve(m
 
 def test_expanded_shape_coefficient_bits_and_index_caps():
     # Four expanded rows and one pair of two-bit original indices.
-    bits = 4*4 + 4 + 2*4 + (4+4)*(63+4 .bit_length()) + 2*2
+    m, n = GAP.nrows + 1, GAP.ncols
+    bits = m*n + m + 2*n + (m+n)*(63 + m.bit_length()) + 2*GAP.nrows.bit_length()
     proof = propose(GAP, 1, 3, pair_rows=1, max_bits=bits, max_axis=4, max_indices=2)
     assert check_redundant_minimum(GAP, 1, proof, max_bits=bits, max_axis=4, max_indices=2)
     for limits in (dict(max_bits=bits-1), dict(max_indices=1), dict(max_axis=4, pair_rows=2)):
@@ -113,3 +116,16 @@ def test_invalid_policies_fail_even_when_augmentation_is_unavailable(kwargs):
 
 def test_nonminimal_feasible_word_is_inconclusive():
     assert propose(BinaryMatrix((1, 2), 3), 1, 5, max_entries=0) is None
+
+
+def test_archived_a2_minimum_transfers_from_compact_rows():
+    pytest.importorskip("scipy.optimize")
+    case = Path(__file__).parents[1]/"examples/constructions/generalized_bicycle_a2.json"
+    checks = load(case).lower().hz
+    syndrome = 0x126102028b09084d
+    candidate = 0x404000040000000000009004000028
+    assert propose_minimum_correction(checks, syndrome, candidate) is None
+    record = propose(checks, syndrome, candidate, pair_rows=32)
+    assert check_redundant_minimum(checks, syndrome, record)
+    assert 1 <= len(record["combinations"]) <= 32
+    assert record["proof"]["weight"] == 8 and record["proof"]["correction"] == hex(candidate)
