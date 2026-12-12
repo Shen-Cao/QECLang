@@ -47,3 +47,5 @@ The defaults allow 16 trials, 150,000 portfolio production steps per member and 
 `empty` requires a verified zero population. `unavailable` means that this rule did not supply a common ceiling. `no_incumbent` reports no admitted positive-dimensional member among the trials. `budget_exhausted` can also explain missing evidence. These outcomes do not assign distance zero. Even with all indices sampled, the retained single-member proof only derives a global upper bound from the common word. Stronger claims based on complete coverage require separate evidence.
 
 The Python entry points are `optimize_cyclic_domain`, `check_domain_search`, `certify_domain_optimum` and `check_domain_optimum` in `qeclang.experiments.domain_optimum`.
+
+Use the [affine cover](coverage.md) when a domain-wide upper bound requires separate assessments of multiple representatives.

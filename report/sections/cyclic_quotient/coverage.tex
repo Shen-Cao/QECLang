@@ -1,0 +1,55 @@
+\subsection{Upper bounds by coverage of indexed presentations}
+\label{sec:cyclic-domain-coverage}
+
+When the distance ceiling from one common cyclic word is loose, a
+partition into verified equivalent presentations allows an upper
+bound for every part. An affine normal form in the ambient cyclic
+family can itself violate the domain constraint. We retain actual
+members as representatives.
+
+Suppose $u$ is a unit modulo $L$ and
+\[
+ A'=uA+a,\qquad B'=uB+b.
+\]
+The two independent translations and simultaneous substitution are
+instances of the generalized bicycle equivalences in
+Wang and Pryadko~\cite[Statement 3]{wang2022gb}.
+For our row convention the map on qubit labels is
+\[
+ \mathrm{VV}(i)\longmapsto\mathrm{VV}(ui),\qquad
+ \mathrm{CC}(i)\longmapsto\mathrm{CC}(ui-a-b).
+\]
+It carries the $X$ check at $r$ to the one at $ur-a$, since the
+two image supports are $ur+uA$ and $ur-uB-a-b$.
+Similarly the $Z$ check at $r$ maps to the one at $ur-b$.
+All maps are bijections. Both ranks and sector distances are preserved.
+
+For each submitted image, independently rank the syndrome supports
+$-A'$ and $B'$ by Section~\ref{sec:cyclic-divisor-domain}. This
+simultaneously checks membership in the domain. If the $c$ images
+have distinct indices in $[0,c)$, they cover that prefix. Equality
+of $c$ with the verified population proves complete coverage.
+Groups may be further split without affecting this argument. In
+particular the number of groups need not count inequivalent codes.
+
+If every presentation has been assessed by transport, omit groups
+with $k=0$ and let $[\ell_i,u_i]$ be the verified intervals of the
+remaining representatives. For a nonempty maximization set,
+\[
+ \max_i\ell_i \ \leq\ \max_{C\in\mathcal D^+} d(C)
+ \ \leq\ \max_i u_i .
+\]
+If any positions remain unassessed, the lower endpoint from a
+positive-dimensional witness survives, but those positions require
+a separate upper bound such as the common word or the block length.
+For a group with exact distance, its number of distinct images
+contributes directly to the distance histogram.
+
+For the order-63 domain of A2~\cite[Appendix B]{panteleev2021degenerate},
+the prescribed divisor is encoded by the coefficient mask
+\texttt{0x7c39}. Each syndrome polynomial has weight five and
+contains the constant term. All $30^2=900$ positions are covered
+by twelve representatives with 75 images apiece. Each has $k=28$.
+The verified counts at distances two, four, six and eight are
+150, 150, 450 and 150. Consequently the maximum is eight within
+this domain, improving the common upper bound of 22.
