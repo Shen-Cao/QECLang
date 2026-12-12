@@ -1,0 +1,11 @@
+{
+  "schema": "qeclang.memory_pair.v1",
+  "probability_ppm": 50000,
+  "confidence_ppm": 950000,
+  "trials": 256,
+  "seed": 4021103,
+  "iterations": 10,
+  "osd_bits": 1275,
+  "source": null,
+  "target": {"max_weight": 4, "max_nodes": 256}
+}

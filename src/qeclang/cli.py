@@ -30,12 +30,14 @@ def main(argv=None):
     from qeclang import cli_archive, cli_catalog, cli_checked_study, cli_circuits, cli_orbit, cli_paired, cli_published, cli_structured, cli_study, cli_workflow
     from qeclang import cli_binomial, cli_binomial_logical, cli_binomial_residual, cli_cyclic_quotient, cli_feedback
     from qeclang.commands import (
-        cyclic_components, cyclic_domain, cyclic_portfolio, cyclic_rate, portfolio_study, stabilizer_support, syndrome,
+        cyclic_components, cyclic_domain, cyclic_portfolio, cyclic_rate, memory_pair,
+        portfolio_study, stabilizer_support, syndrome,
     )
     cyclic_components.register(commands)
     cyclic_domain.register(commands)
     cyclic_portfolio.register(commands)
     cyclic_rate.register(commands)
+    memory_pair.register(commands)
     portfolio_study.register(commands)
     stabilizer_support.register(commands)
     syndrome.register(commands)
@@ -109,6 +111,8 @@ def main(argv=None):
         return cyclic_portfolio.run(args)
     if args.command == 'cyclic-rate':
         return cyclic_rate.run(args)
+    if args.command == 'memory-pair':
+        return memory_pair.run(args)
     if args.command == 'portfolio-study':
         return portfolio_study.run(args)
     if args.command == 'stabilizer-support':
