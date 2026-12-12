@@ -111,7 +111,7 @@ class BranchDecoder:
         sites.sort(key=lambda site: ((syndrome ^ self.columns[site]).bit_count(), site), reverse=True)
         return sites
 
-    def _depths(self, syndrome):
+    def _depths(self, syndrome, allowance):
         weight = syndrome.bit_count()
         if not weight or not self.degree:
             return (0,)
@@ -119,25 +119,40 @@ class BranchDecoder:
         if self.odd:
             lower += (weight-lower) % 2
         # Even a contradiction at the root consumes one node.
-        if lower > self.max_weight:
+        if lower > allowance:
             return (0,)
-        return range(lower, self.max_weight+1, 2 if self.odd else 1)
+        return range(lower, allowance+1, 2 if self.odd else 1)
 
-    def decode(self, syndrome):
+    def decode(self, syndrome, *, fixed_mask=0, fixed_value=0):
+        """Minimize total weight subject to H e = syndrome and e & fixed_mask = fixed_value.
+
+        Fixed one bits count against the weight limit. Search only the
+        unpinned sites after subtracting the fixed syndrome contribution.
+        """
         syndrome = validate_vector(syndrome, self.checks.nrows, "syndrome")
+        fixed_mask = validate_vector(fixed_mask, self.checks.ncols, "fixed_mask")
+        fixed_value = validate_vector(fixed_value, self.checks.ncols, "fixed_value")
+        if fixed_value & ~fixed_mask:
+            raise ValueError("fixed_value must be supported on fixed_mask")
+        if not self.max_nodes:
+            return BranchResult(None, None, 0, "budget_exhausted")
+        pinned = fixed_value.bit_count()
+        if pinned > self.max_weight:
+            return BranchResult(None, None, 1, "weight_limit")
+        required = syndrome ^ self.checks.matvec(fixed_value) if fixed_value else syndrome
         nodes = 0
-        for depth in self._depths(syndrome):
+        for depth in self._depths(required, self.max_weight-pinned):
             stack = []
-            selected, forbidden, residual = 0, 0, syndrome
+            selected, forbidden, residual = fixed_value, fixed_mask, required
             while True:
                 if nodes == self.max_nodes:
                     return BranchResult(None, None, nodes, "budget_exhausted")
                 nodes += 1
                 if not residual:
-                    if self.checks.matvec(selected) != syndrome:
+                    if self.checks.matvec(selected) != syndrome or selected & fixed_mask != fixed_value:
                         raise ArithmeticError("branch correction failed the original check equations")
                     return BranchResult(selected, selected.bit_count(), nodes, "found")
-                choices = self._choices(residual, forbidden, depth - selected.bit_count())
+                choices = self._choices(residual, forbidden, depth + pinned - selected.bit_count())
                 while not choices and stack:
                     selected, forbidden, residual, choices = stack.pop()
                 if not choices:

@@ -1,3 +1,4 @@
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -47,3 +48,27 @@ def test_six_flip_example_requires_a_completed_pass():
     for cap in (0, 1, solution.nodes-1):
         result = BranchDecoder(code.hx, max_weight=6, max_nodes=cap).decode(sx)
         assert result.status == "budget_exhausted" and result.nodes == cap and result.error is None
+
+
+def test_conditioned_minima_for_every_hard_prior_and_syndrome():
+    checks = BinaryMatrix((0b10011, 0b10101, 0b11001), 5)
+    for pins in product((0, 1, None), repeat=checks.ncols):
+        mask = sum(1 << i for i, p in enumerate(pins) if p is not None)
+        value = sum(1 << i for i, p in enumerate(pins) if p == 1)
+        for radius in (0, 3, 5):
+            decoder = BranchDecoder(checks, max_weight=radius)
+            for syndrome in range(8):
+                candidates = [e for e in range(32) if e & mask == value and e.bit_count() <= radius
+                              and checks.matvec(e) == syndrome]
+                result = decoder.decode(syndrome, fixed_mask=mask, fixed_value=value)
+                if not candidates:
+                    assert result.status == "weight_limit"
+                else:
+                    assert result.error in candidates and result.weight == min(map(int.bit_count, candidates))
+
+
+@pytest.mark.parametrize("mask,value", [(3, 4), (-1, 0), (32, 0), (3, True)])
+def test_invalid_pins_fail_even_without_nodes(mask, value):
+    decoder = BranchDecoder(BinaryMatrix.identity(5), max_weight=4, max_nodes=0)
+    with pytest.raises(ValueError):
+        decoder.decode(1, fixed_mask=mask, fixed_value=value)
