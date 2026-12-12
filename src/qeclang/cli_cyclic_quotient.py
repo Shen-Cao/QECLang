@@ -2,6 +2,7 @@
 import json
 
 from .commands import cyclic_metrics
+from .commands.workflow_limits import add_symbolic_options, symbolic_options
 from .cli_structured import construction_input, native_witness_program
 from .constructions.records import canonical_json
 from .workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
@@ -28,6 +29,13 @@ def register(commands):
     synth = sub.add_parser("synthesize", help="realize a pair of quotient coordinates on the physical qubits")
     logical = sub.add_parser("inspect-logical", help="check a synthesized operator and its odd-pairing partner")
     native = sub.add_parser("native", help="export a synthesized logical to the native CSS witness format")
+    program = sub.add_parser("program", help="compose quotient and distance evidence into a typed program")
+    program.add_argument("manifest", help="source construction, or parent when --factor is supplied")
+    program.add_argument("chart", help="quotient chart certificate or successful receipt")
+    program.add_argument("proofs", nargs="*", help="standalone logical, low-weight or orbit receipts")
+    program.add_argument("--factor", help="bind the chart and proofs to the normalized component")
+    program.add_argument("--max-input-bytes", type=int, default=8_000_000, help="maximum bytes per JSON file")
+    add_symbolic_options(program)
     for parser in (certify, check, classify, residual, synth, logical, native):
         _add_common(parser)
     cyclic_metrics.register(sub, _add_common)
@@ -71,6 +79,14 @@ def _action(args, lift, limits, read):
     from .analysis.cyclic_quotient.native import to_native_cyclic_witness
     from .analysis.cyclic_quotient.residual import check_cyclic_residual, classify_cyclic_residual
     verb = args.quotient_verb
+    if verb == "program":
+        from .commands.cyclic_components import _factor_certificate
+        from .workflow.cyclic.builder import cyclic_program
+        from .workflow.program import ProgramLimits
+        policy = ProgramLimits(**symbolic_options(args)[0])
+        factor = _factor_certificate(read(args.factor)) if args.factor is not None else None
+        return cyclic_program(lift, _chart(read(args.chart)), (read(path) for path in args.proofs),
+                              component_certificate=factor, limits=policy), True
     if verb in cyclic_metrics.VERBS:
         return cyclic_metrics.run(args, lift, limits, read, _chart)
     if verb == "certify":
@@ -124,5 +140,6 @@ def run(args):
         result, ok = {"status": "budget_exhausted", "reason": str(error)}, False
     except (ValueError, TypeError, KeyError, OSError) as error:
         result, ok = {"status": "invalid_request", "reason": str(error)}, False
-    print(json.dumps(result, sort_keys=True, allow_nan=False))
+    print(canonical_json(result) if args.quotient_verb == "program" and ok else
+          json.dumps(result, sort_keys=True, allow_nan=False))
     return 0 if ok else 2

@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 
 from qeclang.workflow import ExecutionLimits, Program, ProgramLimits, execute, replay
+from qeclang.workflow.budget import CyclicExecutionLimits
+from .commands.workflow_limits import add_cyclic_options, add_symbolic_options, cyclic_options, symbolic_options
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
@@ -19,14 +21,11 @@ def register(commands):
     parser.add_argument("--max-inspection-relations", type=int, default=512)
     parser.add_argument("--max-inspection-certificates", type=int, default=256)
     parser.add_argument("--max-record-bytes", type=int, default=32_000_000)
-    parser.add_argument("--max-lift-order", type=int, help="cyclic factor and total group order at symbolic admission")
-    parser.add_argument("--max-lift-group-size", type=int, help="override the total group order ceiling independently")
-    parser.add_argument("--max-lift-factors", type=int, help="number of cyclic factors at symbolic admission")
-    parser.add_argument("--max-symbolic-sites", type=int, help="symbolic axis bound for construction metadata")
-    parser.add_argument("--max-program-integer-bits", type=int, help="input integer width for programs and artifacts")
+    add_symbolic_options(parser)
     parser.add_argument("--no-relation-checks", action="store_true")
     for name, default in vars(ExecutionLimits()).items():
         parser.add_argument("--" + name.replace("_", "-"), type=int, default=default)
+    add_cyclic_options(parser)
 
 
 def _read_record(path, limit):
@@ -36,28 +35,19 @@ def _read_record(path, limit):
 
 def run(args: argparse.Namespace):
     try:
-        limits = ExecutionLimits(**{k: getattr(args, k) for k in vars(ExecutionLimits())})
+        cyclic = cyclic_options(args)
+        execution_type = CyclicExecutionLimits if cyclic else ExecutionLimits
+        limits = execution_type(**{k: getattr(args, k) for k in vars(ExecutionLimits())}, **cyclic)
         policy = {"limits": limits, "verify_relations": not args.no_relation_checks}
-        symbolic = {}
-        imported = {}
-        if args.max_lift_order is not None:
-            symbolic.update(max_cyclic_order=args.max_lift_order, max_group_size=args.max_lift_order)
-            imported["max_lift_group_size"] = args.max_lift_order
-        if args.max_lift_group_size is not None:
-            symbolic["max_group_size"] = imported["max_lift_group_size"] = args.max_lift_group_size
-        if args.max_lift_factors is not None:
-            symbolic["max_group_factors"] = imported["max_lift_factors"] = args.max_lift_factors
-        if args.max_symbolic_sites is not None:
-            symbolic["max_symbolic_sites"] = imported["max_lift_sites"] = args.max_symbolic_sites
-        if args.max_program_integer_bits is not None:
-            symbolic["max_integer_bits"] = imported["max_integer_bits"] = args.max_program_integer_bits
+        symbolic, imported = symbolic_options(args)
         program = Program.load(args.program, limits=replace(ProgramLimits(), **symbolic))
         if args.allow_prefix and args.inspect is None:
             raise ValueError('--allow-prefix applies only to inspection')
         if args.inspect is not None:
-            from qeclang.workflow.inspect_run import InspectionLimits, inspect_run
+            from qeclang.workflow.inspect_run import CyclicInspectionLimits, InspectionLimits, inspect_run
             from qeclang.workflow.import_artifact import ImportLimits
-            inspection = InspectionLimits(max_relation_checks=args.max_inspection_relations,
+            inspection_type = CyclicInspectionLimits if cyclic else InspectionLimits
+            inspection = inspection_type(max_relation_checks=args.max_inspection_relations,
                 max_certificates=args.max_inspection_certificates,
                 max_rank_steps=limits.max_rank_steps, max_blocks=limits.max_blocks,
                 max_symbolic_terms=limits.max_symbolic_terms, max_lift_degree=limits.max_lift_degree,
@@ -68,6 +58,7 @@ def run(args: argparse.Namespace):
                 max_interval_transport_work=limits.max_interval_transport_work,
                 max_exclusion_verify_steps=limits.max_exclusion_verify_steps,
                 max_exclusion_indices=limits.max_exclusion_indices,
+                **cyclic,
                 record=JSONLimits(max_bytes=args.max_record_bytes, max_integer_bits=4096,
                                   max_payload_items=8_000_000),
                 artifacts=ImportLimits(max_bytes=limits.max_artifact_bytes, max_axis=limits.max_axis,
