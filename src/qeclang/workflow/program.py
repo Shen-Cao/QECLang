@@ -90,6 +90,9 @@ class ProgramNode:
     code_id: str | None
     sector: str | None
     _params_json: str
+    # Cached input shape for consumers. Neither value certifies a mathematical claim.
+    _scalar_cyclic: bool
+    _declared_chart_k: int | None
 
     def __new__(cls, *args, **kwargs):
         raise TypeError("ProgramNode is constructed by Program.from_dict")

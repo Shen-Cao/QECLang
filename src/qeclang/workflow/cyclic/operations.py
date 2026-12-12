@@ -1,0 +1,119 @@
+"""Composition rules for verified scalar cyclic facts in topological program order."""
+from qeclang.algebra.polynomial import WorkLimitExceeded
+from qeclang.constructions.records import fingerprint
+from ..budget import BudgetExceeded
+from ..json_input import canonical_json
+from ..lift_inspection import InspectionQuota
+from ..relations import RelationError
+from .payload import CLAIM_SCHEMA, validate_claim
+from .proofs import verify_import
+
+
+class _VerificationLimit(BudgetExceeded):
+    def __init__(self, reason):
+        self.detail = {"resource": "cyclic_verification"}
+        Exception.__init__(self, reason)
+
+
+def _parameters(value, copies=1):
+    return {key: value[key] * copies for key in ("n", "rank_x", "rank_z", "k")}
+
+
+def _claim(source, parameters, lower, upper):
+    status = "no_logicals" if not parameters["k"] else "exact" if lower == upper else "bounded"
+    result = dict(schema=CLAIM_SCHEMA, source=source, **parameters, status=status,
+                  lower_bound=lower, upper_bound=upper, distance=lower if status == "exact" else None)
+    validate_claim(result)
+    return result
+
+
+def _check_subject(lift, premise):
+    if (lift.a.shape != (1, 1) or lift.b.shape != (1, 1) or len(lift.a.orders) != 1
+            or premise["source"] != fingerprint(lift)):
+        raise ValueError("cyclic premise belongs to a different scalar construction")
+
+
+def _intersection(lift, left, right):
+    _check_subject(lift, left)
+    if left["source"] != right["source"] or _parameters(left) != _parameters(right):
+        raise ValueError("cyclic intervals have different sources or parameters")
+    if not left["k"]:
+        return dict(left)
+    lower = max(left["lower_bound"], right["lower_bound"])
+    upper = min(left["upper_bound"], right["upper_bound"])
+    if lower > upper:
+        raise ValueError("verified cyclic intervals do not intersect")
+    return _claim(left["source"], _parameters(left), lower, upper)
+
+
+def _transport(parent, child, claim):
+    """The second input is the direct result of a mandatory checked component edge."""
+    _check_subject(child, claim)
+    copies, remainder = divmod(parent.n, child.n)
+    if not copies or remainder or child.n != claim["n"]:
+        raise ValueError("incompatible cyclic component and parent dimensions")
+    return _claim(fingerprint(parent), _parameters(claim, copies),
+                  claim["lower_bound"], claim["upper_bound"])
+
+
+def _derive(op, args, params, meter):
+    if op == "lift.import_cyclic_chart":
+        return verify_import(op, args[0], params["certificate"], None,
+                             meter.limits, meter.remaining, meter.charge)
+    if op == "lift.cyclic_intersection":
+        return _intersection(*args)
+    if op == "lift.cyclic_transport":
+        return _transport(*args)
+
+    lift, premise = args
+    _check_subject(lift, premise)
+    source, facts = premise["source"], _parameters(premise["claim"])
+    if op == "lift.cyclic_from_binomial":
+        distance = premise["claim"]["distance"]
+        return _claim(source, facts, distance, distance)
+    if op == "lift.cyclic_chart_distance":
+        if not facts["k"]:
+            return _claim(source, facts, None, None)
+        sector = premise["sectors"]["z"]
+        weight = sum(int(sector[name], 16).bit_count() for name in ("t_prime", "s_prime"))
+        return _claim(source, facts, 1, weight)
+    lo, hi = verify_import(op, lift, premise, params["record"],
+                           meter.limits, meter.remaining, meter.charge)
+    return _claim(source, facts, lo, hi)
+
+
+def execute_cyclic(op, args, params, ledger):
+    if op == "lift.cyclic_transport":
+        ledger.charge("transports", 1)
+    try:
+        return _derive(op, args, params, ledger)
+    except WorkLimitExceeded as exc:
+        raise _VerificationLimit(str(exc)) from exc
+    except ValueError as exc:
+        raise RelationError(str(exc)) from exc
+
+
+def instance_claim(op, value):
+    if op == "lift.import_cyclic_chart":
+        return dict(scope="instance", predicate="logical_dimension", source=value["source"],
+                    method=op, value=value["claim"]["k"], **value["claim"])
+    return dict(scope="instance", predicate="cyclic_distance", method=op, sector="pauli",
+                value=value["distance"], **{k: v for k, v in value.items() if k != "schema"})
+
+
+def inspect_cyclic(node, args, refs, value, key, reader):
+    """Recheck every instruction, even if its output digest has already appeared."""
+    if node.op.startswith("lift.import_cyclic_"):
+        reader.charge("certificates")
+    if node.op == "lift.cyclic_transport":
+        reader.charge("relation_checks")
+    try:
+        expected = _derive(node.op, args, node.params, reader)
+    except WorkLimitExceeded as exc:
+        raise InspectionQuota(str(exc)) from exc
+    if canonical_json(expected) != canonical_json(value):
+        raise ValueError("cyclic workflow artifact differs from its checked premises")
+    fact = instance_claim(node.op, expected)
+    if node.op == "lift.cyclic_transport":
+        fact.update(copies=args[0].n // args[1].n, component_source=args[2]["source"])
+    return dict(**fact, node=node.id, evidence=key, premises=refs, premise_nodes=list(node.inputs))

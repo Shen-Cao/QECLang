@@ -4,7 +4,7 @@ from collections import Counter
 from qeclang.constructions.records import canonical_json
 from qeclang.provenance import runtime_provenance
 from .artifacts import describe
-from .budget import BudgetExceeded, ExecutionLimits, Ledger
+from .budget import BudgetExceeded, CyclicExecutionLimits, ExecutionLimits, Ledger, cyclic_policy
 from .operations import UnavailableEvidence, evaluate
 from .lift_operations import evaluate_lift
 from .lift_relations import comparison_units, check_lift
@@ -45,6 +45,9 @@ def _evidence(op, args, params, value, ledger, verify):
     if op == 'lift.import_binomial_distance':
         from .binomial_proof import instance_claim
         return {'assurance': 'independently_checked', **instance_claim(value), 'verifier': value['schema']}
+    if op.startswith(('lift.import_cyclic_', 'lift.cyclic_')):
+        from .cyclic.operations import instance_claim
+        return {'assurance': 'independently_checked', **instance_claim(op, value), 'verifier': op + '.v1'}
     if op == 'lift.parameters':
         return {'assurance': 'producer_computed' if value['status'] == 'exact' else 'unavailable',
                 'scope': 'instance', 'predicate': 'logical_dimension', 'analysis_status': value['status'],
@@ -72,7 +75,7 @@ def execute(program: Program, *, limits=ExecutionLimits(), verify_relations=True
         raise TypeError("execute requires a parsed Program and ExecutionLimits")
     if type(verify_relations) is not bool:
         raise TypeError("verify_relations must be boolean")
-    ledger = Ledger(limits)
+    ledger = Ledger(cyclic_policy(program, limits, CyclicExecutionLimits))
     consumers = Counter(i for node in program.nodes for i in node.inputs)
     runtime = runtime_provenance()
     trace, artifacts, values, ids = [], {}, {}, {}
@@ -142,7 +145,7 @@ def replay(program: Program, record: dict, *, limits=ExecutionLimits(), verify_r
     if record.get("runtime") != runtime_provenance():
         return False
     ledger = record.get("ledger")
-    if not isinstance(ledger, dict) or ledger.get("limits") != vars(limits):
+    if not isinstance(ledger, dict) or ledger.get("limits") != vars(cyclic_policy(program, limits, CyclicExecutionLimits)):
         return False
     if record.get("verify_relations") is not verify_relations:
         return False

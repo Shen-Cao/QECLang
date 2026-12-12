@@ -65,6 +65,9 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
     elif node.op == 'lift.import_binomial_distance':
         from .binomial_proof import inspect_import
         claims.append(inspect_import(node, args[0], value, key, reader))
+    elif node.result_type in ('cyclic_chart', 'cyclic_distance_claim'):
+        from .cyclic.operations import inspect_cyclic
+        claims.append(inspect_cyclic(node, args, refs, value, key, reader))
     elif node.op == 'lift.parameters':
         verified = reader.lifts.parameters(node, args[0], value, key, limits)
         if verified is not None:

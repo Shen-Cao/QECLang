@@ -31,6 +31,9 @@ def evaluate_lift(op, args, params, ledger, program_limits):
     if op == 'lift.import_binomial_distance':
         from .binomial_proof import execute_import
         return execute_import(lift, params['certificate'], ledger, program_limits)
+    if op.startswith(('lift.import_cyclic_', 'lift.cyclic_')):
+        from .cyclic.operations import execute_cyclic
+        return execute_cyclic(op, args, params, ledger)
     if op == 'lift.css':
         ledger.matrices(lift.n, *lift.check_counts)
         bound_symbolic(lift, ledger)

@@ -248,6 +248,14 @@ def import_artifact(record, expected_kind, *, limits=ImportLimits(), budget=None
             if payload["claim"]["n"] > limits.max_lift_sites:
                 raise ImportLimitExceeded("structural distance blocklength exceeds max_lift_sites")
             value = json.loads(canonical_json(payload))
+        elif expected_kind in ("cyclic_chart", "cyclic_distance_claim"):
+            from .cyclic.payload import validate_chart, validate_claim
+            payload = record["payload"]
+            n = (validate_chart(payload)["claim"]["n"] if expected_kind == "cyclic_chart"
+                 else validate_claim(payload)["n"])
+            if n > limits.max_lift_sites or n // 2 > limits.max_lift_group_size or limits.max_lift_factors < 1:
+                raise ImportLimitExceeded("cyclic artifact exceeds symbolic site or group limits")
+            value = json.loads(canonical_json(payload))
         elif expected_kind == "exclusion":
             value = import_exclusion_payload(record["payload"], limits=limits)
         elif expected_kind == "distance_claim":

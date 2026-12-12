@@ -11,7 +11,20 @@ from .json_input import JSONLimits, integer as _integer
 from .low_weight_payload import BRANCH_SCHEMA, exclusion_payload, membership_rows_fit, permutation_entries
 from .lift_types import construction_limits, validate_lift_literal, validate_parameter_request
 
+_CYCLIC = MappingProxyType({
+    "lift.import_cyclic_chart": (("lift",), "cyclic_chart"),
+    "lift.import_cyclic_low_weight": (("lift", "cyclic_chart"), "cyclic_distance_claim"),
+    "lift.import_cyclic_logical": (("lift", "cyclic_chart"), "cyclic_distance_claim"),
+    "lift.import_cyclic_distance": (("lift", "cyclic_chart"), "cyclic_distance_claim"),
+    "lift.cyclic_chart_distance": (("lift", "cyclic_chart"), "cyclic_distance_claim"),
+    "lift.cyclic_from_binomial": (("lift", "structural_distance"), "cyclic_distance_claim"),
+    "lift.cyclic_intersection": (("lift", "cyclic_distance_claim", "cyclic_distance_claim"),
+                                 "cyclic_distance_claim"),
+    "lift.cyclic_transport": (("lift", "lift", "cyclic_distance_claim"), "cyclic_distance_claim"),
+})
+
 _SIGNATURES = MappingProxyType({
+    **_CYCLIC,
     "lift.literal": ((), "lift"),
     "lift.cyclic_component": (("lift",), "lift"),
     "lift.parameters": (("lift",), "parameters"),
@@ -182,6 +195,8 @@ class NodeType:
     mz: int
     code_id: str | None
     sector: str | None
+    _scalar_cyclic: bool = False
+    _declared_chart_k: int | None = None
 
 
 def derive_node_type(op, args, params, limits):
@@ -190,6 +205,7 @@ def derive_node_type(op, args, params, limits):
     if tuple(arg.result_type for arg in args) != expected:
         raise ValueError(f"input types do not match {op}: expected {expected}")
     code_id = sector = None
+    scalar_cyclic, declared_chart_k = False, None
     n = args[0].n if args else 0
     mx = args[0].mx if args else 0
     mz = args[0].mz if args else 0
@@ -197,10 +213,19 @@ def derive_node_type(op, args, params, limits):
         require_fields(params, ("construction",))
         shape = validate_lift_literal(params["construction"], limits=construction_limits(limits))
         n, mx, mz = shape.n, shape.x_checks, shape.z_checks
+        scalar_cyclic = len(shape.orders) == 1 and shape.a_shape == shape.b_shape == (1, 1)
     elif op == "lift.cyclic_component":
+        from .cyclic.syntax import scalar
         from .cyclic_component import static_shape
         require_fields(params, ("certificate",))
+        scalar(args[0])
         n, mx, mz = static_shape(params["certificate"], args[0], limits)
+        scalar_cyclic = True
+    elif op in _CYCLIC:
+        from .cyclic.syntax import validate_operation
+        code_id, sector = validate_operation(op, args, params)
+        if result_type == "cyclic_chart":
+            declared_chart_k = params["certificate"]["claim"]["k"]
     elif op == "lift.parameters":
         validate_parameter_request(params)
         code_id = args[0].id
@@ -292,7 +317,7 @@ def derive_node_type(op, args, params, limits):
         code_id, sector = args[0].id, args[1].sector
     else:
         require_fields(params, ())
-    return NodeType(result_type, n, mx, mz, code_id, sector)
+    return NodeType(result_type, n, mx, mz, code_id, sector, scalar_cyclic, declared_chart_k)
 
 
 __all__ = ["NodeType", "operation_signature", "derive_node_type", "require_fields", "identifier"]

@@ -23,7 +23,8 @@ ARTIFACT_SCHEMA = "qeclang.workflow.artifact.v1"
 CHAIN_SCHEMA = "qeclang.workflow.chain.v1"
 DISTANCE_SCHEMA = "qeclang.workflow.distance.v1"
 KINDS = frozenset(("css", "chain", "sparse_css", "distance", "witness", "lift", "parameters",
-                   "exclusion", "distance_claim", "structural_distance"))
+                   "exclusion", "distance_claim", "structural_distance", "cyclic_chart",
+                   "cyclic_distance_claim"))
 _SERIALIZATION_LIMITS = JSONLimits(max_integer_bits=4096)
 _DISTANCE_FIELDS = frozenset(("source", "sector", "lower_bound", "upper_bound", "witness",
                               "searched_through", "candidates", "status"))
@@ -147,6 +148,10 @@ def describe(kind, value, *, limits=_SERIALIZATION_LIMITS):
     elif kind == "structural_distance":
         from .binomial_proof import certificate_payload
         payload = certificate_payload(value, limits)
+    elif kind in ("cyclic_chart", "cyclic_distance_claim"):
+        from .cyclic.payload import validate_chart, validate_claim
+        validate_json_data(value, limits=limits)
+        payload = validate_chart(value) if kind == "cyclic_chart" else validate_claim(value)
     elif kind == "exclusion":
         payload = exclusion_payload(value, limits=limits)
     elif kind == "distance_claim":
