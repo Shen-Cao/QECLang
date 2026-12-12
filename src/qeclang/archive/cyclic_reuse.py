@@ -22,6 +22,11 @@ _PROOFS = frozenset((
     "lift.import_cyclic_distance", "lift.import_cyclic_logical", "lift.cyclic_intersection",
     "lift.import_binomial_distance", "lift.cyclic_from_binomial",
 ))
+_BRIDGES = frozenset(("lift.cyclic_exclusion", "lift.cyclic_from_css"))
+_CSS_PROOFS = frozenset((
+    "css.import_exclusion", "css.import_witness", "css.witness_distance",
+    "css.combine_distance", "css.full_distance",
+))
 
 
 def _target_policy(target, certificate, limits):
@@ -52,6 +57,25 @@ def _target_policy(target, certificate, limits):
     return policy
 
 
+def _binding(view, premise, source_id, css_id):
+    """Bind one direct CSS expansion while walking backwards from its consumers."""
+    if premise.op in _BRIDGES:
+        lift, prior, physical, evidence = premise.inputs
+        if (lift != source_id or view.node(prior).code_id != source_id
+                or css_id not in (None, physical) or view.node(evidence).code_id != physical):
+            raise ValueError("cyclic reuse requires a single direct CSS expansion of the child")
+        return physical
+    if premise.op == "lift.css":
+        valid = premise.id == css_id and premise.inputs == (source_id,)
+    elif premise.op in _CSS_PROOFS:
+        valid = premise.inputs[0] == css_id == premise.code_id
+    else:
+        valid = premise.op in _PROOFS and premise.inputs[0] == source_id
+    if not valid:
+        raise ValueError("cyclic reuse requires direct child evidence without search or transport ancestry")
+    return css_id
+
+
 def _select(view, distance_node):
     node = view.node(distance_node)
     if node.result_type != "cyclic_distance_claim" or node.sector != "pauli":
@@ -67,12 +91,12 @@ def _select(view, distance_node):
     # original parent and unrelated claims into the new proof.
     needed = {node.id}
     proofs = []
+    css_id = None
     for entry in reversed(view.program.nodes):
         if entry.id not in needed or entry.id == source.id:
             continue
         premise = view.node(entry.id)
-        if premise.op not in _PROOFS or premise.inputs[0] != source.id:
-            raise ValueError("cyclic reuse requires direct child evidence without transport ancestry")
+        css_id = _binding(view, premise, source.id, css_id)
         proofs.append(premise)
         needed.update(premise.inputs)
     return view.value(source.id, "lift"), claim["source"], reversed(proofs)
@@ -83,9 +107,12 @@ def make_cyclic_reuse_program(store, key, distance_node, target, component_certi
     """Read a checked child claim and reconstruct only its premises on the target.
 
     Supply a scalar cyclic parent lift and its bare component certificate.
+    Physical premises can include one direct binary expansion of the child,
+    imported witnesses and exclusions, and their checked interval joins.
+    The new program repeats that expansion under its own matrix limits.
     The archive inspection and the new factor check share the reader's relation
-    count and lift comparison allowances. The returned program is self-contained and verifies
-    the original proofs and the new relation again when executed or inspected.
+    count and lift comparison allowances. The returned program is self-contained
+    and verifies the proofs and new relation again when executed or inspected.
     """
     if not isinstance(limits, ArchiveLimits) or type(allow_prefix) is not bool:
         raise TypeError("cyclic reuse requires ArchiveLimits and a boolean prefix policy")
