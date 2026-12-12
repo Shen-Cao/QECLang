@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 import re
 
+from .budget import CYCLIC_COUNTERS, _CyclicWork, cyclic_policy
 from .import_artifact import ImportBudget, ImportLimitExceeded, ImportLimits, import_artifact
 from .json_input import JSONLimitExceeded, JSONLimits, validate_json_data
 from .program import Program
@@ -29,14 +30,16 @@ class InspectionLimits:
     artifacts: ImportLimits = field(default_factory=ImportLimits)
 
     def __post_init__(self):
-        for value in (self.max_relation_checks, self.max_certificates, self.max_rank_steps,
-                      self.max_lift_comparison_units, self.max_row_map_work, self.max_exclusion_verify_steps,
-                      self.max_exclusion_indices, self.max_interval_transport_work, self.max_blocks, self.max_symbolic_terms, self.max_lift_degree,
-                      self.max_polynomial_degree, self.max_polynomial_operations):
-            if type(value) is not int or value < 0:
+        for name, value in vars(self).items():
+            if name.startswith("max_") and (type(value) is not int or value < 0):
                 raise ValueError("inspection counters must be nonnegative integers")
         if not isinstance(self.record, JSONLimits) or not isinstance(self.artifacts, ImportLimits):
             raise TypeError("invalid inspection limit types")
+
+
+@dataclass(frozen=True)
+class CyclicInspectionLimits(_CyclicWork, InspectionLimits):
+    """Reader-selected cumulative allowances for cyclic proof imports."""
 
 
 _RUN_FIELDS = {"schema", "program", "status", "runtime", "verify_relations", "outputs",
@@ -72,8 +75,11 @@ def _stop_marker(node, step, status, bindings):
             _require(node.op == 'lift.import_binomial_distance', 'unexpected structural distance stop marker')
         if step['resource'] == 'cyclic_component_verification':
             _require(node.op == 'lift.cyclic_component', 'unexpected cyclic component stop marker')
+        if step['resource'] == 'cyclic_verification':
+            _require(node.op.startswith('lift.import_cyclic_'), 'unexpected cyclic proof stop marker')
         extra = ({'resource'} if step['resource'] in ('artifact_admission', 'exclusion_verification',
-                                                      'binomial_verification', 'cyclic_component_verification')
+                                                      'binomial_verification', 'cyclic_component_verification',
+                                                      'cyclic_verification')
                  else {'resource', 'requested', 'available'})
         _require(set(step) == _STOP_FIELDS | extra, 'invalid budget stop fields')
         if 'requested' in extra:
@@ -92,10 +98,15 @@ class _Reader:
         self.lifts = LiftInspection(limits.max_rank_steps, limits.max_lift_comparison_units)
         self.counts = {'relation_checks': 0, 'certificates': 0, 'row_map_work': 0, 'exclusion_verify_steps': 0,
                        'interval_transport_work': 0}
+        if isinstance(limits, CyclicInspectionLimits):
+            self.counts.update(dict.fromkeys(CYCLIC_COUNTERS, 0))
         self.checked_exclusions = set()
         self.checked_intervals = set()
         self.prefix_nodes = ()
         self.stop = None
+
+    def remaining(self, key):
+        return getattr(self.limits, 'max_' + key) - self.counts[key]
 
     def charge(self, key, amount=1):
         if self.counts[key] + amount > getattr(self.limits, 'max_' + key):
@@ -180,7 +191,7 @@ def inspect_run(program: Program, record, *, limits=InspectionLimits(), allow_pr
         raise TypeError('inspect_run requires Program and InspectionLimits')
     if type(allow_prefix) is not bool:
         raise TypeError('allow_prefix must be boolean')
-    reader = _Reader(limits)
+    reader = _Reader(cyclic_policy(program, limits, CyclicInspectionLimits))
     try:
         status, claims, relations, reported, reason = _inspect(program, record, reader, allow_prefix)
     except (InspectionQuota, JSONLimitExceeded, ImportLimitExceeded) as exc:
@@ -190,7 +201,8 @@ def inspect_run(program: Program, record, *, limits=InspectionLimits(), allow_pr
     structured = any(n.op.startswith('lift.') for n in program.nodes)
     scope = ('based_relations_css_upper_witnesses_and_traced_ranks' if structured
              else 'based_relations_and_css_upper_witnesses')
-    if any(n.result_type in ('exclusion', 'distance_claim', 'structural_distance') for n in program.nodes):
+    if any(n.result_type in ('exclusion', 'distance_claim', 'structural_distance', 'cyclic_chart',
+                             'cyclic_distance_claim') for n in program.nodes):
         scope = 'declared_workflow_relations_and_explicit_proof_premises'
     checked_nodes = {c['node'] for c in claims}
     inspected_nodes = ({node.id for node in program.nodes} if status == 'checked'

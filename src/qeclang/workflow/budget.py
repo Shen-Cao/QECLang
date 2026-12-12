@@ -3,6 +3,25 @@ from dataclasses import asdict, dataclass, fields
 
 
 @dataclass(frozen=True)
+class _CyclicWork:
+    max_cyclic_algebra_steps: int = 10_000_000
+    max_cyclic_transitions: int = 10_000_000
+    max_cyclic_state_visits: int = 10_000_000
+    max_cyclic_orbit_steps: int = 1_000_000
+
+
+CYCLIC_COUNTERS = tuple(f.name.removeprefix("max_") for f in fields(_CyclicWork))
+
+
+def cyclic_policy(program, limits, extended):
+    """Extend only workflows with cyclic claims. Existing study policies remain byte-stable."""
+    if not isinstance(limits, extended) and any(
+            node.result_type in ("cyclic_chart", "cyclic_distance_claim") for node in program.nodes):
+        return extended(**vars(limits))
+    return limits
+
+
+@dataclass(frozen=True)
 class ExecutionLimits:
     max_candidates: int = 100_000
     max_optional_checks: int = 256
@@ -39,6 +58,11 @@ class ExecutionLimits:
             raise ValueError("polynomial degrees exceed the workflow record word limit")
 
 
+@dataclass(frozen=True)
+class CyclicExecutionLimits(_CyclicWork, ExecutionLimits):
+    """Override the additional cumulative allowances for cyclic proof imports."""
+
+
 class BudgetExceeded(Exception):
     def __init__(self, resource, requested, remaining):
         self.detail = dict(resource=resource, requested=requested, available=remaining)
@@ -56,6 +80,8 @@ class Ledger:
         self.used = {k: 0 for k in ("candidates", "optional_checks", "transports", "witness_imports", "row_map_work",
                                     "artifact_bytes", "validation_work", "rank_steps", "lift_comparison_units",
                                     "exclusion_steps", "exclusion_verify_steps", "interval_transport_work")}
+        if isinstance(limits, CyclicExecutionLimits):
+            self.used.update(dict.fromkeys(CYCLIC_COUNTERS, 0))
         self.peak_requested = {k: 0 for k in ("axis", "matrix_bits", "basis_bits", "blocks", "symbolic_terms")}
 
     def remaining(self, resource):
