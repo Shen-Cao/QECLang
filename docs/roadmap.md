@@ -168,6 +168,12 @@ Their stacked binary check ranks differ. The analogous A2 calculation
 leaves a gap between the best verified member lower bound and the common
 ceiling. [Domain comparisons](cyclic_domain/optimum_validation.md).
 
+The [stabilizer support invariant](stabilizer_support.md) rules out local
+unitary equivalence up to permutation for the two 48-qubit optima.
+Its independent checker still traverses all nonzero pure sector words
+on a CSS input or the full nonidentity group for a signed presentation.
+Equal invariants leave the comparison open.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

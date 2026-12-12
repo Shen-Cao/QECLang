@@ -237,6 +237,9 @@ and opposite-sector partner for workflow inspection.
 The [domain optimizer](docs/cyclic_domain/optimum.md) combines a common
 ceiling with a checked member lower bound. It certifies a maximum distance
 of eight in a [domain of 182,329 ordered pairs](docs/cyclic_domain/optimum_validation.md).
+The [minimum stabilizer support comparison](docs/stabilizer_support.md)
+distinguishes two attaining codes under products of single-qubit unitaries
+and permutations of the physical sites.
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
