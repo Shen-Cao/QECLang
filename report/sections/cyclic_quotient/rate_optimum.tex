@@ -1,0 +1,35 @@
+\subsection{Maximum distance at order 63 with five terms in each seed}
+\label{sec:cyclic-rate-optimum}
+
+Consider the 125\,102\,880 ordered support pairs of Section~\ref{sec:cyclic-rate-screen}
+at $L=63$, $w_A=w_B=5$, $k\geq28$. Their maximum quantum distance is
+ten. The following native row supports attain it:
+\[
+ A=\{0,33,35,57,62\},\qquad B=\{0,3,15,23,50\}.
+\]
+The common divisor in the $Z$ syndrome has coefficient mask
+\texttt{0x9adf} and degree 15. Both check ranks are 48.
+The $Z$ word on sites $\{0,5,11,32,33,34,88,93,101,108\}$ is closed.
+A closed $X$ word with coefficient mask
+\texttt{0x18b6518557419} has odd overlap with it. A complete
+depth-nine physical exclusion and a separate equal-half calculation
+in both sectors establish $[[126,30,10]]$.
+
+The seven unresolved substitution groups admit full affine covers
+with 246 representatives across 32\,900 positions. Intersecting
+their checked upper bounds with the two common-word exclusions
+gives a ceiling of ten. Only six exact gcd classes can attain it.
+They are the six disjoint images of the domain with divisor
+\texttt{0x9adf}, all with $k=30$. Its 900 anchored positions have
+distances two, six and ten with counts 150, 600 and 150, respectively.
+The 900 maximizing anchored pairs across all six images give
+$900\cdot 63^2/25=142\,884$ unrestricted presentations.
+All belong to one affine orbit.
+
+The restriction $k=28$ gives maximum eight, agreeing with the separate
+five-plus-five result reported in
+Smarandache, Nourozi and Mitchell~\cite{smarandache2026algebraic}.
+Their five-plus-six family has a different weight constraint.
+For related divisor-driven searches see Lu et al.~\cite{lu2026divisor}.
+The accompanying order-63 computational note details the finite
+arguments, independent verification and limits on the claims.

@@ -1,0 +1,57 @@
+\notehead{Bounding the full search space}
+
+Anchor each seed at exponent zero. Every nonempty support can be
+translated this way without changing dimension or distance. Each
+ordered pair admits $5^2$ anchoring shifts and each anchored pair
+admits $63^2$ inverse shifts. Hence a translation-invariant property
+holding at $N$ anchored positions holds at $63^2N/25$ unrestricted ones.
+
+For each of the $\binom{62}{4}=557\,845$ anchored single supports,
+compute its gcd with $f$. If the resulting polynomial $p$ occurs
+$N(p)$ times, the multiplicity of a common gcd $g$ is
+\[
+  C(g)=\sum_{\gcd(p,q)=g} N(p)N(q).
+\]
+The 146 single-support gcds require 21\,316 ordered combinations.
+Summing over $2\deg g\geq28$ gives 788\,000 anchored pairs, or
+125\,102\,880 unrestricted ordered pairs.
+
+\topic{Nine groups of divisor domains}
+The 60 realized eligible gcds have 38 divisibility-minimal elements.
+The domains of their multiples cover the eligible set. A common unit
+substitution $x\mapsto x^u$ permutes sites and both sets of checks.
+For each mapped divisor the verifier checks ideal inclusion in both
+directions using the inverse unit. This reduces the 38 domains to nine
+representative bounds. Overlaps are handled by taking the tightest
+applicable upper bound for each exact gcd.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Divisor mask & Domains & Pairs per domain & Assessed anchors & Upper\\
+\midrule
+\texttt{0x4081}  & 1 & 680\,625 & 0 & 6\\
+\texttt{0x455f}  & 6 & 3\,600 & 30 & 8\\
+\texttt{0x4aa9}  & 3 & 225 & 3 & 6\\
+\texttt{0x4af3}  & 6 & 900 & 12 & 8\\
+\texttt{0x8009}  & 2 & 24\,025 & 169 & 6\\
+\texttt{0x9683}  & 6 & 2\,025 & 17 & 6\\
+\texttt{0x9adf}  & 6 & 900 & 6 & \textbf{10}\\
+\texttt{0xa375}  & 6 & 1\,225 & 9 & 8\\
+\texttt{0x41049} & 2 & 4\,225 & 0 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pair counts use anchored supports. Two rows use common classical
+words~\cite{wang2022gb}. The other seven use complete affine covers
+of the representative domain, with a checked portfolio for each
+anchor. Only the six domains in the \texttt{0x9adf} group can attain
+ten. Each consists of a distinct exact gcd class of dimension 30.
+
+For a domain specified by $D\mid f$, both syndrome polynomials are
+multiples of $D$. A nonzero $w$ of degree below 63 with $Dw=0$ in
+$R$ makes both $(w,0)$ and $(0,w)$ closed. Write $s=hs'$ and $t=ht'$
+where $h=\gcd(s,t)$. The map $(p,q)\mapsto s'p+t'q$ kills every
+boundary. It cannot kill both placements, since $s',t'$ are coprime.
+Thus $\wt(w)$ bounds every distance in the domain.

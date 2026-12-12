@@ -1,0 +1,37 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor,fancyhdr}
+\usepackage[top=26mm,bottom=25mm,left=24mm,right=24mm,headheight=15pt]{geometry}
+\definecolor{accent}{HTML}{125D61}
+\definecolor{ink}{HTML}{1C2834}
+\usepackage[colorlinks=true,allcolors=accent]{hyperref}
+\hypersetup{pdftitle={Distance ten in a length-126 generalized bicycle family},
+            pdfauthor={QECLang Research Project}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{accent}\textbf{QECLang}\enspace / \enspace Finite code studies}
+\fancyhead[R]{\sffamily\small Cyclic lifts of order 63}
+\fancyfoot[L]{\footnotesize\sffamily\color{accent}Computational research note}
+\fancyfoot[R]{\sffamily\thepage}
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\notehead}[1]{\section*{\sffamily\color{accent}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\par\nobreak\smallskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\color{ink}
+\input{sections/order_63/construction}
+\clearpage
+\input{sections/order_63/distance}
+\clearpage
+\input{sections/order_63/maximum}
+\clearpage
+\input{sections/order_63/verification}
+\end{document}

@@ -1,0 +1,51 @@
+\notehead{Attainment and independent checks}
+
+Each of the six remaining domains has 150 attaining anchored pairs.
+Their disjoint union has size 900. Multiplying by $63^2/25$ gives
+142\,884 presentations. For the displayed construction, all
+$36\cdot5^2$ anchored images from unit multipliers and choices of
+origins are distinct. Its stabilizer under this affine action is
+therefore trivial. The orbit has $36\cdot63^2=142\,884$ elements,
+accounting for every maximizer. Counting presentations is different
+from counting inequivalent codes.
+
+More explicitly, for each unit $u$ and each $a\in A$, $b\in B$,
+form $u(A-a)$ and $u(B-b)$. These $36\cdot5^2$ maps exhaust the
+anchored images of the given supports. A transformation fixing the
+original pair must occur in this list. At the level of physical sites
+a map $(A,B)\mapsto(uA+c,uB+d)$ carries the first block by
+$i\mapsto ui$ and the second by $i\mapsto ui-c-d$.
+
+\topic{Independent upper check}
+A separate verifier enumerates the fixed-weight masks and computes
+gcds directly. For each exact class it first tries a common word $w$
+with $gw=0$ in $R$ and $g\nmid w$. Then $(w,0)$ is closed and cannot
+be a boundary. This covers 737\,075 anchored pairs. The verifier
+generates the remaining images from 72 witness templates using all
+units and anchoring shifts. For each of the 50\,925 remaining pairs
+it checks $sp=tq$ in $R$, the weight bound and nondivisibility by $g$
+of at least one of $p,q$. No required pair remains unchecked.
+
+\topic{Comparison with earlier results}
+The A2 construction of Panteleev and Kalachev~\cite{panteleev2021degenerate}
+has parameters $[[126,28,8]]$. The fixed-$k$ calculation here agrees
+with the reported five-plus-five ceiling at $k=28$ in Smarandache,
+Nourozi and Mitchell~\cite{smarandache2026algebraic}. Their
+distance-twelve length-126 example uses five and six terms and is
+outside this family. Related divisor-based searches include
+Lu et al.~\cite{lu2026divisor}. This note makes no claim of priority,
+fault tolerance or improved decoding performance.
+
+\topic{Reproduction}
+The repository guide \texttt{docs/cyclic\_rate/optimum.md} records
+the budgets and commands. The isolated Python script
+\texttt{scripts/rate\_optimum/check\_126.py} verifies the individual
+code and orbit size without an installed QECLang package. The full
+calculation uses exact computations and has no end-to-end formal proof.
+
+\begingroup
+\footnotesize
+\setlength{\parskip}{0pt}
+\bibliographystyle{plainurl}
+\bibliography{bibliography}
+\endgroup

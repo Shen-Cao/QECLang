@@ -1,0 +1,57 @@
+\notehead{Certifying the individual distance}
+\topic{A logical operator of weight ten}
+On zero-based physical sites, use the following $Z$ support and a
+separating $X$ support as follows.
+\begin{align*}
+ Z&=\{0,5,11,32,33,34,88,93,101,108\},\\
+ X&=\{0,3,4,10,12,13,14,16,18,20,22,27,28,32,34,37,38,40,41,43,47,48\}.
+\end{align*}
+Both opposite-check syndromes vanish. Their overlap is
+$\{0,32,34\}$. Odd parity excludes stabilizer membership. Exchanging
+the two blocks and negating the local indices also gives an $X$ logical
+of weight ten.
+
+\topic{Excluding weights one through nine}
+The main workflow verifies a sparse syndrome-branch exclusion. Its
+reader regenerates the required branches through weight nine and checks
+every stabilizer leaf. The branch producer visited 78\,741 supports for
+the selected presentation. The independent check below uses equal halves.
+
+Each syndrome column has odd weight five. The XOR of an odd number of
+columns cannot vanish. A closed pure word of weight at most nine must
+therefore have weight $2r$ with $1\leq r\leq4$. Split its support into
+two disjoint $r$-sets. Their syndromes must agree. Conversely, if all
+equal-syndrome $r$-sets differ by stabilizers, no such logical exists.
+
+A simultaneous cyclic translation sends any nonempty half to one
+containing site 0 or 63. For each such anchored half, rotate its
+syndrome to the smallest integer rotation having bit zero set, and
+rotate the half by the same amount. Keep \emph{all} minimizing shifts
+for a periodic syndrome. Two arbitrary halves with a common nonzero
+syndrome can use the same final rotation. Both resulting words occur
+in the anchored traversal because all ties are retained. For a zero
+syndrome, check stabilizer membership directly.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$r$ & Anchored halves & Nonzero syndrome orbits & Periodic halves\\
+\midrule
+1 & 2 & 2 & 0\\
+2 & 249 & 125 & 0\\
+3 & 15\,376 & 5\,168 & 2\\
+4 & 627\,874 & 158\,875 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table applies independently to each sector. No anchored half had
+zero syndrome, and no pair in a normalized bucket had a nonzero
+difference. A nontrivial mixed Pauli contains a nontrivial pure component
+on a subset of its support. Thus $d_X=d_Z=d=10$.
+
+As a check on enumeration, the number of anchored halves in layer
+$r$ is $\binom{126}{r}-\binom{124}{r}$. This counts a half containing
+both anchors only once. Summing gives 643\,501 visited halves per
+sector. In particular, retaining all minimizing rotations in the third
+layer avoids assuming that every nonempty syndrome has full period.
