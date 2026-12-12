@@ -1,5 +1,6 @@
 """Composition rules for verified scalar cyclic facts in topological program order."""
 from qeclang.algebra.polynomial import WorkLimitExceeded
+from qeclang.constructions.records import fingerprint
 from ..budget import BudgetExceeded
 from ..json_input import canonical_json
 from ..lift_inspection import InspectionQuota
@@ -48,6 +49,28 @@ def _intersection(lift, left, right):
     return _claim(left["source"], _parameters(left), lower, upper)
 
 
+def _elementary(lift, meter):
+    """A monomial supplies a permutation block in each check matrix."""
+    if lift.a.shape != (1, 1) or lift.b.shape != (1, 1) or len(lift.a.orders) != 1:
+        raise ValueError("elementary rules require a scalar cyclic lift")
+    counts = tuple(len(seed.rows[0][0].terms) for seed in (lift.a, lift.b))
+    terms = sum(counts)
+    if hasattr(meter.limits, "artifacts"):
+        if terms > min(meter.limits.max_symbolic_terms, meter.limits.artifacts.max_lift_terms):
+            raise InspectionQuota("elementary cyclic inputs exceed symbolic term limits")
+    else:
+        meter.bound("symbolic_terms", terms)
+    meter.charge("cyclic_algebra_steps", 1 + terms)
+    if 1 in counts:
+        rank, distance = lift.a.orders[0], None
+    elif not terms:
+        rank, distance = 0, 1
+    else:
+        raise ValueError("elementary distance requires a monomial seed or two empty seeds")
+    facts = dict(n=lift.n, k=lift.n - 2 * rank, rank_x=rank, rank_z=rank)
+    return _claim(fingerprint(lift), facts, distance, distance)
+
+
 def _transport(parent, child, claim, node, meter):
     """The second input is the direct result of a mandatory checked component edge."""
     _check_subject(child, claim)
@@ -63,6 +86,8 @@ def _transport(parent, child, claim, node, meter):
 
 def _derive(node, args, params, meter):
     op = node.op
+    if op == "lift.cyclic_elementary":
+        return _elementary(args[0], meter)
     if op == "lift.import_cyclic_chart":
         return verify_import(op, args[0], params["certificate"], None,
                              meter.limits, meter.remaining, meter.charge)

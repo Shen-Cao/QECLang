@@ -17,6 +17,7 @@ _CYCLIC = MappingProxyType({
     "lift.import_cyclic_logical": (("lift", "cyclic_chart"), "cyclic_distance_claim"),
     "lift.import_cyclic_distance": (("lift", "cyclic_chart"), "cyclic_distance_claim"),
     "lift.cyclic_chart_distance": (("lift", "cyclic_chart"), "cyclic_distance_claim"),
+    "lift.cyclic_elementary": (("lift",), "cyclic_distance_claim"),
     "lift.cyclic_from_binomial": (("lift", "structural_distance"), "cyclic_distance_claim"),
     "lift.cyclic_intersection": (("lift", "cyclic_distance_claim", "cyclic_distance_claim"),
                                  "cyclic_distance_claim"),

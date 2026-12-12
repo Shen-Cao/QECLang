@@ -20,7 +20,7 @@ from .reuse import _json_policy
 _PROOFS = frozenset((
     "lift.import_cyclic_chart", "lift.cyclic_chart_distance", "lift.import_cyclic_low_weight",
     "lift.import_cyclic_distance", "lift.import_cyclic_logical", "lift.cyclic_intersection",
-    "lift.import_binomial_distance", "lift.cyclic_from_binomial",
+    "lift.import_binomial_distance", "lift.cyclic_from_binomial", "lift.cyclic_elementary",
 ))
 _BRIDGES = frozenset(("lift.cyclic_exclusion", "lift.cyclic_from_css"))
 _CSS_PROOFS = frozenset((
