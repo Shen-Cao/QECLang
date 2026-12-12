@@ -6,7 +6,7 @@ import tempfile
 
 def check_literal_source(source, *, project, filename, timeout, runner=subprocess.run):
     """Check the project and one temporary source file under per-command timeouts."""
-    if filename not in ('Witness.lean', 'Exclusion.lean'):
+    if filename not in ('Witness.lean', 'Exclusion.lean', 'Coverage.lean'):
         raise ValueError('unknown literal proof filename')
     options = dict(cwd=project, check=True, timeout=timeout, capture_output=True, text=True)
     runner(['lake', 'build', 'QECLang'], **options)
