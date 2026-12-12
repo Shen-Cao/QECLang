@@ -101,7 +101,9 @@ at p = 1/10, 1/5 and 1/4.
 | 18 | 256 | 256 | 0 | 0 |
 | 29 | 4,096 | 3,340 | 722 | 34 |
 
-All 34 open cases have three surviving groups. The census of the
+All 34 cases left open by this test have three surviving groups.
+The [full envelope](#full-decision-envelope) resolves all 34.
+The census of the
 29-site product took about 5.23 process CPU seconds in one run.
 The comparison applies to the supplied spectra only. Obtaining
 those spectra from a physical system is a separate calculation.
@@ -113,3 +115,61 @@ larger than fixed-probability evaluation. At m = 4 and b = 8 the
 spectrum payload estimate is 1,592,147,361 bits before Python overhead,
 above the default allowance. Use `posterior` for a single rational
 channel when the complete spectra are unaffordable.
+
+## Full decision envelope
+
+The [envelope analysis](../src/qeclang/analysis/posterior_envelope.py)
+determines the set of most probable labels throughout both open halves
+of the probability range. It evaluates 0, 1/2 and 1 separately. For
+example, the following syndrome has two changes below one half.
+
+```sh
+mkdir -p output
+printf '%s\n' '[1,3,7,9]' > output/double.json
+qeclang simplex-gap envelope --m 3 --length 3 output/double.json
+python -I -S scripts/simplex_gap/check_envelopes.py
+PYTHONPATH=src:scripts python -m simplex_gap.envelope_benchmark > output/envelopes.json
+```
+
+For this example the winning sets are [3], [4], then [1,5], with
+switches near 0.18750216 and 0.43989992. The exact ties at the switches
+are [3,4] and [1,4,5]. Labels 1 and 5 have identical spectra. They
+cross label 3 near 0.30387250 while label 4 still wins. Above one
+half the winner is label 7.
+
+The algorithm orders the surviving groups near zero by the first
+differing coefficient. Each pair must have a unique root by the sign
+test. When the brackets are disjoint, crossing a root exchanges
+adjacent groups. Only a change of the leading group is a decision
+switch. For the right half the algorithm reverses the spectra and
+works in 1 − p, then returns the regions in increasing p order.
+
+Both `left` and `right` contain `regions` and `switches`. Each root
+is specified by its two competing groups and a rational bracket.
+`envelope_decision` returns the maximizing labels at a rational point,
+an empty list for an impossible observation, or `None` if a bracket
+or unresolved half prevents a decision. For a rational point inside
+an isolating bracket use [direct evaluation](simplex_posterior.md).
+The default precision is 64 bits. The pair budget covers the two
+halves together. A failed sign test or overlapping brackets yield
+`unresolved` for that half, with no inferred regions.
+
+At `eb4e67a` the [library and physical checker](../scripts/simplex_gap/envelope_benchmark.py)
+agreed on every region, root bracket, crossing tie and endpoint for
+all 4,096 syndromes. The [isolated checker](../scripts/simplex_gap/check_envelopes.py)
+reconstructs spectra by column convolution and compares the original
+integer masses on both sides of each root. For the upper half it
+uses error complementation, which XORs the syndrome with 1,170
+and the logical label with 7.
+
+| Open interval | Constant winning set | One switch | Two switches |
+|---|---:|---:|---:|
+| 0 < p < 1/2 | 3,340 | 750 | 6 |
+| 1/2 < p < 1 | 3,340 | 750 | 6 |
+
+The six lower-half double switches occur at syndrome masks 650, 657,
+1,161, 1,188, 2,196 and 2,210. In each half 762 of 824 pair crossings
+change the decision. At one half every class ties. Only syndrome zero
+is possible at p = 0 and only syndrome 1,170 at p = 1. This finite
+result concerns the specified 29-site code with perfect syndromes
+and independent Z flips.

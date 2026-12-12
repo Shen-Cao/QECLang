@@ -280,6 +280,10 @@ The [class spectrum and crossover](simplex_crossing.md) analysis
 certifies the decision throughout 0 < p < 1/2 for 4,062 of the
 4,096 syndromes. Another 34 cases retain three competing groups.
 
+The [full decision envelope](simplex_crossing.md#full-decision-envelope)
+resolves those 34 and covers both halves of the channel range. A
+separate physical checker agrees on all switch brackets and ties.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

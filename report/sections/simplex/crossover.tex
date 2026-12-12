@@ -49,3 +49,34 @@ Since $x$ is strictly increasing in $p$, this establishes the result.
 At $p=0$ the observation is impossible. At $p=1/2$ all eight classes
 tie. These statements concern one fixed observation and the specified
 channel. The crossing is distinct from a threshold of a code family.
+
+\subsection{Decisions for every syndrome of the 29-site product}
+\label{sec:simplex-envelope}
+
+With three surviving groups, crossings can reorder losing classes
+without changing the decision. For every pair of undominated groups
+apply the preceding sign test. Suppose every pair passes and its
+root bracket is disjoint from every other bracket for this syndrome.
+Near zero, compare coefficient vectors starting from the constant
+term. The first differing coefficient sets the order. Process the
+brackets in increasing order. Each crossing swaps adjacent groups,
+since otherwise a third group would coincide with them at the root,
+contradicting separation. Record a decision change only for a swap
+at the top and assign both winning groups to the tie at that point.
+The general calculation leaves a half-interval unresolved if the
+sign or separation test fails.
+
+For $1/2<p<1$ reverse the weight spectra and repeat at $1-p$.
+Equivalently, complementing the physical error sends syndrome mask
+$s$ to $s\oplus1170$ and label $\ell$ to $\ell\oplus7$ on this
+presentation. The two calculations agree for all 4,096 syndromes.
+Each open half has 3,340 syndromes with a constant winning set, 750
+with one switch and six with two switches. Of the 824 pair crossings
+per half, 762 change the winner. At one half all labels tie. At
+zero and one only the corresponding deterministic syndrome is possible.
+
+For example, syndrome mask 650 has check support $\{1,3,7,9\}$.
+Below one half the winning sets are successively $\{3\}$, $\{4\}$
+and $\{1,5\}$, with switches near $0.18750216$ and $0.43989992$.
+The intervening crossing of losing groups has no effect on optimal
+recovery. Above one half the winning set is $\{7\}$.
