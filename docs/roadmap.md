@@ -157,6 +157,11 @@ It recovers A2 at index 34 in a domain of 900 ordered pairs. A repeated
 factor example imposes a rate of at least one half but also forces a
 weight-two logical. [Domain validation](cyclic_domain/validation.md).
 
+The [divisor distance ceiling](cyclic_domain/distance.md) rejects distance
+at least four on 288 of the 388 small domains with positive-dimensional
+members. The A3 divisor gives an upper bound of eight and the checked
+A3 construction attains it. [Physical comparisons](cyclic_domain/distance_validation.md).
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

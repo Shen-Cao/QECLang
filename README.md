@@ -231,6 +231,9 @@ inspection. [Search and resume](docs/portfolio_study/selection.md) ·
 polynomials share a prescribed divisor. This guarantees a minimum logical
 dimension before distance evaluation. [Construction and CLI](docs/cyclic_domain/index.md) ·
 [Counts, published positions and a distance-two example](docs/cyclic_domain/validation.md).
+Use `cyclic-domain bound` to [exclude unattainable distance targets](docs/cyclic_domain/distance.md)
+before indexing the domain. A selected member can export its physical logical
+and opposite-sector partner for workflow inspection.
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
