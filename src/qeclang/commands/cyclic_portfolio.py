@@ -23,11 +23,29 @@ _PHYSICAL = {
     "regions": "number of sampled physical regions",
     "max_region_candidates": "maximum candidates per region",
     "max_region_steps": "total work allowance across all regions",
-    "seed": "random seed for region sampling",
 }
 _MATRICES = ("max_axis", "max_matrix_bits")
 _VERIFY = ("max_lift_degree", "max_lift_comparison_units", "max_symbolic_terms",
            "max_exclusion_verify_steps", "max_exclusion_indices")
+
+
+def add_verification_options(parser, *, study_audit=False):
+    for name in (*_MATRICES, *_VERIFY, "max_artifact_bytes"):
+        flags = ["--" + name.replace("_", "-")]
+        if study_audit and name == "max_exclusion_verify_steps":
+            flags.append("--max-reader-exclusion-steps")
+        parser.add_argument(*flags, type=int)
+    add_cyclic_options(parser)
+    add_symbolic_options(parser)
+
+
+def add_production_options(parser, *, study=False):
+    for key, description in (_SEARCH | _PHYSICAL).items():
+        if study and key == "max_steps":
+            description = "production work per fresh representative evaluation"
+        parser.add_argument("--" + key.replace("_", "-"), type=int, help=description)
+    parser.add_argument("--region-seed" if study else "--seed", dest="region_seed",
+                        type=int, help="random seed for physical region sampling")
 
 
 def register(commands):
@@ -38,14 +56,10 @@ def register(commands):
     for parser in (produce, inspect):
         parser.add_argument("source", type=Path, help="scalar cyclic construction manifest")
         parser.add_argument("--max-input-bytes", type=int, default=32_000_000, help="maximum bytes per JSON input")
-        for name in (*_MATRICES, *_VERIFY, "max_artifact_bytes"):
-            parser.add_argument("--" + name.replace("_", "-"), type=int)
-        add_cyclic_options(parser)
-        add_symbolic_options(parser)
+        add_verification_options(parser)
     produce.add_argument("--format", choices=("receipt", "program", "run"), default="receipt",
                          help="emit the portfolio receipt or just its proof program or run")
-    for key, description in (_SEARCH | _PHYSICAL).items():
-        produce.add_argument("--" + key.replace("_", "-"), type=int, help=description)
+    add_production_options(produce)
     inspect.add_argument("receipt", type=Path, help="complete portfolio receipt from cyclic-portfolio run")
 
 
@@ -53,32 +67,45 @@ def _options(args, names):
     return {name: getattr(args, name) for name in names if getattr(args, name) is not None}
 
 
+def reader_limits(args, inspection, program):
+    """Keep caller-selected cumulative budgets when an option is omitted."""
+    symbolic, imported = symbolic_options(args)
+    if args.max_artifact_bytes is not None:
+        imported["max_bytes"] = args.max_artifact_bytes
+    if args.max_exclusion_indices is not None:
+        imported["max_low_weight_indices"] = args.max_exclusion_indices
+    artifacts = replace(inspection.artifacts, **imported, **_options(args, _MATRICES))
+    policy = replace(inspection, artifacts=artifacts, **_options(args, _VERIFY), **cyclic_options(args))
+    return policy, replace(program, **symbolic)
+
+
+def production_limits(args):
+    from qeclang.experiments.cyclic_portfolio import CyclicPortfolioLimits
+    base = CyclicPortfolioLimits()
+    symbolic, _ = symbolic_options(args)
+    matrices = _options(args, _MATRICES)
+    physical = _options(args, _PHYSICAL)
+    if args.region_seed is not None:
+        physical["seed"] = args.region_seed
+    verification = {**_options(args, _VERIFY), **cyclic_options(args)}
+    if args.max_matrix_bits is not None:
+        verification["max_exclusion_bits"] = args.max_matrix_bits
+    execution = replace(base.execution, **verification, **matrices, **_options(args, ("max_artifact_bytes",)))
+    return replace(base, physical=replace(base.physical, **physical, **matrices), execution=execution,
+                   program=replace(base.program, **symbolic), **_options(args, _SEARCH))
+
+
 def _action(args, lift, wire):
     from qeclang.experiments.cyclic_portfolio import (
-        DEFAULT_INSPECTION, CyclicPortfolioLimits, certify_cyclic_portfolio, check_cyclic_portfolio,
+        DEFAULT_INSPECTION, certify_cyclic_portfolio, check_cyclic_portfolio,
     )
-    symbolic, imported = symbolic_options(args)
-    program = ProgramLimits(**symbolic)
-    matrices = _options(args, _MATRICES)
-    verification = {**_options(args, _VERIFY), **cyclic_options(args)}
     if args.portfolio_verb == "inspect":
-        if args.max_artifact_bytes is not None:
-            imported["max_bytes"] = args.max_artifact_bytes
-        if args.max_exclusion_indices is not None:
-            imported["max_low_weight_indices"] = args.max_exclusion_indices
-        artifacts = replace(DEFAULT_INSPECTION.artifacts, **imported, **matrices)
-        limits = replace(DEFAULT_INSPECTION, artifacts=artifacts, record=wire, **verification)
+        limits, program = reader_limits(args, replace(DEFAULT_INSPECTION, record=wire), ProgramLimits())
         result = check_cyclic_portfolio(lift, load_json(args.receipt, limits=wire),
                                         limits=limits, program_limits=program)
         return result, result["status"] == "checked"
 
-    base = CyclicPortfolioLimits()
-    physical = replace(base.physical, **_options(args, _PHYSICAL), **matrices)
-    if args.max_matrix_bits is not None:
-        verification["max_exclusion_bits"] = args.max_matrix_bits
-    execution = replace(base.execution, **verification, **matrices, **_options(args, ("max_artifact_bytes",)))
-    limits = replace(base, physical=physical, execution=execution, program=program, **_options(args, _SEARCH))
-    result = certify_cyclic_portfolio(lift, limits=limits)
+    result = certify_cyclic_portfolio(lift, limits=production_limits(args))
     if (args.format != "receipt" and result["status"] in ("exact", "bounded", "no_logicals")
             and result.get(args.format) is not None):
         return result[args.format], True
