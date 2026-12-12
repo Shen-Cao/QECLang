@@ -4,7 +4,8 @@ from collections import Counter
 from qeclang.constructions.records import canonical_json
 from qeclang.provenance import runtime_provenance
 from .artifacts import describe
-from .budget import BudgetExceeded, CyclicExecutionLimits, ExecutionLimits, Ledger, cyclic_policy
+from .budget import (BudgetExceeded, CyclicExecutionLimits, ExecutionLimits, Ledger, MemoryExecutionLimits,
+                     cyclic_policy, memory_policy)
 from .cyclic.physical import bind_expansion, required_expansions
 from .operations import UnavailableEvidence, evaluate
 from .lift_operations import evaluate_lift
@@ -16,6 +17,10 @@ from .relations import BASED_RELATIONS, RelationError, check_relation
 
 def _evidence(node, args, params, value, ledger, verify):
     op = node.op
+    if node.result_type == "memory_pair":
+        from .memory_ops import measurement
+        assurance = "independently_checked" if op == "css.import_memory_pair" else "producer_computed"
+        return {"assurance": assurance, **measurement(value)}
     if op == 'lift.css' and node.id in ledger.expansions:
         guarantees = check_lift(args[0], value)
         bind_expansion(ledger, node, value)
@@ -70,6 +75,11 @@ def _evidence(node, args, params, value, ledger, verify):
     return {"assurance": "core_validated"}
 
 
+def _policy(program, limits):
+    cyclic = cyclic_policy(program, limits, CyclicExecutionLimits)
+    return memory_policy(program, cyclic, MemoryExecutionLimits)
+
+
 def execute(program: Program, *, limits=ExecutionLimits(), verify_relations=True):
     """Evaluate nodes in declaration order, retaining completed work on refusal.
 
@@ -82,7 +92,7 @@ def execute(program: Program, *, limits=ExecutionLimits(), verify_relations=True
         raise TypeError("execute requires a parsed Program and ExecutionLimits")
     if type(verify_relations) is not bool:
         raise TypeError("verify_relations must be boolean")
-    ledger = Ledger(cyclic_policy(program, limits, CyclicExecutionLimits),
+    ledger = Ledger(_policy(program, limits),
                     required_expansions=required_expansions(program))
     consumers = Counter(i for node in program.nodes for i in node.inputs)
     runtime = runtime_provenance()
@@ -153,7 +163,7 @@ def replay(program: Program, record: dict, *, limits=ExecutionLimits(), verify_r
     if record.get("runtime") != runtime_provenance():
         return False
     ledger = record.get("ledger")
-    if not isinstance(ledger, dict) or ledger.get("limits") != vars(cyclic_policy(program, limits, CyclicExecutionLimits)):
+    if not isinstance(ledger, dict) or ledger.get("limits") != vars(_policy(program, limits)):
         return False
     if record.get("verify_relations") is not verify_relations:
         return False

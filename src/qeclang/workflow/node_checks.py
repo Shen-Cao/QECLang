@@ -57,6 +57,9 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
         reader.charge('certificates')
     if node.op == 'css.literal':
         _literal(value, node.params['code'])
+    elif node.result_type == 'memory_pair':
+        from .memory_ops import inspect_memory
+        claims.append(inspect_memory(node, args, refs, value, key, reader))
     elif node.op == 'lift.literal':
         _require(construction_record(value) == node.params['construction'], 'lift literal differs from program')
     elif node.op == 'lift.cyclic_component':

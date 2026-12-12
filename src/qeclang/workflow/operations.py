@@ -38,6 +38,9 @@ def _sparse(source, ledger):
 def evaluate(op, args, params, ledger):
     if op == "css.literal":
         return _literal(params, ledger)
+    if op in ("css.memory_pair", "css.import_memory_pair"):
+        from .memory_ops import execute_memory
+        return execute_memory(op, args, params, ledger)
     if op in ('css.import_witness', 'css.rebase_witness'):
         return apply_reuse(op, args, params, ledger)
     if op in ('css.exclude', 'css.exclude_sparse', 'css.combine_distance', 'css.witness_distance', 'css.full_distance',

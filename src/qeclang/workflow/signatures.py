@@ -42,6 +42,8 @@ _SIGNATURES = MappingProxyType({
     "sparse.css": (("sparse_css",), "css"),
     "css.permute": (("css",), "css"),
     "css.distance": (("css",), "distance"),
+    "css.memory_pair": (("css", "css"), "memory_pair"),
+    "css.import_memory_pair": (("css", "css"), "memory_pair"),
     "css.witness": (("css", "distance"), "witness"),
     "css.transport": (("css", "css", "witness"), "witness"),
     "css.import_witness": (("css",), "witness"),
@@ -245,6 +247,9 @@ def derive_node_type(op, args, params, limits):
         require_fields(params, ("code",))
         n = _literal(params["code"], limits)
         mx, mz = len(params["code"]["hx"]), len(params["code"]["hz"])
+    elif op in ("css.memory_pair", "css.import_memory_pair"):
+        from .memory_payload import validate_memory_operation
+        validate_memory_operation(op, args, params, limits)
     elif op in ("css.permute", "css.transport"):
         require_fields(params, ("permutation",))
         _permutation(params["permutation"], n)
