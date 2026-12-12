@@ -112,7 +112,7 @@ def main(argv=None):
         return portfolio_study.run(args)
     if args.command == 'stabilizer-support':
         return stabilizer_support.run(args)
-    if args.command == 'decode-pair':
+    if args.command in ('decode-pair', 'decode-matched'):
         return cli_paired.run(args)
     if args.command == 'orbit':
         return cli_orbit.run(args)
