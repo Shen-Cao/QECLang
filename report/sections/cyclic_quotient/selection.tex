@@ -1,0 +1,44 @@
+\subsection{Effect of bounded evidence on cyclic selection}
+\label{sec:cyclic-selection}
+
+For scalar cyclic seeds with support sizes $w_A,w_B$, each check has
+weight $w_A+w_B$. Each qubit is incident on the same number of checks
+across both sectors. This follows from translation of each monomial
+in its own block. A representative can therefore be scored by a
+certified lower endpoint, $k$, negative maximum check weight and negative
+maximum site degree without allocating its physical matrices. The search
+compares these quantities in the listed order and resolves ties by
+first evaluation. This decision rule is distinct from proving a
+strict ordering between two distances, which requires disjoint certified
+intervals for the comparison used here.
+
+Four mutation streams used lift orders 25 and 27 with four terms per
+seed, two proposal seeds per order and twelve trials per stream.
+Each of three policies could assess eight different affine representatives
+per stream, spending at most 120,000 producer steps per evaluation and
+400,000 per stream. Post-selection verification with a larger allowance
+settled all six distinct selected distances. In three of four comparisons
+with each alternative, the automatic portfolio tied the reassessed
+distance. It improved by one on one stream against a physical policy
+starting from the chart, and on a different stream against symbolic-only
+analysis. These are finite observations on a small cohort.
+
+At order 27, the selected input with supports
+\[
+ A=\{0,1,6,10\},\qquad B=\{0,2,8,19\}
+\]
+has both check ranks 26. A $Z$ word on the zero-based sites
+$\{1,2,4,8,14,24,30,32,46\}$ is closed under $H_X$.
+The all-$X$ word on the second block has even overlap with every
+$Z$ generator and odd overlap with this word. The resulting upper
+bound nine met a verified depth-eight exclusion. A separate computation
+checked both sectors by matching syndromes of supports through weight
+four, establishing the same $[[54,2,9]]$ parameters.
+
+This construction illustrates a scheduling effect. The automatic
+policy finished exclusion through seven, while the physical comparison
+finished through six. Both were interrupted at depth eight. The resulting
+intervals $[8,9]$ and $[7,9]$ for the same construction induced different
+decisions when a later proposal had exact distance eight. The higher
+endpoint of the first interval was attained by a verified physical
+operator, but its optimality became known only after selection.

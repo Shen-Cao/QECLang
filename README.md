@@ -222,6 +222,11 @@ emits an independently inspectable program. It can use a physical CSS
 exclusion on a checked cyclic component. The [published-code comparison](docs/cyclic_quotient/portfolio_validation.md)
 certified A2, A3, A4 and A6, including `[[900,50,15]]`. [Portfolio CLI and limits](docs/cyclic_quotient/portfolio.md).
 
+`portfolio-study` ranks cyclic proposals using verified bounds and symbolic
+locality. It records parent choices and supports independent trajectory
+inspection. [Search and resume](docs/portfolio_study/selection.md) ·
+[Held-out comparison and a checked 54-qubit example](docs/portfolio_study/validation.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.

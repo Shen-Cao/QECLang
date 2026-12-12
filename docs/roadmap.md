@@ -143,6 +143,14 @@ the chart to physical search reaches the same intervals, sometimes with less
 work. The [measured costs](cyclic_quotient/portfolio_validation.md) motivate
 testing selection policies on new candidates under matched search budgets.
 
+The [portfolio study](portfolio_study/selection.md) uses independently
+verified scores without requiring binary expansion. Across four
+[held-out streams](portfolio_study/validation.md), the automatic policy
+selected a code with higher reassessed distance once against each comparison
+policy and tied it three times. All selected representatives had two
+logical qubits. The fixed-term grammar did not request a minimum logical
+dimension or vary the target rate.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
