@@ -35,3 +35,5 @@ Its literal bridge checks real residual states at width 126.
 The [minimum correction checker](../docs/minimum_correction.md) verifies
 the candidate syndrome and a global binary minimum bound from prices and
 an optional parity witness. The literal bridge preserves all ordered rows.
+The [redundant-check extension](../docs/redundant_minimum.md) transfers
+minimum proofs back through explicit XOR equations.

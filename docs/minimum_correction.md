@@ -118,6 +118,9 @@ The last three columns sum to zero, preventing an all-ones row
 combination. The price method is inconclusive even though bounded
 search proves this minimum.
 
+[Verified XOR equations](redundant_minimum.md) close this example using
+one additional check. Enable the second attempt with `--pair-rows 1`.
+
 ```python
 from qeclang.algebra import BinaryMatrix
 from qeclang.decoding import BranchDecoder
