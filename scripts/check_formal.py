@@ -20,6 +20,10 @@ _REQUIRED_THEOREMS = {
     "QECLang.Coverage.checkCapacity_sound", "QECLang.Coverage.checkCut_sound",
     "QECLang.Coverage.checkChild_sound", "QECLang.CoverageFixtures.node_excluded",
     "QECLang.CoverageFixtures.child_excluded",
+    "QECLang.supportSubset_ones", "QECLang.dot_ones", "QECLang.weight_parity_of_same_syndrome",
+    "QECLang.weight_ne_succ_of_same_syndrome", "QECLang.Minimum.paid_eq",
+    "QECLang.Minimum.gap_excludes", "QECLang.Minimum.checkMinimum_sound",
+    "QECLang.MinimumFixtures.certified",
 }
 
 

@@ -32,3 +32,12 @@ import QECLang
 #print axioms QECLang.Coverage.checkChild_sound
 #print axioms QECLang.CoverageFixtures.node_excluded
 #print axioms QECLang.CoverageFixtures.child_excluded
+
+#print axioms QECLang.supportSubset_ones
+#print axioms QECLang.dot_ones
+#print axioms QECLang.weight_parity_of_same_syndrome
+#print axioms QECLang.weight_ne_succ_of_same_syndrome
+#print axioms QECLang.Minimum.paid_eq
+#print axioms QECLang.Minimum.gap_excludes
+#print axioms QECLang.Minimum.checkMinimum_sound
+#print axioms QECLang.MinimumFixtures.certified
