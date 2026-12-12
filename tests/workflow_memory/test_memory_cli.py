@@ -82,3 +82,21 @@ def test_unrelated_cli_programs_keep_existing_limit_shapes(capsys):
         limits = row["ledger"]["limits"]
         assert not any(key.startswith("max_memory_") for key in limits)
         assert ("max_cyclic_algebra_steps" in limits) == bool(options)
+
+
+def test_archive_reader_caps_are_independent_and_do_not_change_saved_measurements(capsys, tmp_path):
+    database = tmp_path/"memory.sqlite"
+    run = invoke(capsys, PROGRAM)
+    path = save(tmp_path/"run.json", run)
+    put = ("put", database, PROGRAM, path)
+    cap = "--max-reader-memory-total-nodes"
+    refused = invoke(capsys, *put, cap, 511, command="archive", code=2)
+    assert refused["status"] == "refused" and refused["inspection"]["status"] == "budget_exhausted"
+    saved = invoke(capsys, *put, cap, 512, command="archive")
+    assert saved["inserted"]
+    get = ("get", database, saved["bundle_id"])
+    refused = invoke(capsys, *get, "--max-reader-memory-trials", 7, command="archive", code=2)
+    assert refused["status"] == "refused" and not refused["inspection"]["claims"]
+    read = invoke(capsys, *get, cap, 512, "--max-reader-cyclic-algebra-steps", 0,
+                  "--include-record", command="archive")
+    assert read["run"] == run and read["inspection"] == saved["inspection"]

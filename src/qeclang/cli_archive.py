@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 
 from .catalog.index import LookupLimitExceeded, select_recognized_pair
-from .commands.workflow_limits import add_cyclic_options, add_symbolic_options, cyclic_options, symbolic_options
+from .commands.workflow_limits import (add_cyclic_options, add_memory_options, add_symbolic_options,
+                                       cyclic_options, memory_options, symbolic_options)
 
 
 def register(commands):
@@ -24,6 +25,7 @@ def register(commands):
         parser.add_argument('--max-reader-exclusion-steps', type=int, default=1_000_000,
                             help='maximum reader work units for low-weight exclusion evidence')
         add_cyclic_options(parser, "--max-reader-")
+        add_memory_options(parser, "--max-reader-")
         parser.add_argument('--max-reader-lift-degree', type=int, default=512)
         parser.add_argument('--max-reader-lift-comparison-units', type=int, default=1_000_000)
         add_symbolic_options(parser)
@@ -51,10 +53,14 @@ def register(commands):
 
 def _limits(args):
     from .archive import ArchiveLimits
-    from .workflow import CyclicInspectionLimits
+    from .workflow import CyclicInspectionLimits, MemoryInspectionLimits
     defaults = ArchiveLimits()
     cyclic = cyclic_options(args, "max_reader_")
-    reader = CyclicInspectionLimits(**cyclic) if cyclic else defaults.inspection
+    memory = memory_options(args, "max_reader_")
+    if memory:
+        reader = MemoryInspectionLimits(**cyclic, **memory)
+    else:
+        reader = CyclicInspectionLimits(**cyclic) if cyclic else defaults.inspection
     symbolic, imported = symbolic_options(args)
     return replace(defaults, json=replace(defaults.json, max_bytes=args.max_bundle_bytes),
                    program=replace(defaults.program, **symbolic),
