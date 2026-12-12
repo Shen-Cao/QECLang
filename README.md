@@ -244,6 +244,11 @@ An [affine coverage proof](docs/cyclic_domain/coverage.md) instead checks
 distance intervals across a whole indexed population. Twelve representative
 assessments resolve all 900 positions of the [anchored A2 domain](docs/cyclic_domain/coverage_validation.md).
 
+`cyclic-rate census` counts possible logical dimensions at fixed seed weights.
+It can export divisor domains covering all pairs above a rate threshold.
+[Specification and verification](docs/cyclic_rate/census.md) ·
+[Order-63 dimension distribution](docs/cyclic_rate/validation.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.

@@ -180,6 +180,13 @@ representatives. Exactly 150 have distance eight, the verified maximum.
 The [scope and costs](cyclic_domain/coverage_validation.md) depend on the
 prescribed common divisor and the number of explicitly checked images.
 
+The [fixed-weight rate census](cyclic_rate/census.md) removes the requirement
+to specify a single common divisor. At order 63 with five terms per seed,
+788,000 anchored pairs encode at least 28 logical qubits. The
+[complete spectrum](cyclic_rate/validation.md) yields 38 overlapping
+minimal divisor domains. A rate-constrained distance maximum would require
+an upper bound on each of them.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
