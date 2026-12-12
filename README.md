@@ -234,6 +234,9 @@ dimension before distance evaluation. [Construction and CLI](docs/cyclic_domain/
 Use `cyclic-domain bound` to [exclude unattainable distance targets](docs/cyclic_domain/distance.md)
 before indexing the domain. A selected member can export its physical logical
 and opposite-sector partner for workflow inspection.
+The [domain optimizer](docs/cyclic_domain/optimum.md) combines a common
+ceiling with a checked member lower bound. It certifies a maximum distance
+of eight in a [domain of 182,329 ordered pairs](docs/cyclic_domain/optimum_validation.md).
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes

@@ -162,6 +162,12 @@ at least four on 288 of the 388 small domains with positive-dimensional
 members. The A3 divisor gives an upper bound of eight and the checked
 A3 construction attains it. [Physical comparisons](cyclic_domain/distance_validation.md).
 
+The [domain optimizer](cyclic_domain/optimum.md) checked the same optimum
+at the published position and at an independently sampled position.
+Their stacked binary check ranks differ. The analogous A2 calculation
+leaves a gap between the best verified member lower bound and the common
+ceiling. [Domain comparisons](cyclic_domain/optimum_validation.md).
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
