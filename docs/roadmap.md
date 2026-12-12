@@ -213,7 +213,10 @@ trials where at least one sector needs the order-zero fallback.
 [Bounded syndrome search](branch_decoding.md) finds the unique six-site
 correction in one such failure. Its BP adapter can also introduce logical
 failures when a lighter correction changes the recovered logical class.
-Testing both directions requires fresh paired trials.
+The [held-out comparison](cyclic_rate/branch_results.md) found lower
+block failure with refinement for both codes at both noise levels. The
+comparison between codes remains unresolved. Many sector searches hit
+the node cap, leaving a measurable cost and recovery tradeoff to study.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

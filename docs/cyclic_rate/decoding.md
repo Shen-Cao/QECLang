@@ -76,6 +76,8 @@ directly demonstrates a nontrivial logical error.
 The [bounded syndrome search](../branch_decoding.md) recovers this
 particular error. A separate meet-in-the-middle check proves that the
 weight-six Pauli is the unique lightest correction for its syndrome.
+A [separate held-out study](branch_results.md) evaluates the refinement
+on fresh errors for both codes.
 
 Across the four samples, the lightest observed failure on either code
 had site weight six. There were no observed failures among the 3,198

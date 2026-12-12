@@ -269,6 +269,8 @@ codes with independent logical frames, including the [126-qubit decoder
 study](docs/cyclic_rate/decoding.md).
 [`qeclang decode-syndrome`](docs/branch_decoding.md) searches for
 minimum-weight binary corrections under separate weight and node limits.
+The [held-out fallback study](docs/cyclic_rate/branch_results.md) measures
+changes in block failure and decoder cost on both codes.
 
 ```sh
 mkdir -p results

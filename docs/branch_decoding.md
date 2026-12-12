@@ -120,4 +120,5 @@ or improve logical recovery. For example, take four sites, no X checks
 and Z check masks 13 and 14. X errors 3 and 4 have identical syndromes
 and differ by a nontrivial logical. Changing a correction from 3 to 4
 helps one of these errors and harms the other. The six-flip example was
-selected from a known failure. Performance comparisons require new trials.
+selected from a known failure. The [held-out comparison](cyclic_rate/branch_results.md)
+measures gains and losses on new errors.
