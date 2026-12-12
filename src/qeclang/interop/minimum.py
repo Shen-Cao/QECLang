@@ -2,7 +2,7 @@
 from dataclasses import dataclass, fields
 import subprocess
 
-from qeclang.decoding.minimum_certificate import check_minimum_correction
+from qeclang.decoding.minimum_certificate import MinimumLimitExceeded, check_minimum_correction
 from .coverage import _bits
 from .lean import check_literal_source
 
@@ -34,9 +34,9 @@ def render_minimum_literal(checks, syndrome, record, *, limits=MinimumReplayLimi
     count = len(indices) if indices is not None else 0
     work = (n+1)*(m+1)*(n+3) + count*(m+n+1)
     if work > limits.max_work:
-        raise ValueError("minimum literal exceeds max_work")
+        raise MinimumLimitExceeded("minimum literal exceeds max_work")
     if (20*n+64)*(m+1) + 32*count + 2048 > limits.max_source_bytes:
-        raise ValueError("minimum literals exceed max_source_bytes")
+        raise MinimumLimitExceeded("minimum literals exceed max_source_bytes")
     rows = ",\n  ".join(f"({_bits(row, n)}, {price})"
                         for row, price in zip(checks.rows, record["prices"], strict=True))
     target = ", ".join("true" if (syndrome >> i) & 1 else "false" for i in range(m))
@@ -61,7 +61,7 @@ theorem minimum (other : Bits {n}) (same : syndrome (checks rows) other = target
 end QECLangMinimum
 """
     if len(source.encode("utf-8")) > limits.max_source_bytes:
-        raise ValueError("generated minimum source exceeds max_source_bytes")
+        raise MinimumLimitExceeded("generated minimum source exceeds max_source_bytes")
     return source
 
 

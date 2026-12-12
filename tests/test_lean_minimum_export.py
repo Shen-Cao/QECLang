@@ -6,7 +6,7 @@ import subprocess
 import pytest
 
 from qeclang.algebra import BinaryMatrix
-from qeclang.decoding.minimum_certificate import make_minimum_correction
+from qeclang.decoding.minimum_certificate import MinimumLimitExceeded, make_minimum_correction
 from qeclang.interop.minimum import MinimumReplayLimits, render_minimum_literal, verify_minimum_literal
 
 
@@ -40,7 +40,7 @@ def test_preflight_limits_and_invalid_price_records_fail_before_compilation():
 
     for field in ("max_axis", "max_bits", "max_work", "max_source_bytes"):
         limits = replace(MinimumReplayLimits(), **{field: 0})
-        with pytest.raises(ValueError, match=field):
+        with pytest.raises(MinimumLimitExceeded, match=field):
             verify_minimum_literal(checks, s, proof, limits=limits, project=PROJECT, runner=forbidden)
     for mutation in ({"prices": [0, True, 0, 0]}, {"parity_rows": [0, 2]}, {"weight": 0},
                      {"capacity": "1\n#eval 1"}, {"correction": "0x1"}):
