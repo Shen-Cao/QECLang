@@ -1,0 +1,74 @@
+\subsection{A bounded-degree simplex presentation}
+\label{sec:simplex-path}
+
+Let $m\ge2$, $n=2^m-1$, $D=2^{m-1}$ and $r=n-m$. Index the
+coordinates by the nonzero vectors of $\F^m$, written as binary
+integers $1,\ldots,n$. A line is a triple of distinct labels
+$u,v,u\oplus v$. All linear evaluations $a\mapsto\lambda\cdot a$
+have even parity on every line. The simplex--repetition hypergraph
+product with all lines as checks appears in
+He et al.~\cite[Appendix B]{he2026phantom}. Here we need a bounded
+column degree as $m$ grows. We select an independent set of lines.
+This changes the check presentation and the physical product. The
+permutation symmetries of the full line set need separate verification.
+
+For each $k=1,\ldots,m-1$, put $h=2^k$, $q=h/2$. Let $R$ rotate
+the $k-1$ lower bits one place to the right, with $R(0)=0$ at
+width zero. Interleave $i$ and $q+R(i)$ for $i=0,\ldots,q-1$.
+These form a path through $0,\ldots,h-1$. For each adjacent pair
+$u,v$ put the check
+\[
+             \{h+u,\ h+v,\ u\oplus v\}
+\]
+in the matrix $A$. The third site is in the preceding label layer.
+
+\begin{proposition}
+The matrix $A$ has $r$ independent rows of weight three, column
+weight at most five, and kernel the $[n,m,D]$ simplex code.
+\end{proposition}
+\begin{proof}
+There are $\sum_{k=1}^{m-1}(2^k-1)=r$ rows. For any nonempty
+subset, consider its highest participating layer. The selected edges
+there form a nonempty forest, so at least one vertex has odd degree.
+No lower-layer row can cancel that coordinate. Thus the rows are
+independent. The $2^m$ distinct linear evaluations exhaust the kernel,
+and a nonzero linear functional is one on exactly $D$ labels.
+
+A label appears as a path vertex at most twice. It can also occur as
+a difference in the next path. For $k>1$, after removing the high bit
+of a difference, its payload has form $(i+\epsilon)\oplus R(i)$,
+where $\epsilon=0$ or $1$, and $i+1<q$ for $\epsilon=1$. Fix
+$\epsilon$ and the bit $b=i\bmod2$. Writing $i=2x+b$, the payload
+determines $x$ successively from its low bits. Indeed the bit at
+position $j$ in $i+\epsilon$ depends only on $b$ and bits of $x$
+below $j$, whereas the rotated word gives bit $j$ of $x$ for
+$0\le j<k-2$. There is at most one preimage per case.
+When $\epsilon=0$ the payload has even parity. When $\epsilon=1$
+and $b=0$ it has odd parity. Thus at most three of the four cases
+contribute to one label. The first path has only one edge. This gives
+the asserted bound.
+\end{proof}
+
+Take the open repetition check $B$ of length $b\ge2$ and use the
+hypergraph product~\cite{tillich2014}
+\[
+ H_X=[A\otimes I_b\mid I_r\otimes B^\top],\qquad
+ H_Z=[I_n\otimes B\mid A^\top\otimes I_{b-1}].
+\]
+We refer to the two physical blocks as VV and CC. The VV blocks
+alone have full row rank in both sectors. Consequently the length
+is $N=nb+r(b-1)$ and the dimension is $m$. The check weights are
+at most five for $X$ and seven for $Z$. A VV site meets at most
+$5+2$ checks and a CC site meets $2+3$.
+
+For a closed $Z$ word, sum its $b$ VV slices over $\F$.
+This removes all contributions of the CC block in the equations
+because $B\mathbf 1=0$. The resulting map to $\ker A$ kills all
+$Z$ stabilizers and is onto by a one-slice lift. Equality of
+dimensions makes it an isomorphism on logical classes, so $d_Z=D$.
+For a closed $X$ word, adjacent VV slices agree modulo $\row A$ by
+the $H_Z$ equations. The common class in $\F^n/\row A$ vanishes on
+$X$ stabilizers. Repeating any representative lifts it, giving another
+surjective map between $m$-dimensional spaces. A nonzero class needs
+at least one site on every slice. Repeating a singleton attains this
+bound, hence $d_X=b$.

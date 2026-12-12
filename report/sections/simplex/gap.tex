@@ -1,0 +1,75 @@
+\subsection{A fractional gap even with every redundant check}
+\label{sec:all-xor-gap}
+
+Consider the product of Section~\ref{sec:simplex-path}. Prescribe
+the $Z$-error syndrome $s_{ij}=1$ exactly for $j=0$, where $i$ is a
+simplex check and $j$ a repetition coordinate. In particular the
+word occupying the entire zeroth VV slice realizes $s$.
+
+For each binary combination of the $H_X$ equations retain the
+combined right-hand side. Consider two fractional minimizations of
+$\sum_j x_j$ over $0\le x_j\le1$. The first requires the variables
+on each violated combined row to sum to at least one. Clipping any
+larger variable at one preserves this constraint, so we can drop the
+upper bounds to obtain the price dual above. The second requires the
+marginals on every combined
+row to lie in the convex hull of assignments with the specified parity.
+This uses the single-check relaxation of LP decoding~\cite{feldman2005lp}
+on a syndrome class. The relationship between the intersection over
+all dual checks and the codeword polytope is studied in the theory
+of geometric perfection~\cite[Section 6]{kashyap2006decomposition}.
+
+\begin{proposition}
+The binary minimum for $s$ is $D-1$, attained by $n$ words in
+distinct logical classes. Both fractional optima equal $n/3$.
+\end{proposition}
+\begin{proof}
+The VV projection of a feasible word satisfies $Au=\mathbf 1$.
+Since the rows of $A$ have odd weight, $u$ is the complement of a
+linear evaluation. Its weight is $n$ for the zero functional and
+$n-D=D-1$ otherwise. Projection cannot increase weight. Each
+complement lifts on the zeroth slice alone.
+
+Equality at $D-1$ leaves no CC sites. Every other VV slice would
+then be a kernel word of weight below $D$ and must vanish. Thus the
+minimizers are exactly the $n$ nonzero functional choices. Their
+projected differences are distinct from zero and consequently
+logical. The remaining class has minimum $n$. At equality it can
+have at most one nonzero slice outside slice zero, since $2D>n$.
+Choosing that slice and its nonzero linear evaluation determines
+slice zero by complementation. Together with the all-ones lift this
+gives $1+(b-1)n$ minimizers in the remaining class.
+
+The row space of $A$ consists precisely of subsets whose labels XOR
+to zero, by orthogonality to all linear evaluations. In particular,
+every nonempty support has size at least three. Any combined $X$
+row restricted to slice zero belongs to this space. Write $t$ for
+its size. The prescribed right-hand side equals $t\bmod2$.
+Assign $1/3$ to each site in slice zero and zero elsewhere. A
+violated equation has $t\ge3$, proving fractional coverage.
+
+For the stronger relaxation keep all sites outside slice zero fixed
+at zero. For even $t>0$ mix the all-ones assignment with probability
+$1/3$ and the all-zero assignment otherwise. For odd $t$ assign
+probability $(t-3)/(3(t-1))$ to the all-ones word and distribute
+the remaining mass uniformly among the $t$ singletons. These local
+distributions have the required parity and marginals. The empty
+restriction permits the deterministic zero assignment.
+
+Finally each line belongs to $\row A$. Sum a representation of that
+line over all repetition coordinates of $H_X$. All CC sites cancel,
+and the resulting check contains that line on every VV slice and
+has right-hand side one. Give each of the $n(n-1)/6$ such checks unit
+price. Every VV site lies on $(n-1)/2$ lines, and every CC site has
+load zero. The price ratio is $n/3$, proving both lower bounds.
+\end{proof}
+
+The additive gap is $(n-3)/6$. For $m\ge4$ even the hypothetical
+parity-strengthened test fails since $n/3\le D-3$. In fact an
+all-ones row combination of $H_X$ is impossible. To make all VV
+entries one, the seed coefficients would have to agree in each
+slice by injectivity of $A^\top$. Their CC contributions would then
+cancel. With $b=D$ the qLDPC family has distance $D$, vanishing
+rate and a fractional gap of order $\sqrt{N}$. This concerns a
+specified syndrome and objective. It implies no average-case
+decoding hardness or threshold statement.
