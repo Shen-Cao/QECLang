@@ -212,6 +212,11 @@ checks physical weights through three from the two seed patterns. It gives
 It verifies the original qubit and check labels and transports one component's
 dimension and distance evidence to the full code. [Direct-sum example and CLI](docs/cyclic_components/direct_sum.md).
 
+Use `cyclic-quotient program` to combine a chart with low-weight, logical and
+orbit receipts. `archive reuse-cyclic` recovers a selected proof for another
+parent with the same component. [Workflow and archive example](docs/cyclic_quotient/workflows.md) ·
+[Published examples with binary expansion disabled](docs/cyclic_quotient/workflow_validation.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.

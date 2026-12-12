@@ -131,6 +131,12 @@ weight-eight witness from the quotient study. Combining separate evidence
 on the same construction can narrow the interval without another search.
 [Census and published controls](cyclic_quotient/low_weight_validation.md).
 
+The [cyclic workflow](cyclic_quotient/workflows.md) combines independent
+proofs and transports their intersection to a repeated parent. It recovers
+`[4,8]` on A3 and on the shifted four-copy example. The [comparison](cyclic_quotient/workflow_validation.md)
+uses preselected proofs. Choosing which evidence to produce under a shared
+budget remains a separate optimization problem.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

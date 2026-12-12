@@ -20,6 +20,14 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 | `lift.cyclic_component` | `lift` → `lift` | `certificate` binds a scalar cyclic parent to a normalized direct summand and its multiplicity |
 | `lift.parameters` | `lift` → `parameters` | `backend`, `max_steps`, `record_operations`: symbolic dimension analysis of this instance |
 | `lift.import_binomial_distance` | `lift` → `structural_distance` | `certificate` supplies a reduced period-lattice basis and exact CSS parameters on a scalar finite-abelian lift with two binomial seeds. |
+| `lift.import_cyclic_chart` | `lift` → `cyclic_chart` | `certificate` supplies both polynomial sector charts for one scalar cyclic lift |
+| `lift.cyclic_chart_distance` | `lift`, `cyclic_chart` → `cyclic_distance_claim` | Empty parameters. Use the canonical Z representative or establish zero logical dimension. |
+| `lift.import_cyclic_logical` | `lift`, `cyclic_chart` → `cyclic_distance_claim` | Compact `record` for a nonzero class and its physical partner |
+| `lift.import_cyclic_low_weight` | `lift`, `cyclic_chart` → `cyclic_distance_claim` | Compact `record` of exclusions through at most weight three and an upper bound |
+| `lift.import_cyclic_distance` | `lift`, `cyclic_chart` → `cyclic_distance_claim` | Compact `record` of logical orbit coverage and class evidence |
+| `lift.cyclic_from_binomial` | `lift`, `structural_distance` → `cyclic_distance_claim` | Empty parameters. Require a single cyclic factor. |
+| `lift.cyclic_intersection` | `lift`, two `cyclic_distance_claim` → `cyclic_distance_claim` | Empty parameters. Intersect claims on this exact source. |
+| `lift.cyclic_transport` | parent and child `lift`, child `cyclic_distance_claim` → `cyclic_distance_claim` | Empty parameters. Require the checked direct component edge. |
 | `lift.css` | `lift` → `css` | Empty parameters; explicit, guarded binary expansion |
 | `css.literal` | none → `css` | `code`: existing `qeclang.code.v1` CSS support lists |
 | `css.chain` | `css` → `chain` | Empty parameters; `d1=Hx`, `d2=Hzᵀ` |
@@ -43,6 +51,8 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 Distance and witness nodes have nominal source bindings. Even identical CSS data reached through a different node is a different nominal source; reuse across nodes needs explicit transport, including an identity permutation when appropriate. Runtime checks also bind evidence to the exact mathematical presentation. Thus deduplicating equal artifacts does not erase the program's source bindings.
 
 `Program.from_dict`, `Program.loads`, and `Program.load` enforce `ProgramLimits`: input/canonical bytes, JSON nesting and item counts, integer/string lengths, node and dependency depth, reference/fan-out counts, and literal dimensions. Unknown operations, unknown fields, forward references, cycles, duplicate JSON keys, and nonfinite numbers are rejected. No expression evaluation, dynamic imports, arbitrary callbacks, or plugin dispatch is part of this dialect. Literal commutation and mathematical conversion relations are checked at execution, not inferred from parsing success.
+
+The [cyclic program builder](cyclic_quotient/workflows.md) converts standalone receipts into compact records by sharing one checked chart. Each import is mandatory, even with optional relation checks disabled.
 
 ## Identities and artifact payloads
 
