@@ -1,0 +1,48 @@
+\subsection{A lower bound for bounded syndrome decoding}
+\label{sec:decoder-coverage}
+
+Consider the binary system $He=s$. At a node of a support search let
+$U$ be the set of rows with residual syndrome one, $F$ the remaining
+eligible sites, and $r$ the remaining weight allowance. Fixed bits have
+already been substituted. For each site $j$ write $C_j$ for the rows
+incident on $j$, and put $c_j=|C_j\cap U|$. Every completion covers
+each row in $U$ an odd number of times. An uncovered row immediately
+rules out the node. Otherwise define
+\[
+  d_i=\max_{j\in F,\,i\in C_j} c_j,\qquad i\in U .
+\]
+These maxima are positive. We may substitute integer upper bounds
+$b_i\ge d_i$ and use prices $p_i=1/b_i$.
+
+\begin{proposition}
+Let $P=\sum_{i\in U}p_i$ and $P_j=\sum_{i\in U\cap C_j}p_i$.
+A completion using at most $r$ additional sites requires $P\le r$.
+A completion containing $j$ further requires $P-P_j\le r-1$.
+\end{proposition}
+\begin{proof}
+For $c_j>0$, each of its $c_j$ violated neighbors has price at most
+$1/c_j$, so $P_j\le1$. The same inequality holds when $c_j=0$.
+Summing over the sites of a completion counts the price of each
+violated row at least once, proving the first assertion. If the
+completion contains $j$, its other sites must cover all the rows
+in $U\setminus C_j$. Summing over just those sites proves the second
+assertion. New violations after selecting $j$ need no price in this
+argument.
+\end{proof}
+
+The decoder computes the sets of sites covering at least
+$1,\ldots,5$ violated rows by scanning the row masks. For
+$d_i<5$ it uses $b_i=d_i$. For $d_i\ge5$ it uses
+$b_i=D=\min(|U|,\max_j |C_j|)$ over all columns. Multiplication by $12D$
+gives integer prices for every tier. The bound is applied only at
+nonempty feasible demands, where $D>0$.
+
+At a branch, choose one violated row and order its eligible sites
+by the next syndrome weight, then by site index. Each completion
+belongs to its earliest site in that order. The corresponding child
+forbids all earlier siblings. A price test can skip a child, but its
+site must still be excluded from later siblings at the same point in
+the order. Thus the surviving branches have the original search states.
+With increasing depth limits, the first solution is unchanged and the
+number of visited supports cannot increase. The extra row operations
+can increase elapsed time. A node cutoff gives no exclusion.

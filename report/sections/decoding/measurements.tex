@@ -1,0 +1,54 @@
+\subsection{Paired memory measurements on two cyclic lifts}
+
+We applied identical physical errors to A2,
+$[[126,28,8]]$~\cite{panteleev2021degenerate}, and the
+$[[126,30,10]]$ instance of Section~\ref{sec:cyclic-rate-optimum}.
+Each trial samples independent site errors with probabilities
+$(1-p,p/3,p/3,p/3)$ for $(I,X,Y,Z)$ and measures perfect syndromes.
+Each code retains its own ordered checks and logical frame. The
+original decoder applies normalized min-sum BP separately to the two
+binary components, with prior $2p/3$, scale $0.8$, a limit of 30
+iterations and order-zero ordered statistics decoding on a stall.
+
+The refinement runs a bounded minimum-weight search on each stalled
+sector. A strictly lighter solution replaces the fallback answer.
+Ties, exclusions and search cutoffs leave the answer unchanged. On
+a separate pilot at $p=0.05$ we compared radii six through nine.
+Radius nine gave the largest combined net recovery gain. The
+held-out experiment used this radius, 1,024 visits per search and
+the original disjoint-row bound. The additional price tests in
+Section~\ref{sec:decoder-coverage} were developed subsequently.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Code & $p$ & Original & Refined & Difference (pp) \\
+\midrule
+A2 & 0.05 & 212 & 116 & $-4.80\;[-6.73,-2.94]$ \\
+$k=30$ & 0.05 & 217 & 117 & $-5.00\;[-6.96,-3.10]$ \\
+A2 & 0.07 & 689 & 476 & $-10.65\;[-13.31,-8.00]$ \\
+$k=30$ & 0.07 & 705 & 497 & $-10.40\;[-13.04,-7.78]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Entries count block failures in 2,000 fresh trials at each $p$.
+All failures were logical, with accepted corrections. No sampled
+original success became a failure. The difference is refined minus
+original failure probability in percentage points. It equals the
+difference of the probabilities of the two discordant cells. Across
+independent pairs, each cell count has a binomial marginal. Inverting
+four one-sided Chernoff bounds with tail probability $0.006/4$ and
+subtracting the resulting cell intervals gives the displayed paired
+intervals. A union bound gives at least $95\%$ simultaneous coverage
+for these four effects and four comparisons between the codes. The
+latter four intervals all include zero. The data support a decoder
+improvement on these presentations and noise levels. Establishing a
+code ordering or a threshold requires additional evidence.
+
+The measurement artifact commits to the input presentations, request,
+sampled errors and every sector decision. A reader reconstructs the
+decisions, checks each syndrome and tests residuals by direct row
+reduction. The resulting fixed-sample predicate can accompany a
+distance certificate in a single program. The statistical interpretation
+separately requires the sampling assumptions above.
