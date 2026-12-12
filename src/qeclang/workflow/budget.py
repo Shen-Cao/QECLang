@@ -22,6 +22,36 @@ def cyclic_policy(program, limits, extended):
 
 
 @dataclass(frozen=True)
+class _MemoryWork:
+    """Memory-pair work accumulated across a program and limits on each node."""
+    max_memory_trials: int = 10_000
+    max_memory_site_draws: int = 2_000_000
+    max_memory_bp_work: int = 500_000_000
+    max_memory_osd_work: int = 100_000_000
+    max_memory_total_nodes: int = 10_000_000
+    max_memory_validation_work: int = 1_000_000
+    max_memory_iterations: int = 100
+    max_memory_checks: int = 4096
+    max_memory_edges: int = 100_000
+    max_memory_frame_bits: int = 8_000_000
+    max_memory_branch_bits: int = 8_000_000
+    max_memory_osd_bits: int = 1_000_000
+    max_memory_receipt_bytes: int = 131_072
+
+
+MEMORY_OPTIONS = tuple(f.name.removeprefix("max_") for f in fields(_MemoryWork))
+MEMORY_COUNTERS = ("memory_trials", "memory_site_draws", "memory_bp_work", "memory_osd_work",
+                   "memory_total_nodes", "memory_validation_work")
+
+
+def memory_policy(program, limits, extended):
+    """Extend limits only when the program includes a memory experiment."""
+    if not isinstance(limits, extended) and any(node.result_type == "memory_pair" for node in program.nodes):
+        return extended(**vars(limits))
+    return limits
+
+
+@dataclass(frozen=True)
 class ExecutionLimits:
     max_candidates: int = 100_000
     max_optional_checks: int = 256
@@ -63,6 +93,11 @@ class CyclicExecutionLimits(_CyclicWork, ExecutionLimits):
     """Override the additional cumulative allowances for cyclic proof imports."""
 
 
+@dataclass(frozen=True)
+class MemoryExecutionLimits(_MemoryWork, CyclicExecutionLimits):
+    """Execution policy for programs containing matched memory experiments."""
+
+
 class BudgetExceeded(Exception):
     def __init__(self, resource, requested, remaining):
         self.detail = dict(resource=resource, requested=requested, available=remaining)
@@ -85,6 +120,9 @@ class Ledger:
         if isinstance(limits, CyclicExecutionLimits):
             self.used.update(dict.fromkeys(CYCLIC_COUNTERS, 0))
         self.peak_requested = {k: 0 for k in ("axis", "matrix_bits", "basis_bits", "blocks", "symbolic_terms")}
+        if isinstance(limits, MemoryExecutionLimits):
+            self.used.update(dict.fromkeys(MEMORY_COUNTERS, 0))
+            self.peak_requested.update({k: 0 for k in MEMORY_OPTIONS if k not in MEMORY_COUNTERS})
 
     def remaining(self, resource):
         return getattr(self.limits, "max_" + resource) - self.used[resource]

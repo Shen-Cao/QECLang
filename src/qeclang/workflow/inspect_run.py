@@ -2,7 +2,8 @@
 from dataclasses import dataclass, field
 import re
 
-from .budget import CYCLIC_COUNTERS, _CyclicWork, cyclic_policy
+from .budget import (CYCLIC_COUNTERS, MEMORY_COUNTERS, _CyclicWork, _MemoryWork,
+                     cyclic_policy, memory_policy)
 from .cyclic.physical import required_expansions
 from .import_artifact import ImportBudget, ImportLimitExceeded, ImportLimits, import_artifact
 from .json_input import JSONLimitExceeded, JSONLimits, validate_json_data
@@ -41,6 +42,11 @@ class InspectionLimits:
 @dataclass(frozen=True)
 class CyclicInspectionLimits(_CyclicWork, InspectionLimits):
     """Reader-selected cumulative allowances for cyclic proof imports."""
+
+
+@dataclass(frozen=True)
+class MemoryInspectionLimits(_MemoryWork, CyclicInspectionLimits):
+    """Reader-selected limits for deterministic replay of memory experiments."""
 
 
 _RUN_FIELDS = {"schema", "program", "status", "runtime", "verify_relations", "outputs",
@@ -101,6 +107,8 @@ class _Reader:
                        'interval_transport_work': 0}
         if isinstance(limits, CyclicInspectionLimits):
             self.counts.update(dict.fromkeys(CYCLIC_COUNTERS, 0))
+        if isinstance(limits, MemoryInspectionLimits):
+            self.counts.update(dict.fromkeys(MEMORY_COUNTERS, 0))
         self.checked_exclusions = set()
         self.checked_intervals = set()
         self.components = {}
@@ -181,7 +189,9 @@ def inspect_run(program: Program, record, *, limits=InspectionLimits(), allow_pr
     newly checked finite-instance claims. A distance report alone establishes
     no lower bound, exactness or k=0 claim. Machine/runtime identity, historical
     spend, and producer-assigned assurance are outside this scientific check.
-    It does not execute the program, solve equations, or enumerate error weights.
+    The reader checks premises without executing the workflow. Memory-pair
+    claims require deterministic decoder replay, including any requested
+    branch search and fallback solves under the reader's own limits.
 
     allow_prefix=True additionally accepts a structurally valid completed prefix
     ending in one recognized stop marker. Only retained completed-node evidence
@@ -194,8 +204,8 @@ def inspect_run(program: Program, record, *, limits=InspectionLimits(), allow_pr
         raise TypeError('inspect_run requires Program and InspectionLimits')
     if type(allow_prefix) is not bool:
         raise TypeError('allow_prefix must be boolean')
-    reader = _Reader(cyclic_policy(program, limits, CyclicInspectionLimits),
-                     required_expansions=required_expansions(program))
+    limits = memory_policy(program, cyclic_policy(program, limits, CyclicInspectionLimits), MemoryInspectionLimits)
+    reader = _Reader(limits, required_expansions=required_expansions(program))
     try:
         status, claims, relations, reported, reason = _inspect(program, record, reader, allow_prefix)
     except (InspectionQuota, JSONLimitExceeded, ImportLimitExceeded) as exc:
@@ -208,6 +218,9 @@ def inspect_run(program: Program, record, *, limits=InspectionLimits(), allow_pr
     if any(n.result_type in ('exclusion', 'distance_claim', 'structural_distance', 'cyclic_chart',
                              'cyclic_distance_claim') for n in program.nodes):
         scope = 'declared_workflow_relations_and_explicit_proof_premises'
+    memory = any(n.result_type == 'memory_pair' for n in program.nodes)
+    if memory:
+        scope = 'declared_workflow_relations_proofs_and_memory_replay'
     checked_nodes = {c['node'] for c in claims}
     inspected_nodes = ({node.id for node in program.nodes} if status == 'checked'
                        else set(reader.prefix_nodes) if status == 'checked_prefix' else set())
@@ -219,6 +232,8 @@ def inspect_run(program: Program, record, *, limits=InspectionLimits(), allow_pr
             'unverified': ['raw_search_distance_lower_bounds', 'raw_search_distance_exactness', 'raw_search_no_logicals',
                            'runtime', 'ledger', 'candidate_counts', 'recorded_assurance']}
 
+    if memory:
+        result['unverified'].append('population_performance')
     if status == 'checked_prefix':
         result.update(checked_prefix_nodes=list(reader.prefix_nodes), unverified_stop=reader.stop.copy())
         result['unverified'].extend(('stop_cause', 'stop_spend'))
