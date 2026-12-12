@@ -1,0 +1,68 @@
+\subsection{Separating pairs and triples of measured checks}
+\label{sec:price-separation}
+
+Fix the ordered binary system $He=s$. The XOR of rows indexed by
+$I$ gives an equation with right-hand side $\bigoplus_{i\in I}s_i$.
+Every feasible word satisfies it. Appending such rows preserves the
+fiber and hence its minimum weight. No additional physical measurement
+is needed. Write $\mathcal D_t$ for the supports of the violated
+equations obtained with $1\le |I|\le t$. The value of $t$ refers to
+the supplied generators and can change under a row transformation.
+
+\begin{samepage}
+\begin{proposition}
+Suppose a candidate has weight $w\ge2$. Assume nonnegative site
+charges $x_j$ and $C>0$ satisfy
+\[
+ \sum_{j\in D}x_j\ge C\quad(D\in\mathcal D_t),
+ \qquad \sum_j x_j\le (w-2)C .
+\]
+No nonnegative row prices supported on $\mathcal D_t$ meet the
+strict minimum test of Section~\ref{sec:minimum-correction}, even
+with its parity premise.
+\end{proposition}
+\begin{proof}
+Let $P$ be the total price and $B$ the column load bound. Interchanging
+the finite incidence sums yields
+\[
+ CP\le \sum_D p_D\sum_{j\in D}x_j
+ = \sum_j x_j\sum_{D\ni j}p_D
+ \le B\sum_j x_j \le (w-2)BC .
+\]
+Thus $P\le(w-2)B$. This obstruction applies to the price test alone.
+\end{proof}
+\end{samepage}
+
+On four sites take ordered row masks $(14,13,11,7,3)$ and syndrome
+$(1,1,1,1,0)$. The all-ones candidate has weight four. The charges
+$(0,0,1,1)$ give $C=1$ for $\mathcal D_2$. However, the four triples
+from the first four rows give all four singleton equations, each with
+right-hand side one. Giving these unit prices proves the minimum.
+Lean checks both statements, including the quantifier over all
+supported integer prices.
+
+The same strict separation occurs for three measured syndromes of the
+$[[126,30,10]]$ presentation in Section~\ref{sec:cyclic-rate-optimum}.
+The table gives exact charge and price sums, with the corresponding
+scales. All three candidates have weight nine. In each row the
+charges cover every member of $\mathcal D_2$ and the prices use a
+subset of $\mathcal D_3$.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Trial and sector & $\sum_j x_j/C$ & $P/B$ & Added rows \\
+\midrule
+108, $X$   & $6889894/999999$ & $7179792/1000001$ & 61 \\
+1379, $X$  & $6817863/999999$ & $7102343/1000002$ & 64 \\
+1544, $Z$  & $6856113/999998$ & $7075047/1000002$ & 64 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In every case $\sum_j x_j/C<7<P/B$. A verified all-ones row
+combination supplies the parity premise. The minimum checker replays
+the auxiliary row sums and establishes the conclusion on the original
+system. The three concrete charge calculations were checked separately
+with exact integer arithmetic in Python. They illustrate a limitation
+of one relaxation and give no general lower bound on decoder complexity.
