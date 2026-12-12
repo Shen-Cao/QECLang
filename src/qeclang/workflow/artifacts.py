@@ -24,7 +24,7 @@ CHAIN_SCHEMA = "qeclang.workflow.chain.v1"
 DISTANCE_SCHEMA = "qeclang.workflow.distance.v1"
 KINDS = frozenset(("css", "chain", "sparse_css", "distance", "witness", "lift", "parameters",
                    "exclusion", "distance_claim", "structural_distance", "cyclic_chart",
-                   "cyclic_distance_claim"))
+                   "cyclic_distance_claim", "memory_pair"))
 _SERIALIZATION_LIMITS = JSONLimits(max_integer_bits=4096)
 _DISTANCE_FIELDS = frozenset(("source", "sector", "lower_bound", "upper_bound", "witness",
                               "searched_through", "candidates", "status"))
@@ -156,6 +156,10 @@ def describe(kind, value, *, limits=_SERIALIZATION_LIMITS):
         payload = exclusion_payload(value, limits=limits)
     elif kind == "distance_claim":
         payload = distance_claim_payload(value, limits=limits)
+    elif kind == "memory_pair":
+        from .memory_payload import memory_payload
+        validate_json_data(value, limits=limits)
+        payload = memory_payload(value, max_bytes=limits.max_bytes)
     elif kind == "distance":
         validate_json_data(value, limits=limits)
         payload = _distance(value)

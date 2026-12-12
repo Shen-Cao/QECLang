@@ -260,6 +260,10 @@ def import_artifact(record, expected_kind, *, limits=ImportLimits(), budget=None
             value = import_exclusion_payload(record["payload"], limits=limits)
         elif expected_kind == "distance_claim":
             value = import_distance_claim_payload(record["payload"], limits=limits)
+        elif expected_kind == "memory_pair":
+            from .memory_payload import memory_payload
+            payload = memory_payload(record["payload"], max_bytes=limits.max_bytes, max_axis=limits.max_axis)
+            value = json.loads(canonical_json(payload))
         else:
             value = _claim_value(record["payload"], expected_kind, limits)
         json_limits = JSONLimits(**{item.name: getattr(limits, item.name) for item in fields(JSONLimits)})
