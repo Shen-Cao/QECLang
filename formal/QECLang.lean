@@ -9,3 +9,5 @@ import QECLang.CssChecker
 import QECLang.Fixtures
 import QECLang.CoverageChecker
 import QECLang.CoverageFixtures
+import QECLang.MinimumCorrection
+import QECLang.MinimumFixtures
