@@ -7,11 +7,15 @@ from .constructions.records import canonical_json
 from .workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
-def _add_common(parser):
+def _add_common(parser, *, site_limits=True):
     parser.add_argument("manifest", help="finite scalar cyclic construction")
     parser.add_argument("--max-input-bytes", type=int, default=8_000_000, help="maximum bytes per JSON file")
-    for name in ("max-order", "max-terms", "max-steps", "max-input-sites", "max-output-sites"):
-        parser.add_argument("--" + name, type=int)
+    parser.add_argument("--max-order", type=int, help="maximum cyclic order")
+    parser.add_argument("--max-terms", type=int, help="maximum combined seed support size")
+    parser.add_argument("--max-steps", type=int, help="quotient arithmetic allowance")
+    if site_limits:
+        parser.add_argument("--max-input-sites", type=int)
+        parser.add_argument("--max-output-sites", type=int)
 
 
 def register(commands):
@@ -43,7 +47,7 @@ def register(commands):
 
 
 def _options(args, names):
-    return {n: getattr(args, n) for n in names if getattr(args, n) is not None}
+    return {n: getattr(args, n) for n in names if getattr(args, n, None) is not None}
 
 
 def _chart(record):

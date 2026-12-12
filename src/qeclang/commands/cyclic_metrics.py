@@ -2,7 +2,10 @@
 import argparse
 
 
-VERBS = ("minimize", "inspect-minimum", "materialize", "distance", "inspect-distance", "distance-witness")
+_LOW_WEIGHT = ("low-weight", "inspect-low-weight")
+_CHART_INPUT = ("minimize", "distance", "low-weight")
+VERBS = ("minimize", "inspect-minimum", "materialize", "distance", "inspect-distance", "distance-witness",
+         *_LOW_WEIGHT)
 _TRELLIS = ("max_span", "max_states", "max_metric_entries", "max_transitions",
             "max_state_visits", "max_traceback_entries")
 _ORBITS = ("max_candidates", "max_orbit_steps", "max_orbits", "max_algebra_steps", "max_record_bytes")
@@ -16,17 +19,25 @@ def register(sub, add_common):
         "bound the full quantum distance using nonzero logical shift orbits",
         "verify code-wide bounds, orbit periods and representative minima",
         "emit the winning physical upper witness from a code-distance receipt",
+        "check for logicals through weight three using cyclic syndrome columns",
+        "verify a symbolic low-weight distance certificate against the original seeds",
     )
     for name, description in zip(VERBS, descriptions, strict=True):
         parser = sub.add_parser(name, help=description)
-        add_common(parser)
-        if name in ("minimize", "distance"):
+        add_common(parser, site_limits=name not in _LOW_WEIGHT)
+        if name in _CHART_INPUT:
             parser.add_argument("chart", help="bare chart certificate or producer receipt")
         else:
             parser.add_argument("receipt")
         if name == "minimize":
             parser.add_argument("--sector", choices=("x", "z"), required=True)
             parser.add_argument("--coordinates", nargs=2, metavar=("P", "Q"), required=True)
+        if name in _LOW_WEIGHT:
+            parser.add_argument("--max-low-weight-steps", type=int, help="work allowance beyond chart admission")
+            parser.add_argument("--max-obligations", type=int, help="maximum low-weight proof obligations")
+            if name == "low-weight":
+                parser.add_argument("--through", type=int, choices=(1, 2, 3), default=3,
+                                    help="largest support weight to check (default 3)")
         if name in ("minimize", "inspect-minimum", "distance", "inspect-distance"):
             for key in _TRELLIS:
                 parser.add_argument("--" + key.replace("_", "-"), type=int)
@@ -44,10 +55,8 @@ def _options(args: argparse.Namespace, names):
 
 
 def run(args, lift, quotient, read, chart_input):
-    from qeclang.analysis.cyclic_quotient.trellis import CosetTrellisLimits, minimize_cyclic_coset
     verb = args.quotient_verb
-    trellis = CosetTrellisLimits(quotient=quotient, **_options(args, _TRELLIS))
-    if verb in ("minimize", "distance"):
+    if verb in _CHART_INPUT:
         raw = read(args.chart)
         try:
             evidence = chart_input(raw)
@@ -55,6 +64,22 @@ def run(args, lift, quotient, read, chart_input):
             return {"status": "invalid_record", "reason": str(error)}, False
     else:
         evidence = read(args.receipt)
+    if verb in _LOW_WEIGHT:
+        from qeclang.analysis.cyclic_quotient.low_weight import (
+            CyclicLowWeightLimits, certify_cyclic_low_weight, check_cyclic_low_weight,
+        )
+        options = _options(args, ("max_obligations",))
+        if args.max_low_weight_steps is not None:
+            options["max_steps"] = args.max_low_weight_steps
+        limits = CyclicLowWeightLimits(quotient=quotient, **options)
+        if verb == "low-weight":
+            result = certify_cyclic_low_weight(lift, evidence, through=args.through, limits=limits)
+            return result, result["status"] in ("exact", "no_logicals")
+        result = check_cyclic_low_weight(lift, evidence, limits=limits)
+        return result, result["status"] == "checked"
+
+    from qeclang.analysis.cyclic_quotient.trellis import CosetTrellisLimits, minimize_cyclic_coset
+    trellis = CosetTrellisLimits(quotient=quotient, **_options(args, _TRELLIS))
     if verb == "minimize":
         result = minimize_cyclic_coset(lift, evidence, sector=args.sector, coordinates=args.coordinates, limits=trellis)
         return result, result["status"] == "exact"
