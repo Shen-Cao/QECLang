@@ -1,4 +1,6 @@
 from itertools import product
+import json
+from pathlib import Path
 from random import Random
 
 import pytest
@@ -101,3 +103,18 @@ def test_a_tight_weight_bound_need_not_count_all_minima():
     assert result["status"] == "exact" and result["minimum_weight"] == 1
     assert result["method"] == "concentrated" and result["projected_minimum"] == 0
     assert result["multiplicity"] is result["logical_classes"] is None
+
+
+def test_smoke_checks_against_materialized_supports(capsys, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/"scripts"))
+    from simplex_gap import decode_benchmark
+    assert decode_benchmark.main(["--smoke"]) == 0
+    header, left, right, physical, summary = map(json.loads, capsys.readouterr().out.splitlines())
+    assert header["smoke"] and summary["valid_campaign"] and summary["verified_words"] == 3
+    assert left["result"]["exact"] == 4 and right["result"]["bounded"] == 1
+    assert physical["observations"][0]["multiplicity"] == 15
+    original = decoder.decode_simplex_product
+    monkeypatch.setattr(decode_benchmark, "decode_simplex_product",
+                        lambda *args: {**original(*args), "correction": []})
+    assert decode_benchmark.main(["--smoke"]) == 2
+    assert not json.loads(capsys.readouterr().out.splitlines()[-1])["valid_campaign"]
