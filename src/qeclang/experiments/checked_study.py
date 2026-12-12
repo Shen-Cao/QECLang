@@ -110,7 +110,8 @@ def _bounded_text(record, limit):
     return "".join(chunks)
 
 
-def _take_trial(db, config, counts, *, history=None):
+def _take_trial(db, config, counts, *, history=None, schema=storage.SCHEMA):
+    work_field = storage.work_field(schema)
     trial, evaluations, spent, occupied = counts
     if history is None:
         history = storage.best_parent(db) if config.strategy == "mutate" and trial % config.restart_interval else ()
@@ -138,25 +139,34 @@ def _take_trial(db, config, counts, *, history=None):
         elif evaluations >= config.max_evaluations:
             status = "evaluation_limit"
         else:
-            allowance = min(config.assessment.max_exclusion_steps, config.max_total_exclusion_steps - spent)
+            if schema == storage.PORTFOLIO_SCHEMA:
+                allowance = min(config.portfolio.max_steps, config.max_total_steps - spent)
+            else:
+                allowance = min(config.assessment.max_exclusion_steps, config.max_total_exclusion_steps - spent)
+            if allowance < 0:
+                raise ValueError("recorded production exceeds the study allowance")
             refusal = {"status": "storage_limit", "objective": None, "k": None, "pauli": None, "representative": fp,
                        "stage": "storage", "reason": "retained proof exceeds storage allowance",
-                       "exclusion_steps": allowance}
+                       work_field: allowance}
             # Reserve enough bytes to persist an ineligible result and its producer spend.
             room = remaining - len(rep_text)
             if room < len(canonical_json(refusal)):
                 return False
-            score = evaluate_representative(rep, limits=replace(config.assessment, max_exclusion_steps=allowance),
-                                            max_lift_comparison_units=config.max_lift_comparison_units)
-            steps = score["exclusion_steps"]
+            if schema == storage.PORTFOLIO_SCHEMA:
+                from .portfolio_study.score import evaluate_portfolio_representative
+                score = evaluate_portfolio_representative(rep, limits=replace(config.portfolio, max_steps=allowance))
+            else:
+                score = evaluate_representative(rep, limits=replace(config.assessment, max_exclusion_steps=allowance),
+                                                max_lift_comparison_units=config.max_lift_comparison_units)
+            steps = score[work_field]
             if (type(steps) is not int or not 0 <= steps <= allowance or
                     score["representative"] != fp or (score["objective"] is not None) != (score["status"] == "scored")):
                 raise ArithmeticError("representative score violates its declaration or work budget")
             text = _bounded_text(score, min(config.max_score_bytes, room))
             if text is None:
-                score = {**refusal, "exclusion_steps": steps}
+                score = {**refusal, work_field: steps}
                 text = canonical_json(score)
-            storage.insert_score(db, trial, fp, rep_text, score, text, allowance)
+            storage.insert_score(db, trial, fp, rep_text, score, text, allowance, schema=schema)
             size += len(rep_text) + len(text)
             new, first, status = 1, trial, "evaluated"
     storage.insert_trial(db, trial, raw, fp, first, repeat, status, payload, new, steps, size)
@@ -184,6 +194,11 @@ def run_checked_study(path, config: CheckedStudyConfig, *, target_trials: int):
     if type(target_trials) is not int or not 0 <= target_trials <= config.max_trials:
         raise ValueError("target_trials must lie within max_trials")
     meta = study_metadata(config, runtime_provenance())
+    return _run_trials(path, config, meta, target_trials)
+
+
+def _run_trials(path, config, meta, target_trials):
+    """Commit each raw proposal, checked score and budget update atomically."""
     with closing(storage.connect(path)) as db:
         storage.initialize(db, meta)
         while True:
@@ -192,7 +207,7 @@ def run_checked_study(path, config: CheckedStudyConfig, *, target_trials: int):
                 counts = storage.totals(db)
                 if counts[0] >= target_trials:
                     return storage.summary(db, meta, stop_reason="target_reached", max_frontier=config.max_frontier)
-                if not _take_trial(db, config, counts):
+                if not _take_trial(db, config, counts, schema=meta["schema"]):
                     return storage.summary(db, meta, stop_reason="storage_limit", max_frontier=config.max_frontier)
                 db.commit()
             except BaseException:
@@ -202,10 +217,14 @@ def run_checked_study(path, config: CheckedStudyConfig, *, target_trials: int):
 
 def read_checked_study(path, *, max_frontier=100):
     """Read a compact historical summary in one snapshot."""
+    return _summary(path, max_frontier, storage.SCHEMA)
+
+
+def _summary(path, max_frontier, schema):
     if type(max_frontier) is not int or not 0 <= max_frontier < 2**63:
         raise ValueError("max_frontier must be a nonnegative SQLite integer")
     with storage.snapshot(path) as db:
-        meta = storage.metadata(db)
+        meta = storage.metadata(db, schema=schema)
         return storage.summary(db, meta, stop_reason="snapshot",
                                max_frontier=min(max_frontier, meta["config"]["max_frontier"]))
 
@@ -215,12 +234,16 @@ def read_checked_trial(path, trial, *, max_bytes=10_000_000):
 
     Returned records are historical inputs to independent trajectory and score inspection.
     """
+    return _trial(path, trial, max_bytes, storage.SCHEMA)
+
+
+def _trial(path, trial, max_bytes, schema):
     if type(max_bytes) is not int or max_bytes < 0:
         raise ValueError("max_bytes must be a nonnegative integer")
     with storage.snapshot(path) as db:
-        meta = storage.metadata(db, max_bytes=max_bytes)
+        meta = storage.metadata(db, max_bytes=max_bytes, schema=schema)
         size = db.execute("SELECT length(CAST(payload AS BLOB)) FROM checked_metadata WHERE id=1").fetchone()[0]
-        row = storage.stored_trial(db, trial, max_bytes=max_bytes-size)
+        row = storage.stored_trial(db, trial, max_bytes=max_bytes-size, schema=schema)
     return {**row, "config": meta["config"], "config_fingerprint": meta["config_fingerprint"],
             "provenance": meta["provenance"], "selected_bytes": size+row["selected_bytes"]}
 

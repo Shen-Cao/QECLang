@@ -47,8 +47,9 @@ def _count(db, table, maximum):
     return n
 
 
-def _read_row(db, index, usage, byte_limit, *, include_score):
-    row = storage.stored_trial(db, index, max_bytes=byte_limit-usage['selected_bytes'], include_score=include_score)
+def _read_row(db, index, usage, byte_limit, *, include_score, schema):
+    row = storage.stored_trial(db, index, max_bytes=byte_limit-usage['selected_bytes'],
+                               include_score=include_score, schema=schema)
     usage['selected_bytes'] += row['selected_bytes']
     return row
 
@@ -107,15 +108,19 @@ def _score(rep, row, state, limits, config):
     return objective
 
 
-def _study_header(db, limits, result):
+def _study_header(db, limits, result, *, schema=storage.SCHEMA):
     used = result['reader_usage']
-    meta = storage.metadata(db, max_bytes=limits.max_input_bytes)
+    meta = storage.metadata(db, max_bytes=limits.max_input_bytes, schema=schema)
     used['selected_bytes'], = db.execute('SELECT length(CAST(payload AS BLOB)) FROM checked_metadata WHERE id=1').fetchone()
-    config = config_from_dict(meta['config'])
+    if schema == storage.PORTFOLIO_SCHEMA:
+        from .portfolio_study.model import EVALUATOR, config_from_dict as portfolio_config
+        config, evaluator = portfolio_config(meta['config']), EVALUATOR
+    else:
+        config, evaluator = config_from_dict(meta['config']), 'checked-representative.v1'
     result.update(config_fingerprint=meta['config_fingerprint'], producer=meta['provenance'])
     _require(type(meta['provenance']) is dict
              and meta['provenance'].get('proposal_algorithm') == 'cyclic-scalar-fixed-support.v1'
-             and meta['provenance'].get('evaluation_algorithm') == 'checked-representative.v1',
+             and meta['provenance'].get('evaluation_algorithm') == evaluator,
              'unsupported checked study algorithm identity')
     result['same_runtime'] = all(meta['provenance'].get(k) == v for k, v in result['reader'].items())
     n = _count(db, 'checked_trials', limits.max_trials)
@@ -126,8 +131,8 @@ def _study_header(db, limits, result):
     return config, meta, n, e
 
 
-def _replay_trial(db, i, parent, raw_seen, evaluated, config, limits, used):
-    row = _read_row(db, i, used, limits.max_input_bytes, include_score=False)
+def _replay_trial(db, i, parent, raw_seen, evaluated, config, limits, used, *, schema=storage.SCHEMA):
+    row = _read_row(db, i, used, limits.max_input_bytes, include_score=False, schema=schema)
     lift, proposal = _proposal(config, i, () if parent is None else (parent,))
     used['proposal_sites'] += config.lift
     _require(canonical_json(proposal) == canonical_json(row['proposal']), 'proposal or selected parent differs')
@@ -153,14 +158,18 @@ def _replay_trial(db, i, parent, raw_seen, evaluated, config, limits, used):
     _require((row['trial_status'], row['first_trial']) == (status, first), 'incorrect representative cache transition')
     if status != 'evaluated':
         return row, None, size
-    row = _read_row(db, i, used, limits.max_input_bytes, include_score=True)
-    before_workflow = used.get('workflow', {}).copy()
-    before_lift = used['lift_comparison_units']
-    objective = _score(rep, row, used, limits, config)
-    if 'workflow' in used:
-        row['_baseline_units'] = {'lift': used['lift_comparison_units']-before_lift,
-                                  'workflow': {k: v-before_workflow.get(k, 0)
-                                               for k, v in used['workflow'].items()}}
+    row = _read_row(db, i, used, limits.max_input_bytes, include_score=True, schema=schema)
+    if schema == storage.PORTFOLIO_SCHEMA:
+        from .portfolio_study.audit import check_score
+        objective = check_score(rep, row, used, limits, config)
+    else:
+        before_workflow = used.get('workflow', {}).copy()
+        before_lift = used['lift_comparison_units']
+        objective = _score(rep, row, used, limits, config)
+        if 'workflow' in used:
+            row['_baseline_units'] = {'lift': used['lift_comparison_units']-before_lift,
+                                      'workflow': {k: v-before_workflow.get(k, 0)
+                                                   for k, v in used['workflow'].items()}}
     evaluated[fp] = i, canonical_json(manifest)
     score_size = len(canonical_json(row['score']))
     if row['evaluation_status'] != 'storage_limit':
@@ -168,14 +177,14 @@ def _replay_trial(db, i, parent, raw_seen, evaluated, config, limits, used):
     return row, objective, size + len(canonical_json(manifest)) + score_size
 
 
-def _audit(db, limits, result):
+def _audit(db, limits, result, *, schema=storage.SCHEMA):
     used = result['reader_usage']
-    config, _, n, e = _study_header(db, limits, result)
+    config, _, n, e = _study_header(db, limits, result, schema=schema)
     raw_seen, evaluated, best, priority = set(), {}, None, None
     retained = 0
     for i in range(n):
         result['at_trial'] = i
-        row, objective, size = _replay_trial(db, i, best, raw_seen, evaluated, config, limits, used)
+        row, objective, size = _replay_trial(db, i, best, raw_seen, evaluated, config, limits, used, schema=schema)
         retained += size
         if row['trial_status'] == 'evaluated':
             if objective is not None:
@@ -188,7 +197,7 @@ def _audit(db, limits, result):
         result['verified_trials'] += 1
     _require(len(evaluated) == e, 'orphaned representative evaluation')
     _require(retained <= config.max_storage_bytes and
-             storage.totals(db) == (n, e, used['historical_exclusion_steps'], retained),
+             storage.totals(db) == (n, e, used['historical_' + storage.work_field(schema)], retained),
              'stored aggregate counts differ from the admitted trial records')
     result.update(status='checked', at_trial=None, best_parent=None if best is None else best['trial'])
 
