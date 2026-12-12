@@ -9,6 +9,7 @@ from qeclang.analysis.cyclic_quotient.trellis.evidence import validate_envelope
 from ..json_input import integer
 from ..signatures import require_fields
 from .payload import dimensions, interval, source, validate_chart, word
+from .physical import PHYSICAL_OPS, validate_inputs
 
 
 def scalar(lift):
@@ -142,7 +143,9 @@ def validate_operation(op, args, params):
         if validate_chart(params["certificate"])["order"] != lift.mx:
             raise ValueError("cyclic chart order differs from lift")
         return lift.id, None
-    if op == "lift.cyclic_transport":
+    if op in PHYSICAL_OPS:
+        validate_inputs(op, args)
+    elif op == "lift.cyclic_transport":
         child, claim = args[1:]
         if (child.op != "lift.cyclic_component" or child.inputs != (lift.id,)
                 or claim.code_id != child.id):

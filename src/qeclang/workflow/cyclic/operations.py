@@ -5,6 +5,7 @@ from ..json_input import canonical_json
 from ..lift_inspection import InspectionQuota
 from ..relations import RelationError
 from .payload import CLAIM_SCHEMA, validate_claim
+from .physical import PHYSICAL_OPS, physical_bounds
 from .proofs import verify_import
 
 
@@ -69,6 +70,11 @@ def _derive(node, args, params, meter):
         return _intersection(*args)
     if op == "lift.cyclic_transport":
         return _transport(*args, node, meter)
+    if op in PHYSICAL_OPS:
+        lift, prior, css, proof = args
+        _check_subject(lift, prior)
+        lo, hi = physical_bounds(node, prior, css, proof, meter)
+        return _claim(prior["source"], _parameters(prior), lo, hi)
 
     lift, premise = args
     _check_subject(lift, premise["claim"])
@@ -88,7 +94,7 @@ def _derive(node, args, params, meter):
 
 
 def execute_cyclic(node, args, params, ledger):
-    if node.op == "lift.cyclic_transport":
+    if node.op == "lift.cyclic_transport" or node.op in PHYSICAL_OPS:
         ledger.charge("transports", 1)
     try:
         return _derive(node, args, params, ledger)
@@ -110,8 +116,13 @@ def inspect_cyclic(node, args, refs, value, key, reader):
     """Recheck every instruction, even if its output digest has already appeared."""
     if node.op.startswith("lift.import_cyclic_"):
         reader.charge("certificates")
-    if node.op == "lift.cyclic_transport":
+    if node.op == "lift.cyclic_transport" or node.op in PHYSICAL_OPS:
         reader.charge("relation_checks")
+    if node.op in PHYSICAL_OPS:
+        checked = (reader.checked_exclusions if node.op == "lift.cyclic_exclusion"
+                   else reader.checked_intervals)
+        if refs[3] not in checked:
+            raise ValueError("cyclic distance requires verified physical evidence")
     try:
         expected = _derive(node, args, node.params, reader)
     except WorkLimitExceeded as exc:
@@ -121,4 +132,6 @@ def inspect_cyclic(node, args, refs, value, key, reader):
     fact = instance_claim(node.op, expected)
     if node.op == "lift.cyclic_transport":
         fact.update(copies=args[0].n // args[1].n, component_source=args[2]["source"])
+    if node.op in PHYSICAL_OPS:
+        fact.update(physical_sector=args[3]["sector"], physical_source=args[3]["source"])
     return dict(**fact, node=node.id, evidence=key, premises=refs, premise_nodes=list(node.inputs))

@@ -5,6 +5,7 @@ from qeclang.constructions.records import canonical_json
 from qeclang.provenance import runtime_provenance
 from .artifacts import describe
 from .budget import BudgetExceeded, CyclicExecutionLimits, ExecutionLimits, Ledger, cyclic_policy
+from .cyclic.physical import bind_expansion, required_expansions
 from .operations import UnavailableEvidence, evaluate
 from .lift_operations import evaluate_lift
 from .lift_relations import comparison_units, check_lift
@@ -13,7 +14,13 @@ from .program import Program
 from .relations import BASED_RELATIONS, RelationError, check_relation
 
 
-def _evidence(op, args, params, value, ledger, verify):
+def _evidence(node, args, params, value, ledger, verify):
+    op = node.op
+    if op == 'lift.css' and node.id in ledger.expansions:
+        guarantees = check_lift(args[0], value)
+        bind_expansion(ledger, node, value)
+        return {"assurance": "relation_checked", "verifier": "lift.css.relation.v1",
+                "guarantees": list(guarantees)}
     if op in BASED_RELATIONS or op == 'lift.css':
         if not verify:
             return {"assurance": "not_requested"}
@@ -75,7 +82,8 @@ def execute(program: Program, *, limits=ExecutionLimits(), verify_relations=True
         raise TypeError("execute requires a parsed Program and ExecutionLimits")
     if type(verify_relations) is not bool:
         raise TypeError("verify_relations must be boolean")
-    ledger = Ledger(cyclic_policy(program, limits, CyclicExecutionLimits))
+    ledger = Ledger(cyclic_policy(program, limits, CyclicExecutionLimits),
+                    required_expansions=required_expansions(program))
     consumers = Counter(i for node in program.nodes for i in node.inputs)
     runtime = runtime_provenance()
     trace, artifacts, values, ids = [], {}, {}, {}
@@ -88,7 +96,7 @@ def execute(program: Program, *, limits=ExecutionLimits(), verify_relations=True
             args = [values[i] for i in node.inputs]
             value = (evaluate_lift(node, args, params, ledger, program.limits)
                      if node.op.startswith('lift.') else evaluate(node.op, args, params, ledger))
-            evidence = _evidence(node.op, args, params, value, ledger, verify_relations)
+            evidence = _evidence(node, args, params, value, ledger, verify_relations)
             try:
                 artifact = describe(node.result_type, value)
             except JSONLimitExceeded:

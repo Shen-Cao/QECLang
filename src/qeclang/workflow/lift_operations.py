@@ -6,6 +6,7 @@ import json
 from qeclang.analysis.structured import analyze_lifted, unsupported_reason
 from qeclang.constructions.records import from_dict
 from .json_input import JSONLimitExceeded, JSONLimits, loads_json
+from .lift_relations import comparison_units
 
 
 def bound_symbolic(lift, ledger):
@@ -41,6 +42,9 @@ def evaluate_lift(node, args, params, ledger, program_limits):
     if op == 'lift.css':
         ledger.matrices(lift.n, *lift.check_counts)
         bound_symbolic(lift, ledger)
+        if node.id in ledger.expansions:
+            # Reserve mandatory verification before allocating the physical rows.
+            ledger.charge('lift_comparison_units', comparison_units(lift))
         return lift.lower(max_bits=ledger.limits.max_matrix_bits,
                           max_blocks=ledger.limits.max_blocks, max_sites=ledger.limits.max_axis)
     if unsupported_reason(params['backend'], lift.a.orders) is None:

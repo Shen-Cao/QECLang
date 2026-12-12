@@ -75,9 +75,10 @@ class Ledger:
     Matrix/basis payload estimates and individual dimensions are per-operation
     ceilings. Report their largest attempted value, including refused attempts.
     """
-    def __init__(self, limits):
+    def __init__(self, limits, *, required_expansions=()):
         self.limits = limits
         self.components = {}
+        self.expansions = dict.fromkeys(required_expansions)
         self.used = {k: 0 for k in ("candidates", "optional_checks", "transports", "witness_imports", "row_map_work",
                                     "artifact_bytes", "validation_work", "rank_steps", "lift_comparison_units",
                                     "exclusion_steps", "exclusion_verify_steps", "interval_transport_work")}

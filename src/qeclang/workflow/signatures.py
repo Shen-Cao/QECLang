@@ -21,6 +21,10 @@ _CYCLIC = MappingProxyType({
     "lift.cyclic_intersection": (("lift", "cyclic_distance_claim", "cyclic_distance_claim"),
                                  "cyclic_distance_claim"),
     "lift.cyclic_transport": (("lift", "lift", "cyclic_distance_claim"), "cyclic_distance_claim"),
+    "lift.cyclic_exclusion": (("lift", "cyclic_distance_claim", "css", "exclusion"),
+                              "cyclic_distance_claim"),
+    "lift.cyclic_from_css": (("lift", "cyclic_distance_claim", "css", "distance_claim"),
+                             "cyclic_distance_claim"),
 })
 
 _SIGNATURES = MappingProxyType({

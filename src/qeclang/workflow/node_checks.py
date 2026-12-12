@@ -75,6 +75,9 @@ def inspect_node(node, args, refs, value, key, reader, claims, relations, report
     elif node.op in BASED_RELATIONS or node.op == 'lift.css':
         guarantees = (reader.lifts.expansion(args[0], value) if node.op == 'lift.css'
                       else check_relation(node.op, args[0], value, node.params))
+        if node.op == 'lift.css' and node.id in reader.expansions:
+            from .cyclic.physical import bind_expansion
+            bind_expansion(reader, node, value)
         relations.append({'node': node.id, 'operation': node.op, 'source': refs[0],
                           'target': key, 'guarantees': list(guarantees)})
     elif node.op == 'css.distance':

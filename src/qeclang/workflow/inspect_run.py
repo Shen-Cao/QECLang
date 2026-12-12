@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 import re
 
 from .budget import CYCLIC_COUNTERS, _CyclicWork, cyclic_policy
+from .cyclic.physical import required_expansions
 from .import_artifact import ImportBudget, ImportLimitExceeded, ImportLimits, import_artifact
 from .json_input import JSONLimitExceeded, JSONLimits, validate_json_data
 from .program import Program
@@ -91,7 +92,7 @@ def _stop_marker(node, step, status, bindings):
 
 class _Reader:
     """Keep the reader's charged units even when the scientific check refuses."""
-    def __init__(self, limits):
+    def __init__(self, limits, *, required_expansions=()):
         self.limits = limits
         self.imports = ImportBudget(max_artifact_bytes=limits.artifacts.max_bytes,
                                     max_validation_work=limits.artifacts.max_validation_work)
@@ -103,6 +104,7 @@ class _Reader:
         self.checked_exclusions = set()
         self.checked_intervals = set()
         self.components = {}
+        self.expansions = dict.fromkeys(required_expansions)
         self.prefix_nodes = ()
         self.stop = None
 
@@ -192,7 +194,8 @@ def inspect_run(program: Program, record, *, limits=InspectionLimits(), allow_pr
         raise TypeError('inspect_run requires Program and InspectionLimits')
     if type(allow_prefix) is not bool:
         raise TypeError('allow_prefix must be boolean')
-    reader = _Reader(cyclic_policy(program, limits, CyclicInspectionLimits))
+    reader = _Reader(cyclic_policy(program, limits, CyclicInspectionLimits),
+                     required_expansions=required_expansions(program))
     try:
         status, claims, relations, reported, reason = _inspect(program, record, reader, allow_prefix)
     except (InspectionQuota, JSONLimitExceeded, ImportLimitExceeded) as exc:
