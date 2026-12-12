@@ -4,9 +4,13 @@ from dataclasses import replace
 import json
 from pathlib import Path
 
-from qeclang.workflow import ExecutionLimits, Program, ProgramLimits, execute, replay
-from qeclang.workflow.budget import CyclicExecutionLimits
-from .commands.workflow_limits import add_cyclic_options, add_symbolic_options, cyclic_options, symbolic_options
+from qeclang.workflow import (
+    CyclicExecutionLimits, CyclicInspectionLimits, ExecutionLimits, InspectionLimits,
+    MemoryExecutionLimits, MemoryInspectionLimits, Program, ProgramLimits, execute, inspect_run, replay,
+)
+from .commands.workflow_limits import (
+    add_cyclic_options, add_memory_options, add_symbolic_options, cyclic_options, memory_options, symbolic_options,
+)
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
 
 
@@ -16,7 +20,7 @@ def register(commands):
     saved = parser.add_mutually_exclusive_group()
     saved.add_argument("--replay", type=Path, metavar="RECORD")
     saved.add_argument("--inspect", type=Path, metavar="RECORD",
-                       help="independently check saved relations and upper-bound witnesses")
+                       help="independently check saved relations, mathematical claims and memory experiments")
     parser.add_argument("--allow-prefix", action="store_true", help="inspect completed nodes before a reported refusal")
     parser.add_argument("--max-inspection-relations", type=int, default=512)
     parser.add_argument("--max-inspection-certificates", type=int, default=256)
@@ -26,6 +30,7 @@ def register(commands):
     for name, default in vars(ExecutionLimits()).items():
         parser.add_argument("--" + name.replace("_", "-"), type=int, default=default)
     add_cyclic_options(parser)
+    add_memory_options(parser)
 
 
 def _read_record(path, limit):
@@ -35,18 +40,21 @@ def _read_record(path, limit):
 
 def run(args: argparse.Namespace):
     try:
-        cyclic = cyclic_options(args)
-        execution_type = CyclicExecutionLimits if cyclic else ExecutionLimits
-        limits = execution_type(**{k: getattr(args, k) for k in vars(ExecutionLimits())}, **cyclic)
+        cyclic, memory = cyclic_options(args), memory_options(args)
+        if memory:
+            execution_type, inspection_type = MemoryExecutionLimits, MemoryInspectionLimits
+        elif cyclic:
+            execution_type, inspection_type = CyclicExecutionLimits, CyclicInspectionLimits
+        else:
+            execution_type, inspection_type = ExecutionLimits, InspectionLimits
+        limits = execution_type(**{k: getattr(args, k) for k in vars(ExecutionLimits())}, **cyclic, **memory)
         policy = {"limits": limits, "verify_relations": not args.no_relation_checks}
         symbolic, imported = symbolic_options(args)
         program = Program.load(args.program, limits=replace(ProgramLimits(), **symbolic))
         if args.allow_prefix and args.inspect is None:
             raise ValueError('--allow-prefix applies only to inspection')
         if args.inspect is not None:
-            from qeclang.workflow.inspect_run import CyclicInspectionLimits, InspectionLimits, inspect_run
             from qeclang.workflow.import_artifact import ImportLimits
-            inspection_type = CyclicInspectionLimits if cyclic else InspectionLimits
             inspection = inspection_type(max_relation_checks=args.max_inspection_relations,
                 max_certificates=args.max_inspection_certificates,
                 max_rank_steps=limits.max_rank_steps, max_blocks=limits.max_blocks,
@@ -58,7 +66,7 @@ def run(args: argparse.Namespace):
                 max_interval_transport_work=limits.max_interval_transport_work,
                 max_exclusion_verify_steps=limits.max_exclusion_verify_steps,
                 max_exclusion_indices=limits.max_exclusion_indices,
-                **cyclic,
+                **cyclic, **memory,
                 record=JSONLimits(max_bytes=args.max_record_bytes, max_integer_bits=4096,
                                   max_payload_items=8_000_000),
                 artifacts=ImportLimits(max_bytes=limits.max_artifact_bytes, max_axis=limits.max_axis,

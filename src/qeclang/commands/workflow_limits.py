@@ -1,5 +1,5 @@
 """Shared admission switches for program producers, execution and archive readers."""
-from qeclang.workflow.budget import CYCLIC_COUNTERS
+from qeclang.workflow.budget import CYCLIC_COUNTERS, MEMORY_OPTIONS
 
 
 def add_symbolic_options(parser):
@@ -33,4 +33,14 @@ def add_cyclic_options(parser, prefix="--max-"):
 
 def cyclic_options(args, prefix="max_"):
     return {"max_" + name: getattr(args, prefix + name) for name in CYCLIC_COUNTERS
+            if getattr(args, prefix + name, None) is not None}
+
+
+def add_memory_options(parser, prefix="--max-"):
+    for name in MEMORY_OPTIONS:
+        parser.add_argument(prefix + name.replace("_", "-"), type=int)
+
+
+def memory_options(args, prefix="max_"):
+    return {"max_" + name: getattr(args, prefix + name) for name in MEMORY_OPTIONS
             if getattr(args, prefix + name, None) is not None}
