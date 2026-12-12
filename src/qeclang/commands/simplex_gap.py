@@ -5,6 +5,8 @@ from qeclang.analysis.simplex_gap import (
     classify_simplex_z, inspect_simplex_xor, simplex_gap, simplex_z_word,
 )
 from qeclang.constructions.simplex_product import simplex_product_shape
+from qeclang.decoding.simplex import decode_simplex_product, decode_simplex_seed
+from qeclang.decoding.walsh import WalshLimitExceeded, admit_walsh
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, canonical_json, load_json
 from .cyclic_domain import _integer
 
@@ -16,17 +18,26 @@ def register(commands):
     word = verbs.add_parser("word", help="emit the Z support and X syndrome for one logical class")
     classify = verbs.add_parser("classify", help="verify the syndrome and classify a Z correction")
     mix = verbs.add_parser("mix", help="inspect the parity mixture for an XOR of original X checks")
-    for parser in (profile, word, classify, mix):
+    decode = verbs.add_parser("decode", help="bound or solve minimum Z weight at an arbitrary X syndrome")
+    seed = verbs.add_parser("seed", help="solve a simplex seed syndrome exactly by integer Walsh transform")
+    for parser in (profile, word, classify, mix, decode, seed):
         parser.add_argument("--m", required=True, help="simplex dimension, at least two")
-        parser.add_argument("--length", metavar="B", help="open repetition length (default 2^(m-1))")
+        if parser is not seed:
+            parser.add_argument("--length", metavar="B", help="open repetition length (default 2^(m-1))")
     profile.add_argument("--max-integer-bits", default="4096", help="symbolic integer width, from 1 to 4096")
     word.add_argument("--label", default="1", help="m-bit logical label in decimal (default 1)")
-    for parser in (word, classify, mix):
+    for parser in (word, classify, mix, decode):
         parser.add_argument("--max-sites", default="1000000", help="maximum number of product qubits")
-    for parser in (classify, mix):
+    seed.add_argument("--max-sites", default="1000000", help="maximum number of seed columns")
+    for parser, work in ((seed, "20000000"), (decode, "100000000")):
+        parser.add_argument("--max-states", default="1000000", help="maximum labels per transform")
+        parser.add_argument("--max-work", default=work, help="maximum cumulative Walsh transform work")
+    for parser in (classify, mix, decode, seed):
         parser.add_argument("--max-input-bytes", default="8000000", help="maximum JSON file bytes")
     classify.add_argument("input", type=Path, help="sorted zero-based Z support or a saved word result")
     mix.add_argument("input", type=Path, help="sorted zero-based indices of X rows to combine")
+    decode.add_argument("input", type=Path, help="sorted violated X row indices or an object with only sx")
+    seed.add_argument("input", type=Path, help="sorted zero-based indices of violated simplex seed checks")
 
 
 def _classify(data, shape, max_sites):
@@ -45,9 +56,31 @@ def _classify(data, shape, max_sites):
     return result
 
 
+def _decode(args, m, cap, shape=None):
+    if shape is None:
+        if m >= (cap+1).bit_length():
+            raise JSONLimitExceeded("simplex seed exceeds max_sites")
+        n = sites = (1 << m)-1
+    else:
+        n, sites = shape["n"], shape["n_qubits"]
+    states, work = _integer(args.max_states), _integer(args.max_work)
+    admit_walsh(n, m, max_variables=cap, max_states=states, max_work=work)
+    wire = JSONLimits(max_bytes=_integer(args.max_input_bytes), max_integer_bits=4096,
+                      max_payload_items=2*sites + 8)
+    data = load_json(args.input, limits=wire)
+    limits = dict(max_sites=cap, max_states=states, max_work=work)
+    if shape is None:
+        return decode_simplex_seed(m, data, **limits)
+    if type(data) is dict:
+        if data.keys() != {"sx"}:
+            raise ValueError("expected a syndrome list or an object containing only sx")
+        data = data["sx"]
+    return decode_simplex_product(m, data, shape["length"], **limits)
+
+
 def _action(args):
     m = _integer(args.m)
-    length = None if args.length is None else _integer(args.length)
+    length = None if getattr(args, "length", None) is None else _integer(args.length)
     if m < 2 or (length is not None and length < 2):
         raise ValueError("simplex dimension and repetition length must each be at least two")
     if args.simplex_verb == "profile":
@@ -62,10 +95,14 @@ def _action(args):
     cap = _integer(args.max_sites)
     if not 0 <= cap < 2**63:
         raise ValueError("max_sites must be a nonnegative bounded integer")
+    if args.simplex_verb == "seed":
+        return _decode(args, m, cap)
     try:
         shape = simplex_product_shape(m, length, max_sites=cap)
     except ValueError as exc:
         raise JSONLimitExceeded("simplex product exceeds max_sites") from exc
+    if args.simplex_verb == "decode":
+        return _decode(args, m, cap, shape)
     if args.simplex_verb == "word":
         return simplex_z_word(m, _integer(args.label), length, max_sites=cap)
 
@@ -80,7 +117,7 @@ def _action(args):
 def run(args):
     try:
         result, status = _action(args), 0
-    except JSONLimitExceeded as exc:
+    except (JSONLimitExceeded, WalshLimitExceeded) as exc:
         result, status = {"status": "budget_exhausted", "reason": str(exc)}, 2
     except (ValueError, TypeError, OSError, OverflowError) as exc:
         result, status = {"status": "invalid_request", "reason": str(exc)}, 2
