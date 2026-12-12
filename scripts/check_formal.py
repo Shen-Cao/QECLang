@@ -24,6 +24,8 @@ _REQUIRED_THEOREMS = {
     "QECLang.weight_ne_succ_of_same_syndrome", "QECLang.Minimum.paid_eq",
     "QECLang.Minimum.gap_excludes", "QECLang.Minimum.checkMinimum_sound",
     "QECLang.MinimumFixtures.certified",
+    "QECLang.Minimum.same_syndrome_append", "QECLang.Minimum.checkRedundant_sound",
+    "QECLang.RedundantFixtures.certified",
 }
 
 

@@ -11,3 +11,5 @@ import QECLang.CoverageChecker
 import QECLang.CoverageFixtures
 import QECLang.MinimumCorrection
 import QECLang.MinimumFixtures
+import QECLang.RedundantMinimum
+import QECLang.RedundantFixtures

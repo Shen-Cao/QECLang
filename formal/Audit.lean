@@ -41,3 +41,7 @@ import QECLang
 #print axioms QECLang.Minimum.gap_excludes
 #print axioms QECLang.Minimum.checkMinimum_sound
 #print axioms QECLang.MinimumFixtures.certified
+
+#print axioms QECLang.Minimum.same_syndrome_append
+#print axioms QECLang.Minimum.checkRedundant_sound
+#print axioms QECLang.RedundantFixtures.certified
