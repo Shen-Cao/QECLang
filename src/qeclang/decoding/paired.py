@@ -2,28 +2,20 @@
 from dataclasses import asdict, dataclass, fields
 from hashlib import sha256
 import json
-from math import isfinite
-from numbers import Real
 from random import Random
 
 from qeclang.algebra import SparseBinaryMatrix
 from qeclang.algebra.binary import set_bits
 from qeclang.analysis.certificate_io import presentation_fingerprint
-from qeclang.analysis.frames import CSSLogicalFrame
 from qeclang.archive.permutation_relation import METRIC_SCHEMA
-from qeclang.codes import CSSCode, same_css_presentation
 from qeclang.provenance import runtime_provenance
 from qeclang.transforms import permute_qubits
 from qeclang.workflow.relations import check_relation
 from qeclang.workflow.row_equivalence import row_equivalence_work, verify_row_equivalence
-from .belief_propagation import CSSBPDecoder
-from .paired_stats import paired_failure_statistics
+from ._comparison import (_OUTCOMES, _STREAM_FORMAT, _check_experiment, _prepare_decoder,
+                          _summarize, _validated_frame, _words)
 from .simulation import (_classify_css_residual, _sample_depolarizing_error,
-                         _validated_css_correction, wilson_interval)
-
-
-_OUTCOMES = ("success", "decoder_failure", "logical_failure")
-_STREAM_FORMAT = "qeclang.paired_pauli_stream.v1"
+                         _validated_css_correction)
 
 
 class PairedDecodingLimitExceeded(ValueError):
@@ -67,30 +59,9 @@ def _bound(amount, limits, name):
 
 
 def _check_inputs(source, target, probability, trials, seed, iterations, confidence, limits):
-    if not isinstance(source, CSSCode) or not isinstance(target, CSSCode):
-        raise TypeError("paired decoding requires two packed CSSCode presentations")
     if not isinstance(limits, PairedDecodingLimits):
         raise TypeError("limits must be PairedDecodingLimits")
-    if source.n != target.n:
-        raise ValueError("paired presentations must have equal physical widths")
-    if (isinstance(probability, bool) or not isinstance(probability, Real)
-            or not 0 <= probability <= 1 or not isfinite(probability)):
-        raise ValueError("physical error probability must be finite and in [0, 1]")
-    if type(seed) is not int or type(iterations) is not int or iterations < 0:
-        raise ValueError("seed must be an integer and iterations a nonnegative integer")
-    if type(trials) is not int or not 1 <= trials <= 2**53 - 1:
-        raise ValueError("trials must be a positive integer representable in binary64")
-    if type(confidence) not in (int, float) or not 0 < confidence < 1 or not isfinite(confidence):
-        raise ValueError("confidence must be finite and strictly between zero and one")
-    _bound(trials, limits, "max_trials")
-    _bound(iterations, limits, "max_iterations")
-    _bound(source.n, limits, "max_qubits")
-    _bound(source.n * trials, limits, "max_site_draws")
-    wilson_interval(0, trials, confidence)
-    for code in (source, target):
-        for checks in (code.hx, code.hz):
-            _bound(checks.nrows, limits, "max_checks")
-            _bound(checks.nnz, limits, "max_edges")
+    _check_experiment(source, target, probability, trials, seed, iterations, confidence, limits, _bound)
     mx, mz = source.hx.nrows, source.hz.nrows
     _bound((mx + mz) * source.n + mx * mz, limits, "max_relation_bits")
     _bound((mx + mz) * source.n + 2 * source.n**2, limits, "max_frame_bits")
@@ -152,30 +123,6 @@ def _checked_relation(source, target, relation, limits):
                             permutation, tuple(inverse), forward, reverse)
 
 
-def _prepare_decoder(code, decoder, probability, iterations, limits):
-    if decoder is None:
-        marginal = 2 * probability / 3
-        decoder = CSSBPDecoder(code, marginal, marginal, max_iterations=iterations,
-                               fallback="osd0", max_osd_bits=limits.max_osd_bits,
-                               max_variables=limits.max_qubits, max_checks=limits.max_checks,
-                               max_edges=limits.max_edges)
-    if not same_css_presentation(getattr(decoder, "code", None), code):
-        raise ValueError("each decoder must target its exact CSS presentation")
-    decode = getattr(decoder, "decode", None)
-    name = getattr(decoder, "name", None)
-    configuration = getattr(decoder, "configuration", None)
-    if not callable(decode) or not isinstance(name, str) or not name:
-        raise ValueError("each decoder requires decode(sx, sz) and a nonempty name")
-    if not isinstance(configuration, dict):
-        raise ValueError("decoder configuration must be a JSON-compatible dictionary")
-    configuration = json.loads(json.dumps(configuration, allow_nan=False))
-    return decode, {"name": name, "configuration": configuration}
-
-
-def _words(x, z):
-    return {"x": hex(x), "z": hex(z)}
-
-
 def _arm_example(outcome, syndrome, correction, source_correction, x, z):
     return {"outcome": outcome, "syndrome": {"sx": hex(syndrome[0]), "sz": hex(syndrome[1])},
             "validated_correction": None if correction is None else _words(*correction),
@@ -212,13 +159,7 @@ def simulate_paired_css_memory(source, target, relation, probability, *, trials,
     _check_inputs(source, target, probability, trials, seed, iterations, confidence, limits)
     probability = float(probability)
     checked = _checked_relation(source, target, relation, limits)
-    try:
-        frame = CSSLogicalFrame.from_packed(source, max_bits=limits.max_frame_bits,
-                                            max_validation_work=limits.max_validation_work)
-    except ValueError as error:
-        if str(error) == "sparse CSS validation exceeds max_validation_work":
-            raise PairedDecodingLimitExceeded(str(error)) from error
-        raise
+    frame = _validated_frame(source, limits, PairedDecodingLimitExceeded)
     decode_source, source_policy = _prepare_decoder(source, source_decoder, probability,
                                                      iterations, limits)
     decode_target, target_policy = _prepare_decoder(target, target_decoder, probability,
@@ -250,13 +191,7 @@ def simulate_paired_css_memory(source, target, relation, probability, *, trials,
                 "source": _arm_example(old, src_syndrome, src, src, x, z),
                 "target": _arm_example(new, dst_syndrome, dst, dst_source, x, z)}
 
-    arm_outcomes = {"source": {s: sum(outcomes[s].values()) for s in _OUTCOMES},
-                    "target": {t: sum(row[t] for row in outcomes.values()) for t in _OUTCOMES}}
-    n00 = outcomes["success"]["success"]
-    n01 = arm_outcomes["source"]["success"] - n00
-    n10 = arm_outcomes["target"]["success"] - n00
-    stats = paired_failure_statistics(n00, n01, n10, trials - n00 - n01 - n10,
-                                      confidence=confidence)
+    arm_outcomes, stats = _summarize(outcomes, trials, confidence)
     return {"schema": "qeclang.paired_css_memory.v1", "source": checked.source,
             "target": checked.target, "relation_sha256": checked.digest,
             "n": source.n, "k": frame.k, "physical_error_probability": probability,
