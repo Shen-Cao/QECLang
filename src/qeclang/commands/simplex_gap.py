@@ -1,11 +1,13 @@
-"""Inspect the simplex product syndrome and its fractional price bound."""
+"""Inspect simplex product bounds, corrections and logical posteriors."""
 from pathlib import Path
 
 from qeclang.analysis.simplex_gap import (
     classify_simplex_z, inspect_simplex_xor, simplex_gap, simplex_z_word,
 )
 from qeclang.constructions.simplex_product import simplex_product_shape
-from qeclang.decoding.simplex import admit_trellis, decode_simplex, decode_simplex_seed
+from qeclang.decoding.simplex import (
+    admit_posterior, admit_trellis, decode_simplex, decode_simplex_posterior, decode_simplex_seed,
+)
 from qeclang.decoding.walsh import WalshLimitExceeded, admit_walsh
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, canonical_json, load_json
 from .cyclic_domain import _integer
@@ -19,14 +21,18 @@ def register(commands):
     classify = verbs.add_parser("classify", help="verify the syndrome and classify a Z correction")
     mix = verbs.add_parser("mix", help="inspect the parity mixture for an XOR of original X checks")
     decode = verbs.add_parser("decode", help="bound or solve minimum Z weight at an arbitrary X syndrome")
+    posterior = verbs.add_parser(
+        "posterior", help="compute exact logical class masses for independent Z errors",
+        description="Condition on the observed X syndrome under IID Z-only noise with probability A/D.",
+    )
     seed = verbs.add_parser("seed", help="solve a simplex seed syndrome exactly by integer Walsh transform")
-    for parser in (profile, word, classify, mix, decode, seed):
+    for parser in (profile, word, classify, mix, decode, posterior, seed):
         parser.add_argument("--m", required=True, help="simplex dimension, at least two")
         if parser is not seed:
             parser.add_argument("--length", metavar="B", help="open repetition length (default 2^(m-1))")
     profile.add_argument("--max-integer-bits", default="4096", help="symbolic integer width, from 1 to 4096")
     word.add_argument("--label", default="1", help="m-bit logical label in decimal (default 1)")
-    for parser in (word, classify, mix, decode):
+    for parser in (word, classify, mix, decode, posterior):
         parser.add_argument("--max-sites", default="1000000", help="maximum number of product qubits")
     seed.add_argument("--max-sites", default="1000000", help="maximum number of seed columns")
     seed.add_argument("--max-states", default="1000000", help="maximum labels per transform")
@@ -37,11 +43,19 @@ def register(commands):
     decode.add_argument("--max-work", default="100000000", help="cumulative transform and trellis work")
     decode.add_argument("--max-bits", default="64000000", help="trellis payload bit allowance")
     decode.add_argument("--max-count-bits", default="4096", help="trellis count width in bits (at most 4096)")
-    for parser in (classify, mix, decode, seed):
+    posterior.add_argument("--numerator", metavar="A", required=True, help="integer from 0 through D")
+    posterior.add_argument("--denominator", metavar="D", required=True, help="positive integer below 2^63")
+    posterior.add_argument("--max-states", default="1000000", help="maximum joint edge and label states")
+    posterior.add_argument("--max-work", default="100000000", help="maximum posterior trellis work")
+    posterior.add_argument("--max-bits", default="128000000", help="posterior payload bit allowance")
+    posterior.add_argument("--max-mass-bits", default="4096",
+                           help="width of masses and counts in bits (up to 4096)")
+    for parser in (classify, mix, decode, posterior, seed):
         parser.add_argument("--max-input-bytes", default="8000000", help="maximum JSON file bytes")
     classify.add_argument("input", type=Path, help="sorted zero-based Z support or a saved word result")
     mix.add_argument("input", type=Path, help="sorted zero-based indices of X rows to combine")
-    decode.add_argument("input", type=Path, help="sorted violated X row indices or an object with only sx")
+    for parser in (decode, posterior):
+        parser.add_argument("input", type=Path, help="sorted violated X row indices or an object with only sx")
     seed.add_argument("input", type=Path, help="sorted zero-based indices of violated simplex seed checks")
 
 
@@ -59,6 +73,26 @@ def _classify(data, shape, max_sites):
     if "label" in data and (type(data["label"]) is not int or data["label"] != result["label"]):
         raise ValueError("word label differs from the verified logical class")
     return result
+
+
+def _load_input(args, sites):
+    wire = JSONLimits(max_bytes=_integer(args.max_input_bytes), max_integer_bits=4096,
+                      max_payload_items=2*sites + 8)
+    data = load_json(args.input, limits=wire)
+    if args.simplex_verb in ("decode", "posterior") and type(data) is dict:
+        if data.keys() != {"sx"}:
+            raise ValueError("expected a syndrome list or an object containing only sx")
+        return data["sx"]
+    return data
+
+
+def _posterior(args, m, length, cap):
+    options = dict(numerator=_integer(args.numerator), denominator=_integer(args.denominator),
+                   max_sites=cap, max_states=_integer(args.max_states), max_work=_integer(args.max_work),
+                   max_bits=_integer(args.max_bits), max_mass_bits=_integer(args.max_mass_bits))
+    policy = admit_posterior(m, length, **options)
+    data = _load_input(args, policy["shape"]["n_qubits"])
+    return decode_simplex_posterior(m, data, length, **options)
 
 
 def _decode(args, m, cap, shape=None):
@@ -79,15 +113,9 @@ def _decode(args, m, cap, shape=None):
         admit_trellis(m, shape["length"], **limits)
     else:
         admit_walsh(n, m, max_variables=cap, max_states=states, max_work=work)
-    wire = JSONLimits(max_bytes=_integer(args.max_input_bytes), max_integer_bits=4096,
-                      max_payload_items=2*sites + 8)
-    data = load_json(args.input, limits=wire)
+    data = _load_input(args, sites)
     if shape is None:
         return decode_simplex_seed(m, data, **limits)
-    if type(data) is dict:
-        if data.keys() != {"sx"}:
-            raise ValueError("expected a syndrome list or an object containing only sx")
-        data = data["sx"]
     return decode_simplex(m, data, shape["length"], method=args.method, **limits)
 
 
@@ -110,6 +138,8 @@ def _action(args):
         raise ValueError("max_sites must be a nonnegative bounded integer")
     if args.simplex_verb == "seed":
         return _decode(args, m, cap)
+    if args.simplex_verb == "posterior":
+        return _posterior(args, m, length, cap)
     try:
         shape = simplex_product_shape(m, length, max_sites=cap)
     except ValueError as exc:
@@ -119,9 +149,7 @@ def _action(args):
     if args.simplex_verb == "word":
         return simplex_z_word(m, _integer(args.label), length, max_sites=cap)
 
-    wire = JSONLimits(max_bytes=_integer(args.max_input_bytes), max_integer_bits=4096,
-                      max_payload_items=2*shape["n_qubits"] + 8)
-    data = load_json(args.input, limits=wire)
+    data = _load_input(args, shape["n_qubits"])
     if args.simplex_verb == "classify":
         return _classify(data, shape, cap)
     return inspect_simplex_xor(m, data, length, max_sites=cap)
