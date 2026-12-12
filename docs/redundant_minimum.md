@@ -131,6 +131,10 @@ inconclusive examples were X at trials 108 and 1,379 and Z at trial
 distinguish a limitation of the selected inequalities from a solver
 refusal or a rounding loss.
 
+The [pair and triple separation](price_separation.md) subsequently
+identified an exact obstruction for all three remaining cases and
+proved the three minima using additional triple equations.
+
 Generate the original [branch transcripts](cyclic_rate/branch_protocol.md#controls-and-reproduction)
 before running the comparison. The primary mode uses the checked
 transcript identities and reruns packing, with no fresh sampling or BP

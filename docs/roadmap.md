@@ -248,6 +248,12 @@ provide 90 more certificates on the archived packing successes. The
 Lean transfer theorem checks the row combinations before concluding
 minimality for the original system.
 
+The [price separation](price_separation.md) resolves the three
+remaining examples. Integer site charges rule out the pair price
+criterion, while selected XOR triples certify weight nine. Extending
+the available row combinations further need not make fractional
+coverage exact.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

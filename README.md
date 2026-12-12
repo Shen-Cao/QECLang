@@ -273,6 +273,8 @@ The [Lean coverage checker](docs/formal_coverage.md) verifies local
 exclusions from two recorded 126-site search states.
 [`qeclang minimum-correction`](docs/minimum_correction.md) can also prove
 global minimum Hamming weight for a supplied binary syndrome.
+Three [price separation examples](docs/price_separation.md) show why
+triple XOR checks can prove more than all pairs in this relaxation.
 The [held-out fallback study](docs/cyclic_rate/branch_results.md) measures
 changes in block failure and decoder cost on both codes.
 [`qeclang memory-pair`](docs/memory_pair.md) produces compact receipts
