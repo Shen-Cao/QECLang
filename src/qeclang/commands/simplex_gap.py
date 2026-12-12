@@ -5,7 +5,7 @@ from qeclang.analysis.simplex_gap import (
     classify_simplex_z, inspect_simplex_xor, simplex_gap, simplex_z_word,
 )
 from qeclang.constructions.simplex_product import simplex_product_shape
-from qeclang.decoding.simplex import decode_simplex_product, decode_simplex_seed
+from qeclang.decoding.simplex import admit_trellis, decode_simplex, decode_simplex_seed
 from qeclang.decoding.walsh import WalshLimitExceeded, admit_walsh
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, canonical_json, load_json
 from .cyclic_domain import _integer
@@ -29,9 +29,14 @@ def register(commands):
     for parser in (word, classify, mix, decode):
         parser.add_argument("--max-sites", default="1000000", help="maximum number of product qubits")
     seed.add_argument("--max-sites", default="1000000", help="maximum number of seed columns")
-    for parser, work in ((seed, "20000000"), (decode, "100000000")):
-        parser.add_argument("--max-states", default="1000000", help="maximum labels per transform")
-        parser.add_argument("--max-work", default=work, help="maximum cumulative Walsh transform work")
+    seed.add_argument("--max-states", default="1000000", help="maximum labels per transform")
+    seed.add_argument("--max-work", default="20000000", help="maximum Walsh transform work")
+    decode.add_argument("--method", choices=("projection", "trellis", "auto"), default="projection",
+                        help="auto tries the exact chain trellis when projection leaves counts open")
+    decode.add_argument("--max-states", default="1000000", help="maximum Walsh labels or trellis states")
+    decode.add_argument("--max-work", default="100000000", help="cumulative transform and trellis work")
+    decode.add_argument("--max-bits", default="64000000", help="trellis payload bit allowance")
+    decode.add_argument("--max-count-bits", default="4096", help="trellis count width in bits (at most 4096)")
     for parser in (classify, mix, decode, seed):
         parser.add_argument("--max-input-bytes", default="8000000", help="maximum JSON file bytes")
     classify.add_argument("input", type=Path, help="sorted zero-based Z support or a saved word result")
@@ -64,18 +69,26 @@ def _decode(args, m, cap, shape=None):
     else:
         n, sites = shape["n"], shape["n_qubits"]
     states, work = _integer(args.max_states), _integer(args.max_work)
-    admit_walsh(n, m, max_variables=cap, max_states=states, max_work=work)
+    limits = dict(max_sites=cap, max_states=states, max_work=work)
+    if shape is not None:
+        bits, count_bits = _integer(args.max_bits), _integer(args.max_count_bits)
+        if not 0 <= bits < 2**63 or not 0 <= count_bits <= 4096:
+            raise ValueError("expected nonnegative trellis limits with count width at most 4096")
+        limits.update(max_bits=bits, max_count_bits=count_bits)
+    if shape is not None and args.method == "trellis":
+        admit_trellis(m, shape["length"], **limits)
+    else:
+        admit_walsh(n, m, max_variables=cap, max_states=states, max_work=work)
     wire = JSONLimits(max_bytes=_integer(args.max_input_bytes), max_integer_bits=4096,
                       max_payload_items=2*sites + 8)
     data = load_json(args.input, limits=wire)
-    limits = dict(max_sites=cap, max_states=states, max_work=work)
     if shape is None:
         return decode_simplex_seed(m, data, **limits)
     if type(data) is dict:
         if data.keys() != {"sx"}:
             raise ValueError("expected a syndrome list or an object containing only sx")
         data = data["sx"]
-    return decode_simplex_product(m, data, shape["length"], **limits)
+    return decode_simplex(m, data, shape["length"], method=args.method, **limits)
 
 
 def _action(args):
