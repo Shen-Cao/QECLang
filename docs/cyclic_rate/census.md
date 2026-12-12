@@ -16,6 +16,7 @@ qeclang cyclic-domain count output/domain.json
 The [example](../../examples/rates/order_24.json) requests four terms in each seed and at least six logical qubits. Its two minimal divisors are `0x9` and `0xf`. Domain zero contains the published A3 construction. The export uses anchored supports unless given `--unanchored`. Every export checks the census before selecting the divisor. The index is the zero-based position in `domains`, which is sorted by the divisor's integer coefficient mask.
 
 The [order-63 specification](../../examples/rates/order_63.json) sets both weights to five and `min_k` to 28. The [measured census](validation.md) finds 38 minimal divisor domains. They overlap. Adding their individual counts would overstate the eligible population.
+The [rate screen](screen.md) can group these domains by verified coordinate changes before applying a distance target.
 
 ## What is counted?
 

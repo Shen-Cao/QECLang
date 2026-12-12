@@ -248,6 +248,8 @@ assessments resolve all 900 positions of the [anchored A2 domain](docs/cyclic_do
 It can export divisor domains covering all pairs above a rate threshold.
 [Specification and verification](docs/cyclic_rate/census.md) ·
 [Order-63 dimension distribution](docs/cyclic_rate/validation.md).
+The [rate screen](docs/cyclic_rate/screen.md) verifies whole-domain
+bijections and rules out requested distance targets by common logical words.
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes

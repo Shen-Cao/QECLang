@@ -1,0 +1,44 @@
+\subsection{Transporting bounds across divisor domains}
+\label{sec:cyclic-rate-screen}
+
+For a unit $u$ modulo $L$ let $\phi_u$ be the substitution
+$x\mapsto x^u$ on $R=\F[x]/(x^L+1)$. If $uv=1\bmod L$ then
+$\phi_v$ is its inverse. For two divisors $D,E$ of the modulus $f$,
+consider the conditions
+\[
+ E\mid\phi_u(D),\qquad D\mid\phi_v(E),
+\]
+where each image uses the reduced polynomial representative.
+The tests make sense because adding a multiple of $f$ cannot affect
+either divisibility check. They prove $\phi_u(DR)=ER$ by the two
+inclusions. To discover such an $E$ one can take
+$\gcd(f,\phi_u(D))$. Verification needs only the two specified
+substitutions and divisions.
+
+Both seed supports transform by the same unit, since substitution
+commutes with inversion in the first block. The weight and anchor
+requirements are preserved. By the coordinate map of
+Section~\ref{sec:cyclic-domain-coverage}, with both shifts zero,
+the corresponding quantum codes have the same dimension and distance.
+Thus the anchored domains are in bijection and a common ceiling
+applies throughout the substitution group. Independent translations
+of the two seeds extend the ceiling to the unanchored population,
+since every nonempty support can be translated to contain zero.
+
+Let $D_i$ run over the minimal realized eligible divisors and
+let $b_i$ be the ceiling transported to each. For any exact
+common gcd $g$ with $2\deg g\geq\max(1,K)$, define
+\[
+ B(g)=\min_{i:D_i\mid g} b_i .
+\]
+The set is nonempty by Section~\ref{sec:cyclic-rate-census}.
+Every code in this class has distance at most $B(g)$.
+For a target $t$, count only those exact classes with $B(g)\geq t$
+to bound the remaining population. This counts a class once, including
+when it belongs to several domains.
+
+At $L=63$, weights five and $K=28$, the 38 minimal domains reduce to
+nine groups. At target nine the common ceilings exclude 689075 of
+788000 anchored positions. The remaining 98925 are unresolved by
+this calculation. Verification of the action on a whole ideal uses
+neither exhaustive support generation nor a squarefree assumption.

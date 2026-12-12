@@ -187,6 +187,11 @@ to specify a single common divisor. At order 63 with five terms per seed,
 minimal divisor domains. A rate-constrained distance maximum would require
 an upper bound on each of them.
 
+The [rate screen](cyclic_rate/screen.md) verifies substitution maps reducing
+these 38 domains to nine representative calculations. Common words exclude
+distance nine on two groups. A tighter result requires checking the
+remaining groups or finding a member with a larger distance.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
