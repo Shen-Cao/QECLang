@@ -28,7 +28,7 @@ for position in (29973, 180505):
     print(position, BinaryMatrix(code.hx.rows + code.hz.rows, code.n).rank())
 ```
 
-On A2 the smaller regional allocation left enough work for a complete depth-seven exclusion. Although this proves the chosen member has distance eight, the [common ceiling](distance_validation.md) is 22. Neither run establishes that this member maximizes distance.
+On A2 the smaller regional allocation left enough work for a complete depth-seven exclusion. Although this proves the chosen member has distance eight, the [common ceiling](distance_validation.md) is 22. A [separate affine coverage proof](coverage_validation.md) establishes that this member maximizes distance.
 
 ## Exhaustive controls
 

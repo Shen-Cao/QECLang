@@ -240,6 +240,9 @@ of eight in a [domain of 182,329 ordered pairs](docs/cyclic_domain/optimum_valid
 The [minimum stabilizer support comparison](docs/stabilizer_support.md)
 distinguishes two attaining codes under products of single-qubit unitaries
 and permutations of the physical sites.
+An [affine coverage proof](docs/cyclic_domain/coverage.md) instead checks
+distance intervals across a whole indexed population. Twelve representative
+assessments resolve all 900 positions of the [anchored A2 domain](docs/cyclic_domain/coverage_validation.md).
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
