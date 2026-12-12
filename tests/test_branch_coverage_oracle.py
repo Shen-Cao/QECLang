@@ -22,7 +22,7 @@ def _pins(n):
                sum(1 << i for i, bit in enumerate(fixed) if bit == 1))
 
 
-def _compare(rows, n, pins, labels, *, all_radii):
+def _compare(rows, n, pins, labels):
     packed = BinaryMatrix(rows, n)
     sparse = SparseBinaryMatrix.from_packed(packed)
     decoders = []
@@ -43,15 +43,7 @@ def _compare(rows, n, pins, labels, *, all_radii):
                 minima[label][1].add(word)
         for syndrome in labels:
             minimum, tied = minima.get(syndrome, (n + 1, ()))
-            if all_radii or not mask:
-                radii = range(n + 1)
-            else:
-                # On larger grids include the last infeasible radius when
-                # possible, varying the truncation for empty or zero fibers.
-                cutoff = minimum - 1 if 0 < minimum <= n else (mask + value + syndrome) % n
-                radii = (n, cutoff)
-            for radius in radii:
-                old, new = decoders[radius]
+            for radius, (old, new) in enumerate(decoders):
                 legacy = old.decode(syndrome, fixed_mask=mask, fixed_value=value)
                 actual = new.decode(syndrome, fixed_mask=mask, fixed_value=value)
                 if (not 1 <= actual.nodes <= legacy.nodes or legacy.error != actual.error
@@ -74,8 +66,8 @@ def test_all_small_matrices_syndromes_and_pin_assignments():
         assignments = tuple(_pins(n))
         for rows in product(range(1 << n), repeat=m):
             matrices += 1
-            queries += _compare(rows, n, assignments, range(1 << m), all_radii=m * n <= 6)
-    assert (matrices, queries) == (1235, 536881)
+            queries += _compare(rows, n, assignments, range(1 << m))
+    assert (matrices, queries) == (1235, 1_028_401)
 
 
 @pytest.mark.parametrize("rows", [
@@ -85,14 +77,14 @@ def test_all_small_matrices_syndromes_and_pin_assignments():
 ])
 def test_redundancy_disconnected_sites_and_mixed_column_degrees(rows):
     pins = [(0, 0), (0b10101010, 0b10001000), (0b00111001, 0), (0b11001111, 0b10000101)]
-    _compare(rows, 8, pins, range(1 << len(rows)), all_radii=True)
+    _compare(rows, 8, pins, range(1 << len(rows)))
 
 
 def test_large_check_degree_and_high_syndrome_bits():
     rows = (31,) + (1,) * 63 + (2, 4, 8, 16)
     feasible = {label for _, _, label in _oracle(rows, 5)}
     labels = feasible | {label ^ (1 << 63) for label in feasible}
-    _compare(rows, 5, [(0, 0), (17, 1), (3, 0), (23, 23)], labels, all_radii=True)
+    _compare(rows, 5, [(0, 0), (17, 1), (3, 0), (23, 23)], labels)
 
 
 def test_coverage_removes_a_pass_child_that_greedy_packing_cannot_exclude():
@@ -110,6 +102,22 @@ def test_coverage_removes_a_pass_child_that_greedy_packing_cannot_exclude():
     assert strong.decode(255) == BranchResult(None, None, 1, "weight_limit")
     assert BranchDecoder(matrix, max_weight=2, max_nodes=1).decode(255).status == "budget_exhausted"
     assert BranchDecoder(matrix, max_weight=5).decode(255) == BranchResult(31, 5, 12, "found")
+
+
+def test_child_pruning_saves_a_visit_and_preserves_the_first_feasible_tie():
+    # Both first-row sites leave four violations. Pricing all current demands
+    # gives 5/3, so the root survives at depth two. Site 0 covers only 1/3,
+    # leaving a cost of 4/3 for one bit. Site 1 permits either site 3 or 5.
+    matrix = BinaryMatrix((3, 6, 44, 44, 18, 42, 42), 6)
+    tied = {word for word, weight, label in _oracle(matrix.rows, 6) if weight <= 2 and label == 31}
+    assert tied == {10, 34}
+    for mask, choice in ((0, 10), (8, 34)):
+        assert BranchDecoder(matrix, max_weight=2).decode(31, fixed_mask=mask) == (
+            BranchResult(choice, 2, 5, "found"))
+        tight = dict(max_weight=2, max_nodes=4)
+        assert BranchDecoder(matrix, **tight).decode(31, fixed_mask=mask).status == "budget_exhausted"
+        result = BranchDecoder(matrix, bound="coverage", **tight).decode(31, fixed_mask=mask)
+        assert result == BranchResult(choice, 2, 4, "found")
 
 
 @pytest.mark.parametrize("rows,n,syndrome,radius,mask,value,legacy", [
