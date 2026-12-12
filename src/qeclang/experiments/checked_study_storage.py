@@ -8,6 +8,18 @@ from qeclang.constructions.records import canonical_json, digest
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, loads_json
 
 SCHEMA = "qeclang.checked_cyclic_study.v1"
+PORTFOLIO_SCHEMA = "qeclang.cyclic_portfolio_study.v1"
+
+
+def work_field(schema):
+    """The shared SQLite step column has a distinct unit in each study protocol."""
+    if schema == SCHEMA:
+        return "exclusion_steps"
+    if schema == PORTFOLIO_SCHEMA:
+        return "production_steps"
+    raise ValueError("unknown representative study protocol")
+
+
 SQL = {
     "checked_metadata": """CREATE TABLE checked_metadata (
         id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)""",
@@ -58,7 +70,7 @@ def snapshot(path):
         yield db
 
 
-def metadata(db, *, max_bytes=64_000):
+def metadata(db, *, max_bytes=64_000, schema=SCHEMA):
     row = db.execute("SELECT length(CAST(payload AS BLOB)) FROM checked_metadata WHERE id=1").fetchone()
     if row is None:
         raise ValueError("missing checked study metadata")
@@ -66,7 +78,7 @@ def metadata(db, *, max_bytes=64_000):
         raise JSONLimitExceeded("checked study metadata exceeds max_bytes")
     raw, = db.execute("SELECT payload FROM checked_metadata WHERE id=1").fetchone()
     value = loads_json(raw, limits=JSONLimits(max_bytes=max_bytes, max_integer_bits=4096))
-    if (type(value) is not dict or canonical_json(value) != raw or value.get("schema") != SCHEMA or
+    if (type(value) is not dict or canonical_json(value) != raw or value.get("schema") != schema or
             digest(value.get("config")) != value.get("config_fingerprint")):
         raise ValueError("checked study metadata binding mismatch")
     return value
@@ -76,7 +88,7 @@ def initialize(db, meta):
     db.execute("BEGIN IMMEDIATE")
     try:
         if _exists(db):
-            if metadata(db) != meta:
+            if metadata(db, schema=meta["schema"]) != meta:
                 raise ValueError("checked study configuration or provenance mismatch")
         else:
             for statement in SQL.values():
@@ -108,11 +120,11 @@ def best_parent(db):
              "evaluation": {"objective": list(row[2:])}},)
 
 
-def insert_score(db, trial, fp, manifest, score, text, allowance):
+def insert_score(db, trial, fp, manifest, score, text, allowance, *, schema=SCHEMA):
     objective = score["objective"] if score["objective"] is not None else (None,)*4
     db.execute("INSERT INTO checked_evaluations VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                (trial, fp, manifest, text, digest(score), score["status"], allowance,
-                score["exclusion_steps"], *objective))
+                score[work_field(schema)], *objective))
 
 
 def insert_trial(db, trial, raw, rep, first, repeat, status, payload, evaluations, steps, size):
@@ -123,7 +135,8 @@ def insert_trial(db, trial, raw, rep, first, repeat, status, payload, evaluation
                (evaluations, steps, size))
 
 
-def stored_trial(db, trial, *, max_bytes, include_score=True):
+def stored_trial(db, trial, *, max_bytes, include_score=True, schema=SCHEMA):
+    steps_field = work_field(schema)
     if type(trial) is not int or not 0 <= trial < 2**63:
         raise ValueError("trial must be a nonnegative SQLite integer")
     policy = JSONLimits(max_bytes=max_bytes, max_payload_items=8_000_000, max_integer_bits=4096)
@@ -164,11 +177,11 @@ def stored_trial(db, trial, *, max_bytes, include_score=True):
         if (type(score) is not dict or canonical_json(score) != text or canonical_json(value["representative"]) != manifest or
                 digest(score) != checksum or score.get("representative") != rep or
                 score.get("status") != evaluation_status or score.get("objective") != objective or
-                score.get("exclusion_steps") != steps):
+                score.get(steps_field) != steps):
             raise ValueError("saved representative score binding mismatch")
-    return {**value, "schema": SCHEMA, "trial": trial, "raw_fingerprint": raw,
+    return {**value, "schema": schema, "trial": trial, "raw_fingerprint": raw,
             "representative_fingerprint": rep, "first_trial": first, "exact_repeat": bool(repeat),
-            "trial_status": status, "effective_exclusion_steps": allowance, "evaluation_steps": steps,
+            "trial_status": status, "effective_" + steps_field: allowance, "evaluation_steps": steps,
             "evaluation_status": evaluation_status, "objective": objective, "score": score,
             "selected_bytes": row[0]}
 
@@ -186,9 +199,9 @@ def summary(db, meta, *, stop_reason, max_frontier):
     count, = db.execute("SELECT COUNT(*) "+dominated).fetchone()
     front = db.execute("SELECT first_trial,fingerprint,k,lower_bound,neg_weight,neg_degree "+dominated+
                        " ORDER BY first_trial LIMIT ?", (max_frontier,))
-    return {"schema": SCHEMA, "config_fingerprint": meta["config_fingerprint"],
+    return {"schema": meta["schema"], "config_fingerprint": meta["config_fingerprint"],
             "provenance": meta["provenance"], "identity": meta["config"]["identity"],
-            "trials": trials, "evaluations": evaluations, "exclusion_steps": steps, "stored_bytes": size,
+            "trials": trials, "evaluations": evaluations, work_field(meta["schema"]): steps, "stored_bytes": size,
             "exact_repeats": repeats, "distinct_proposals": trials-repeats,
             "representative_cache_hits": trial_counts.get("cached", 0), "orbit_hits": hits,
             "trial_statuses": trial_counts, "evaluation_statuses": score_counts, "pareto_count": count,
