@@ -1,12 +1,14 @@
 """Inspect simplex product bounds, corrections and logical posteriors."""
 from pathlib import Path
 
+from qeclang.analysis.posterior_crossing import analyze_crossing
 from qeclang.analysis.simplex_gap import (
     classify_simplex_z, inspect_simplex_xor, simplex_gap, simplex_z_word,
 )
 from qeclang.constructions.simplex_product import simplex_product_shape
 from qeclang.decoding.simplex import (
-    admit_posterior, admit_trellis, decode_simplex, decode_simplex_posterior, decode_simplex_seed,
+    admit_posterior, admit_spectra, admit_trellis, decode_simplex, decode_simplex_posterior,
+    decode_simplex_seed, simplex_spectra,
 )
 from qeclang.decoding.walsh import WalshLimitExceeded, admit_walsh
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, canonical_json, load_json
@@ -26,13 +28,22 @@ def register(commands):
         description="Condition on the observed X syndrome under IID Z-only noise with probability A/D.",
     )
     seed = verbs.add_parser("seed", help="solve a simplex seed syndrome exactly by integer Walsh transform")
-    for parser in (profile, word, classify, mix, decode, posterior, seed):
+    spectrum = verbs.add_parser(
+        "spectrum", help="count Z errors by logical class and weight",
+        description="Count Z errors that match the observed X syndrome by logical class and weight.",
+    )
+    crossover = verbs.add_parser(
+        "crossover", help="certify changes in the most probable logical class",
+        description="Compare conditional logical class masses for IID Z noise over 0 < p < 1/2.",
+    )
+    syndromes = (decode, posterior, spectrum, crossover)
+    for parser in (profile, word, classify, mix, *syndromes, seed):
         parser.add_argument("--m", required=True, help="simplex dimension, at least two")
         if parser is not seed:
             parser.add_argument("--length", metavar="B", help="open repetition length (default 2^(m-1))")
     profile.add_argument("--max-integer-bits", default="4096", help="symbolic integer width, from 1 to 4096")
     word.add_argument("--label", default="1", help="m-bit logical label in decimal (default 1)")
-    for parser in (word, classify, mix, decode, posterior):
+    for parser in (word, classify, mix, *syndromes):
         parser.add_argument("--max-sites", default="1000000", help="maximum number of product qubits")
     seed.add_argument("--max-sites", default="1000000", help="maximum number of seed columns")
     seed.add_argument("--max-states", default="1000000", help="maximum labels per transform")
@@ -45,16 +56,21 @@ def register(commands):
     decode.add_argument("--max-count-bits", default="4096", help="trellis count width in bits (at most 4096)")
     posterior.add_argument("--numerator", metavar="A", required=True, help="integer from 0 through D")
     posterior.add_argument("--denominator", metavar="D", required=True, help="positive integer below 2^63")
-    posterior.add_argument("--max-states", default="1000000", help="maximum joint edge and label states")
-    posterior.add_argument("--max-work", default="100000000", help="maximum posterior trellis work")
-    posterior.add_argument("--max-bits", default="128000000", help="posterior payload bit allowance")
+    for parser in (posterior, spectrum, crossover):
+        parser.add_argument("--max-states", default="1000000", help="maximum joint edge and label states")
+        work = "combined spectrum and crossing work" if parser is crossover else "maximum trellis work"
+        parser.add_argument("--max-work", default="100000000", help=work)
+        parser.add_argument("--max-bits", default="128000000", help="integer payload bit allowance")
     posterior.add_argument("--max-mass-bits", default="4096",
                            help="width of masses and counts in bits (up to 4096)")
-    for parser in (classify, mix, decode, posterior, seed):
+    for parser in (spectrum, crossover):
+        parser.add_argument("--max-degree", default="512", help="maximum spectrum degree (up to 4096)")
+    crossover.add_argument("--precision", default="64", help="crossing precision in bits (1 to 256, default 64)")
+    for parser in (classify, mix, *syndromes, seed):
         parser.add_argument("--max-input-bytes", default="8000000", help="maximum JSON file bytes")
     classify.add_argument("input", type=Path, help="sorted zero-based Z support or a saved word result")
     mix.add_argument("input", type=Path, help="sorted zero-based indices of X rows to combine")
-    for parser in (decode, posterior):
+    for parser in syndromes:
         parser.add_argument("input", type=Path, help="sorted violated X row indices or an object with only sx")
     seed.add_argument("input", type=Path, help="sorted zero-based indices of violated simplex seed checks")
 
@@ -79,7 +95,7 @@ def _load_input(args, sites):
     wire = JSONLimits(max_bytes=_integer(args.max_input_bytes), max_integer_bits=4096,
                       max_payload_items=2*sites + 8)
     data = load_json(args.input, limits=wire)
-    if args.simplex_verb in ("decode", "posterior") and type(data) is dict:
+    if args.simplex_verb in ("decode", "posterior", "spectrum", "crossover") and type(data) is dict:
         if data.keys() != {"sx"}:
             raise ValueError("expected a syndrome list or an object containing only sx")
         return data["sx"]
@@ -87,12 +103,29 @@ def _load_input(args, sites):
 
 
 def _posterior(args, m, length, cap):
-    options = dict(numerator=_integer(args.numerator), denominator=_integer(args.denominator),
-                   max_sites=cap, max_states=_integer(args.max_states), max_work=_integer(args.max_work),
-                   max_bits=_integer(args.max_bits), max_mass_bits=_integer(args.max_mass_bits))
-    policy = admit_posterior(m, length, **options)
+    options = dict(max_sites=cap, max_states=_integer(args.max_states), max_work=_integer(args.max_work),
+                   max_bits=_integer(args.max_bits))
+    if args.simplex_verb == "posterior":
+        options.update(numerator=_integer(args.numerator), denominator=_integer(args.denominator),
+                       max_mass_bits=_integer(args.max_mass_bits))
+        policy = admit_posterior(m, length, **options)
+        data = _load_input(args, policy["shape"]["n_qubits"])
+        return decode_simplex_posterior(m, data, length, **options)
+
+    precision = _integer(args.precision) if args.simplex_verb == "crossover" else None
+    if precision is not None and not 1 <= precision <= 256:
+        raise ValueError("precision must lie in 1..256")
+    options.update(max_degree=_integer(args.max_degree))
+    policy = admit_spectra(m, length, **options)
     data = _load_input(args, policy["shape"]["n_qubits"])
-    return decode_simplex_posterior(m, data, length, **options)
+    record = simplex_spectra(m, data, length, **options)
+    if precision is None:
+        return record
+
+    result = analyze_crossing(record["spectra"], precision=precision, max_bits=options["max_bits"],
+                              max_work=options["max_work"] - record["work"])
+    return dict(result, m=m, length=record["length"], n=record["n"], syndrome=record["syndrome"],
+                spectrum_work=record["work"])
 
 
 def _decode(args, m, cap, shape=None):
@@ -138,7 +171,7 @@ def _action(args):
         raise ValueError("max_sites must be a nonnegative bounded integer")
     if args.simplex_verb == "seed":
         return _decode(args, m, cap)
-    if args.simplex_verb == "posterior":
+    if args.simplex_verb in ("posterior", "spectrum", "crossover"):
         return _posterior(args, m, length, cap)
     try:
         shape = simplex_product_shape(m, length, max_sites=cap)
