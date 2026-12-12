@@ -19,6 +19,11 @@ quantum stabilizer coset. Redundant checks remain part of the syndrome.
 `css_logical_success(code, x, z, correction)` checks residual membership in the
 stabilizer row spaces.
 
+[`BranchDecoder`](branch_decoding.md) uses violated parity checks to
+partition a bounded support search. It accepts packed or sparse inputs
+and deterministic prior bits. Its BP adapter retains the original
+decision if the search fails to find a strictly lighter correction.
+
 `erasure_decode(H, syndrome, erased)` solves the restricted linear system for
 known erased sites using exact GF(2) elimination. `css_erasure_decode` additionally
 reports whether the entire erased region is correctable. Its `success` field

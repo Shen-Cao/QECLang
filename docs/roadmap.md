@@ -210,6 +210,11 @@ the distance-ten construction on shared physical errors. All four paired
 intervals contain zero. The largest concentration of failures occurs on
 trials where at least one sector needs the order-zero fallback.
 
+[Bounded syndrome search](branch_decoding.md) finds the unique six-site
+correction in one such failure. Its BP adapter can also introduce logical
+failures when a lighter correction changes the recovered logical class.
+Testing both directions requires fresh paired trials.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

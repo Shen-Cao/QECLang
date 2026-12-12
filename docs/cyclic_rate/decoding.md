@@ -73,6 +73,10 @@ weight-24 Z residual `0x424081c000081800008334100011d88`. The closed
 X word `0x8eb138b01ec87` overlaps it on nine sites. This odd pairing
 directly demonstrates a nontrivial logical error.
 
+The [bounded syndrome search](../branch_decoding.md) recovers this
+particular error. A separate meet-in-the-middle check proves that the
+weight-six Pauli is the unique lightest correction for its syndrome.
+
 Across the four samples, the lightest observed failure on either code
 had site weight six. There were no observed failures among the 3,198
 A2 errors of site weight at most three or the 3,949 target errors of

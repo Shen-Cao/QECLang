@@ -267,6 +267,8 @@ verified individual recoveries and paired failure-rate intervals.
 [`qeclang decode-matched`](docs/matched_decoding.md) compares equal-length
 codes with independent logical frames, including the [126-qubit decoder
 study](docs/cyclic_rate/decoding.md).
+[`qeclang decode-syndrome`](docs/branch_decoding.md) searches for
+minimum-weight binary corrections under separate weight and node limits.
 
 ```sh
 mkdir -p results
