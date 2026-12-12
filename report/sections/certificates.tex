@@ -45,3 +45,12 @@ Python parsing, fingerprinting, bitset translation, physical weight, and
 the connection to quantum-code semantics are outside this proof. Neither
 numerical solver output nor the polynomial-rank backend becomes formally
 verified by sharing the same repository.
+
+The decoder formalization proves two further results. A verified
+column-capacity inequality excludes a local completion, possibly
+conditional on a specified child. For global binary minimum proofs,
+the checker verifies all rows, the candidate syndrome and the gap
+in Section~\ref{sec:minimum-correction}. These conclusions apply to
+the supplied typed system even if the search and the numerical price
+proposer are untrusted. Translation of the physical problem into those
+typed literals remains external.

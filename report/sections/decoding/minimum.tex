@@ -1,0 +1,49 @@
+\subsection{Global certificates for minimum binary corrections}
+\label{sec:minimum-correction}
+
+Let $H$ be a binary matrix and $s$ an ordered syndrome. A candidate
+$e$ of weight $w$ with $He=s$ gives an upper bound on the lightest
+correction. We can sometimes match it without checking the traversal
+that found $e$. Assign integer prices $p_i\ge0$ to the rows, setting
+$p_i=0$ whenever $s_i=0$. Define
+\[
+  P=\sum_i p_i,\qquad
+  B=\max\left(1,\max_j\sum_{i:H_{ij}=1}p_i\right).
+\]
+For an empty column set take $B=1$. As in
+Section~\ref{sec:decoder-coverage}, any feasible $f$ has
+$P\le B\wt(f)$. The following additional premise can close a
+one-unit gap.
+
+\begin{proposition}
+Let $\delta=1$ in general, or $\delta=2$ if supplied binary
+coefficients $y$ satisfy $H^\top y=\mathbf 1$. Then
+$wB<P+\delta B$ certifies that $w$ is the minimum weight for $s$.
+\end{proposition}
+\begin{proof}
+If the coefficients are supplied, every feasible $f$ satisfies
+$\wt(f)\bmod 2=y^\top Hf=y^\top s$ over $\F$. In either case
+a strictly lighter solution must satisfy $\wt(f)+\delta\le w$.
+This implies $P+\delta B\le B\wt(f)+\delta B\le wB$, a contradiction.
+\end{proof}
+
+One source of prices is the fractional covering dual
+\[
+  \max\ \sum_{i:s_i=1} q_i
+  \quad\text{subject to}\quad q_i\ge0,\qquad
+  \sum_{i:s_i=1,\,H_{ij}=1}q_i\le1\quad\text{for every }j.
+\]
+The proposer scales and rounds a numerical solution. The verifier
+recomputes $B$ from the resulting integers. Feasibility tolerances and
+claims of numerical optimality never enter the proof. The Lean checker
+additionally verifies the ordered syndrome and the optional row sum
+on the supplied literals.
+
+The price relaxation can be inconclusive even at a true minimum.
+For row masks $(1,11,12)$ on four sites and syndrome $(1,0,0)$,
+site zero is forced, and the second equation requires another flip.
+The word with mask $3$ attains weight two. The single violated row
+gives $P/B\le1$, while the last three columns sum to zero and hence
+prevent an all-ones combination of rows. Such a gap leaves a separate
+search or a stronger certificate necessary. The minimum for one
+binary component also leaves the joint Pauli support problem open.
