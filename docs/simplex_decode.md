@@ -124,6 +124,9 @@ decoder. All 43 single-slice cases, including empty syndromes, had
 correct exact weights and counts. The other reported intervals also
 contained the true minima.
 
+An [exact chain trellis](simplex_trellis.md) subsequently closed all
+of these small-system intervals and resolved the unknown tie counts.
+
 | m | b | Sites | Syndromes | Exact weights | Bounds only | Counts known |
 |---:|---:|---:|---:|---:|---:|---:|
 | 2 | 2 | 7 | 4 | 4 | 0 | 3 |

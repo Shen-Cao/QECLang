@@ -265,6 +265,12 @@ oracle left 85 of 284 multi- and single-slice queries with open weight
 intervals. Simultaneous optimization of the slice and edge choices
 could resolve more cases.
 
+The [open-chain trellis](simplex_trellis.md) now answers every one
+of the 284 small queries and checks five further cases against explicit
+edge transitions. Its state space is exponential in the seed check
+rank. Counting minimum corrections still leaves the total likelihood
+of each logical class undetermined.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

@@ -1,0 +1,51 @@
+\subsection{Exact decoding across repetition slices}
+\label{sec:simplex-trellis}
+
+When the projection leaves an interval, one can instead spend
+exponential work in $r=n-m$, the number of independent seed checks.
+Write $u_j\in\F^n$ for the VV word in slice $j$ and $y_j\in\F^r$
+for the following CC edge mask. The local equations are
+\[
+    Au_j+y_{j-1}+y_j=s_j,\qquad y_{-1}=y_{b-1}=0 .
+\]
+An explicit transfer from each incoming to each outgoing mask would
+visit $2^{2r}$ pairs per interior slice. Instead store an array $F$
+indexed by the current mask, initially zero at the empty mask and
+infinite elsewhere. For each column $a_i$ of $A$ replace the array by
+\[
+             F'(t)=\min\{F(t),\ 1+F(t+a_i)\}.
+\]
+After the $n$ updates, set $G(y)=F(y+s_j)+\wt(y)$ to begin
+the next slice. At the last slice take only $y=0$.
+
+\begin{proposition}
+The recurrence computes the exact minimum Z weight. Retaining counts
+and sets of logical labels at ties recovers both the number of
+minimizing words and the set of their logical classes.
+\end{proposition}
+\begin{proof}
+During a slice the mask equals the incoming edge mask plus the seed
+syndrome of the selected VV sites so far. The two transitions
+partition paths by the next bit. An incoming prefix of larger weight
+at the same mask has exactly the same future options as a cheaper one,
+so it cannot participate in a minimum. The outgoing edge is forced
+by the displayed parity equation. Zero boundary masks thus give a
+bijection of completed paths and feasible words.
+
+For each prefix store the XOR of its VV bits on labels
+$1,2,4,\ldots,2^{m-1}$ across slices. Two full corrections with the
+same syndrome differ by a cycle. Its projected simplex word is
+determined by those $m$ bits, so their labels agree precisely when
+they differ by a stabilizer. Taking a basis site flips its label bit.
+On a tie the counts add, while the label sets are combined by union.
+\end{proof}
+
+There are $O(b(n+1)2^r)$ cell updates. Each cell can store a
+representative path, a count and a bit set of $2^m$ labels.
+The bit complexity therefore depends on the block length as well
+as the state count. At $m=4,b=8$ three mixed-slice problems with
+projection intervals $[6,21]$, $[6,15]$ and $[5,17]$ have exact
+minima $13$, $10$ and $10$. The first has fourteen minimizing
+corrections, all in one logical class. The recurrence counts
+minimum-weight paths. A posterior probability would also require
+contributions at larger weights.
