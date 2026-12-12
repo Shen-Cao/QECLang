@@ -223,6 +223,11 @@ to any two equal-length packed CSS codes under explicit native decoder
 policies. It reproduces the four 5% paired results and also supports a
 toric-code control. Full verification repeats the numerical computation.
 
+Two [workflow operations](memory_workflows.md) now produce and import
+memory measurements. A combined order-63 program checks the exact
+distance-ten result and replays a 2,000-trial recovery comparison against
+the same ordered physical checks.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

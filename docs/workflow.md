@@ -39,6 +39,8 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 | `sparse.css` | `sparse_css` → `css` | Empty parameters; guarded packed materialization |
 | `css.permute` | `css` → `css` | `permutation`: old site `i` maps to `permutation[i]` |
 | `css.distance` | `css` → `distance` | `sector`, `max_weight`, `max_candidates` |
+| `css.memory_pair` | `css`, `css` → `memory_pair` | `request` selects a fixed [memory experiment](memory_workflows.md) on equal-length inputs |
+| `css.import_memory_pair` | `css`, `css` → `memory_pair` | Replay a supplied `receipt` against the stated `request` on both ordered presentations |
 | `css.witness` | `css`, `distance` → `witness` | Empty parameters; verify the supplied upper witness |
 | `css.witness_distance` | `css`, `witness` → `distance_claim` | Empty parameters. A checked nontrivial logical of weight `w` establishes a finite interval `[1,w]`. |
 | `css.transport` | source `css`, target `css`, `witness` → `witness` | `permutation`: verify the relationship and relabel both operator and dual |
@@ -74,6 +76,7 @@ Canonical JSON sorts object keys, uses compact separators and ASCII escapes, and
 | `chain` | `qeclang.workflow.chain.v1`: degree order `[0,1,2]`, dimensions, column-vector action, and shaped `d1`/`d2` support rows |
 | `distance` | `qeclang.workflow.distance.v1`: source presentation fingerprint, CSS sector, and every `DistanceResult` field |
 | `witness` | Existing `qeclang.certificate.v1` logical-certificate record |
+| `memory_pair` | [`qeclang.memory_pair_receipt.v1`](memory_pair.md) with a fixed request, recovery counts and commitments to all decisions |
 
 Distance payloads preserve `status`, lower/upper bounds, witness, completed weight layers, and candidate count. Their digests identify that entire result record, including search evidence. `no_logicals` carries no finite distance. The serializer checks record consistency but cannot prove that the claimed search was performed or that a witness pairs correctly with the source checks. Independent verification is recorded by the executor, not earned by hashing a record.
 
@@ -137,9 +140,10 @@ payloads and digests, follows each input and output binding, and checks each
 conversion's physical-coordinate relationship. For a logical witness it checks
 syndrome, dual pairing, weight, sector and source presentation. For a transported
 witness it also checks the image of both operator and dual under the specified
-site permutation. No distance enumeration, rank elimination, solver or Lean
-process is required. The verifier's trusted base includes the Python arithmetic
-and admission routines and the supplied program.
+site permutation. The witness checks use binary parity and support weight.
+[Memory measurements](memory_workflows.md) also require decoder replay and
+residual classification. The verifier's trusted base includes the relevant
+Python arithmetic, admission routines and the supplied program.
 
 An inspection of the Steane example returns two claims of X distance at most
 three, one for each presentation. The producer's exact-distance report and the

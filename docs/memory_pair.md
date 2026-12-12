@@ -5,6 +5,8 @@ replayable result. Two ordered CSS presentations and an explicit
 experiment request determine the paired physical errors and both decoder
 policies. The receipt retains counts, the first block discordance and
 commitments to the full trace. Checking it costs a fresh simulation.
+The same request and receipt can appear in a [typed workflow](memory_workflows.md)
+alongside dimension and distance evidence.
 
 ## Run and verify
 
