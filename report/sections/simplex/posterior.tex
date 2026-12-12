@@ -1,0 +1,50 @@
+\subsection{Exact logical posteriors under independent Z noise}
+\label{sec:simplex-posterior}
+
+Degeneracy makes total class probability the relevant objective for
+block recovery~\cite{iyer2013hardness,krishnamoorthy2026certified}.
+Consider only independent $Z$ flips with probability $p=a/d$ and
+perfect measurements. For a fixed syndrome $s$ and logical label
+$\ell$, let
+\[
+ M_{s,\ell}=\sum_{\substack{H_X e=s\\ L(e)=\ell}}
+       a^{\wt(e)}(d-a)^{N-\wt(e)},
+\]
+where $L$ reads the projected power-of-two coordinates of
+Section~\ref{sec:simplex-trellis}. The joint probability is
+$M_{s,\ell}/d^N$. Dividing by the sum of masses at $s$ gives the
+conditional distribution whenever the observed syndrome has positive
+probability.
+
+Use the same chain transitions, now indexing each state by both
+its partial syndrome and its logical label. A VV site with combined
+column $c$ gives the update
+\[
+           F'(t)=(d-a)F(t)+aF(t+c).
+\]
+An outgoing CC mask $y$ contributes the factor
+$a^{\wt(y)}(d-a)^{r-\wt(y)}$ on every interior cut. Every path
+corresponds to a unique physical word, so summing over paths computes
+the stated masses exactly. This uses $2^{r+m}=2^n$ states. Separate
+minimum and count fields choose a lightest correction in a maximizing
+class. Paths of larger weight still contribute to the mass.
+
+For $m=b=3$ the product has 29 sites and eight logical labels. At
+$p=1/4$, take the syndrome with zero-based check indices
+$\{0,2,4,6\}$. The unique lightest word occupies sites $\{2,6,10\}$
+and has label 5. The most probable class has label 0 and minimum
+weight four. Direct enumeration of $2^{14}$ stabilizer translates per
+class gives seven weight-four words in class 0. Class 5 has one
+weight-three word and three weight-four words. With normalizer
+$79\,563\,671\,470\,080$, the respective masses of classes 0 and 5 are
+$17\,069\,126\,713\,344$ and $14\,509\,366\,050\,816$.
+
+Across all 4,096 syndromes, 295 have disjoint sets of maximizing
+labels and minimum-weight labels. Let $\mathcal L_s$ be the labels
+containing a minimum-weight word. Even an optimal tie choice among
+such words has success probability
+$d^{-N}\sum_s\max_{\ell\in\mathcal L_s} M_{s,\ell}$.
+Removing this restriction increases the success probability from
+$20.75747\%$ to $20.92121\%$. These are rounded exact probabilities
+for the specified binary channel. They do not include correlated
+Pauli components or measurement faults.
