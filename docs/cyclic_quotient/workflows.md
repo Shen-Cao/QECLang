@@ -46,6 +46,7 @@ The corresponding Python interfaces are `qeclang.workflow.cyclic.builder.cyclic_
 
 | Operation | Premises and conclusion |
 |---|---|
+| `lift.cyclic_elementary` | A monomial seed gives full check ranks. Two empty seeds give free qubits. This proof uses no polynomial chart. |
 | `lift.import_cyclic_chart` | Verify the source and both sets of polynomial identities. The resulting dimension claim is useful even if a later proof fails. |
 | `lift.cyclic_chart_distance` | Derive the upper bound from the canonical Z class `(0,1)` and the lower bound one when logicals exist. |
 | `lift.import_cyclic_low_weight` | Reconstruct the completed physical exclusions and check any nonzero class supplied as a witness. |
@@ -54,6 +55,10 @@ The corresponding Python interfaces are `qeclang.workflow.cyclic.builder.cyclic_
 | `lift.cyclic_from_binomial` | Convert an already verified scalar cyclic period-lattice certificate to an exact interval. This path requires no polynomial chart. |
 | `lift.cyclic_intersection` | For two verified claims on the same lift, use the larger lower bound and smaller upper bound. Reject inconsistent dimensions or disjoint intervals. |
 | `lift.cyclic_transport` | Require the child to be the direct output of `lift.cyclic_component` on the supplied parent. Multiply each rank and the logical dimension by the checked multiplicity. Keep both distance endpoints unchanged. |
+| `lift.cyclic_exclusion` | Raise the finite lower endpoint with an imported physical exclusion in one sector. |
+| `lift.cyclic_from_css` | Intersect with a sector or full distance claim on the verified physical expansion. |
+
+Both physical operations require a direct `lift.css` edge from the same nominal lift. Using the edge in either operation makes the complete row comparison mandatory, even under `--no-relation-checks`. The [automatic portfolio](portfolio.md) can select these operations when the symbolic interval stays open. Archive reuse can recover one such expansion together with imported physical witnesses, exclusions and their distance joins. The new program repeats the expansion under its own matrix limits.
 
 A code with zero logical qubits has status `no_logicals` and no finite endpoints, including after transport. Factorization alone cannot establish a distance. Imported lower bounds must apply to all logical classes. A minimum in one specified class can supply an upper witness via `cyclic-quotient materialize`.
 

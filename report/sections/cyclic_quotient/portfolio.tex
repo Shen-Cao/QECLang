@@ -1,0 +1,66 @@
+\subsection{Combining a symbolic interval with physical evidence}
+\label{sec:cyclic-portfolio}
+
+Let $C$ be a positive-dimensional scalar binary cyclic lift, and let
+$[\ell,u]$ be an independently checked interval for its Pauli distance.
+Suppose that a binary CSS presentation $P$ has been checked against the
+ordered regular action of the seeds. Concretely, for every row $r$ the
+two supports of $H_X$ must be $r+A$ and $r-B$ in their respective
+blocks, and those of $H_Z$ must be $r+B$ and $r-A$. These equalities
+fix the physical coordinates and all original generator labels.
+
+\begin{proposition}
+Under this hypothesis, a verified interval $[a,b]$ for either sector
+of $P$ gives the interval $[\max(\ell,a),\min(u,b)]$ for $C$.
+A complete physical exclusion through weight $t$ in either sector
+alone raises the lower endpoint to $\max(\ell,t+1)$.
+\end{proposition}
+\begin{proof}
+Equality of ordered supports identifies the stabilizers, opposite-check
+kernels and weights in the declared coordinates. Block exchange and
+inversion, as in Section~\ref{sec:cyclic-orbit-distance}, identify the
+two sector minima. Their common value is the Pauli distance. Hence
+the stated predicates constrain the same finite minimum. The exclusion
+establishes a lower bound since there is at least one nontrivial class.
+\end{proof}
+
+Each such update can be transported to a repeated parent by
+Section~\ref{sec:cyclic-components}. Neither a general change of homology
+basis nor an unchecked coincidence of ranks justifies the physical
+identification. For instance, applying a one-sector lower bound to
+an arbitrary CSS code would overlook a smaller opposite-sector minimum.
+
+For the six generalized bicycle examples in
+Panteleev and Kalachev~\cite[Appendix B]{panteleev2021degenerate},
+one portfolio first checks polynomial coordinates and small-support
+exclusions. It also probes the quotient for light representatives.
+For widths admitted by the physical policy, it selects sets of
+$\min(n,\rank H_X+9)$ sites, searches their restricted $Z$ kernels
+and checks nontriviality against the full stabilizer span. In particular,
+a regional minimum supplies only an upper bound on the global distance.
+The sparse branch reader checks the global exclusion separately, using
+the simultaneous unit cyclic shift to reduce the roots.
+
+The following finite results combine the checked rank, an attained
+upper weight and the last completed exclusion. A stopped traversal
+contributes no additional lower bound. Reported arithmetic costs
+describe this particular search policy and do not certify that any
+bound is the strongest obtainable within a given time.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Construction & $n$ & $k$ & Excluded through & Upper weight\\
+\midrule
+A1 & 254 & 28 & 11 & 38\\
+A2 & 126 & 28 & 7 & 8\\
+A3 & 48 & 6 & 7 & 8\\
+A4 & 46 & 2 & 8 & 9\\
+A5 & 180 & 10 & 12 & 19\\
+A6 & 900 & 50 & 14 & 15\\
+\bottomrule
+\end{tabular}
+\end{center}
+The matching endpoints establish the distances of A2, A3, A4 and A6.
+The example set and region seed informed development of the policy,
+so these results measure reproducibility on known constructions. An
+independent comparison of search quality requires new inputs.

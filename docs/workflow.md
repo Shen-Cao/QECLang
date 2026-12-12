@@ -21,6 +21,7 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 | `lift.parameters` | `lift` → `parameters` | `backend`, `max_steps`, `record_operations`: symbolic dimension analysis of this instance |
 | `lift.import_binomial_distance` | `lift` → `structural_distance` | `certificate` supplies a reduced period-lattice basis and exact CSS parameters on a scalar finite-abelian lift with two binomial seeds. |
 | `lift.import_cyclic_chart` | `lift` → `cyclic_chart` | `certificate` supplies both polynomial sector charts for one scalar cyclic lift |
+| `lift.cyclic_elementary` | `lift` → `cyclic_distance_claim` | Empty parameters. Check for a monomial seed or two empty seeds. |
 | `lift.cyclic_chart_distance` | `lift`, `cyclic_chart` → `cyclic_distance_claim` | Empty parameters. Use the canonical Z representative or establish zero logical dimension. |
 | `lift.import_cyclic_logical` | `lift`, `cyclic_chart` → `cyclic_distance_claim` | Compact `record` for a nonzero class and its physical partner |
 | `lift.import_cyclic_low_weight` | `lift`, `cyclic_chart` → `cyclic_distance_claim` | Compact `record` of exclusions through at most weight three and an upper bound |
@@ -28,6 +29,8 @@ A program has exactly `schema`, `nodes`, and `outputs`. Each node has `id`, `op`
 | `lift.cyclic_from_binomial` | `lift`, `structural_distance` → `cyclic_distance_claim` | Empty parameters. Require a single cyclic factor. |
 | `lift.cyclic_intersection` | `lift`, two `cyclic_distance_claim` → `cyclic_distance_claim` | Empty parameters. Intersect claims on this exact source. |
 | `lift.cyclic_transport` | parent and child `lift`, child `cyclic_distance_claim` → `cyclic_distance_claim` | Empty parameters. Require the checked direct component edge. |
+| `lift.cyclic_exclusion` | `lift`, `cyclic_distance_claim`, `css`, `exclusion` → `cyclic_distance_claim` | Empty parameters. Require a checked direct expansion and a completed imported physical exclusion. |
+| `lift.cyclic_from_css` | `lift`, `cyclic_distance_claim`, `css`, `distance_claim` → `cyclic_distance_claim` | Empty parameters. Intersect with a verified interval on the direct expansion. |
 | `lift.css` | `lift` → `css` | Empty parameters; explicit, guarded binary expansion |
 | `css.literal` | none → `css` | `code`: existing `qeclang.code.v1` CSS support lists |
 | `css.chain` | `css` → `chain` | Empty parameters; `d1=Hx`, `d2=Hzᵀ` |
