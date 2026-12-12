@@ -1,5 +1,6 @@
 """Reference syndrome decoding and idealized code-capacity simulation."""
 from .belief_propagation import BPDecoder, BPResult, CSSBPDecoder, CSSBPResult
+from .bp_branch import BPBranchDecoder, BPBranchResult, CSSBPBranchDecoder, CSSBPBranchResult
 from .branch import BranchDecoder, BranchDecodingLimitExceeded, BranchResult
 from .erasure import (CSSErasureDecodeResult, ErasureDecodeResult,
                       css_erasure_decode, erasure_decode)
@@ -12,4 +13,5 @@ __all__ = ["CSSDecodeResult", "DecodeResult", "css_decode", "css_logical_success
            "wilson_interval", "CSSErasureDecodeResult", "ErasureDecodeResult",
            "css_erasure_decode", "erasure_decode", "BPDecoder", "BPResult",
            "CSSBPDecoder", "CSSBPResult", "BranchDecoder", "BranchDecodingLimitExceeded",
-           "BranchResult"]
+           "BranchResult", "BPBranchDecoder", "BPBranchResult", "CSSBPBranchDecoder",
+           "CSSBPBranchResult"]
