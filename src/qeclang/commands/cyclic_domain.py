@@ -6,6 +6,7 @@ from random import Random
 from qeclang.algebra.polynomial import WorkLimitExceeded
 from qeclang.constructions import records
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, load_json, loads_json
+from . import domain_optimum
 
 
 _LIMITS = {
@@ -57,6 +58,7 @@ def register(commands):
     rank.add_argument("source", type=Path, help="qeclang.construction.v1 manifest")
     check.add_argument("receipt", type=Path, help="receipt from count, select, rank or sample")
     sample.add_argument("--seed", required=True, metavar="INT", help="integer seed for index sampling")
+    domain_optimum.register(verbs)
 
 
 def _integer(text):
@@ -111,6 +113,8 @@ def _bound_action(args, spec, wire):
 
 
 def _action(args):
+    if args.domain_verb in domain_optimum.VERBS:
+        return domain_optimum.run(args, _integer)
     from qeclang.constructions.cyclic_domain import (
         CyclicDivisorSpec, DivisorLimits, build_cyclic_domain, certify_cyclic_choice, check_cyclic_choice,
     )
