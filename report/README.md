@@ -13,3 +13,15 @@ pdflatex -interaction=nonstopmode -halt-on-error -output-directory=../build/repo
 ```
 
 Generated files belong in the ignored build directory. Bibliographic links remain valid independently of any local reference cache.
+
+The focused [order-63 research note](order_63.tex) describes the weight-ten
+`[[126,30,10]]` construction and the finite maximum-distance calculation.
+Build the note from this directory with
+
+```sh
+mkdir -p ../build/order-63
+BIBINPUTS=.: latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=../build/order-63 order_63.tex
+```
+
+The [reproduction guide](../docs/cyclic_rate/optimum.md) includes the
+standalone checks for the individual code and the family-wide upper bound.

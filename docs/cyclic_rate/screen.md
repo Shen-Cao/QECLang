@@ -35,6 +35,8 @@ The [order-63 specification](../../examples/rates/order_63.json) requires at lea
 
 The screen leaves at most 98,925 anchored positions and 15,705,333 unrestricted ones. The [A2 domain](../cyclic_domain/coverage_validation.md) with divisor `0x7c39` is the image of group 3's representative under multiplication of exponents by five, with inverse 38 modulo 63. The separate affine coverage result for A2 therefore also constrains that group. The table reports only the initial common-word calculation.
 
+The [full rate optimum](optimum.md) combines the screen with seven additional domain proofs. It establishes a maximum of ten.
+
 ## Why the reduction is valid
 
 A map row `[i,u,v]` identifies domain i and a pair of mutually inverse residues modulo L. The reader substitutes x^u into the representative divisor and checks divisibility by the target divisor. The reverse test uses x^v. These two inclusions establish a bijection of the polynomial ideals, including with repeated factors. The substitution also permutes the qubits and checks without changing Hamming weight. Its action fixes the origin. Independent translations then extend any anchored distance bound to all presentations of the corresponding domain. [Derivation](../../report/sections/cyclic_quotient/screen.tex).

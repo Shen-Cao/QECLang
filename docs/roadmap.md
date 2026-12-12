@@ -192,6 +192,13 @@ these 38 domains to nine representative calculations. Common words exclude
 distance nine on two groups. A tighter result requires checking the
 remaining groups or finding a member with a larger distance.
 
+The [rate optimum](cyclic_rate/optimum.md) combines seven checked affine
+covers with the two common bounds. The maximum is ten at k ≥ 28, attained
+at k = 30 by a single affine orbit. The [independent verification](cyclic_rate/optimum_validation.md)
+checks the individual distance and a family-wide upper bound by different
+methods. Other check-weight splits, circuit performance and general
+equivalence classification require separate evidence.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
