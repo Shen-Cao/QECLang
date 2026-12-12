@@ -50,7 +50,7 @@ def _shape(n, mx, mz, limits, bits):
 
 def _packed_code(raw, limits, bits):
     if type(raw) is not dict or raw.get('kind') != 'css':
-        raise ValueError('decoder comparisons require positive CSS input records')
+        raise ValueError('decoding requires positive CSS input records')
     n, hx, hz = raw.get('n'), raw.get('hx'), raw.get('hz')
     if type(n) is int and n >= 0 and type(hx) is list and type(hz) is list:
         mx, mz = len(hx), len(hz)
@@ -61,41 +61,49 @@ def _packed_code(raw, limits, bits):
     return from_dict(raw, max_qubits=limits.max_qubits, max_checks=limits.max_checks, max_bits=bits)
 
 
-def _matched_codes(args, policy, limits):
-    bits, remaining = args.max_matrix_bits, args.max_lift_comparison_units
+def decoder_input(path, policy, limits, bits, remaining):
+    """Admit CSS data or a scalar manifest before any cyclic matrix expansion."""
     if bits < 0 or remaining < 0:
         raise ValueError('matrix and lift comparison limits must be nonnegative')
+    raw = load_json(path, limits=policy)
+    if type(raw) is not dict or raw.get('schema') != records.SCHEMA:
+        code = _packed_code(raw, limits, bits)
+        return code, code.hx.nrows, code.hz.nrows, remaining
+    orders = raw.get('orders')
+    if (type(orders) is not list or len(orders) != 1 or type(orders[0]) is not int or orders[0] < 1
+            or any(type(raw.get(k)) is not dict or raw[k].get('shape') != [1, 1] for k in ('a', 'b'))):
+        raise ValueError('decoding requires scalar seeds over one cyclic group')
+    mx = mz = orders[0]
+    _shape(2*mx, mx, mz, limits, bits)
+    item = construction_input(raw, policy, max_factors=1)
+    profile = item.locality()
+    if max(profile.x_nonzeros, profile.z_nonzeros) > limits.max_edges:
+        raise JSONLimitExceeded('cyclic expansion exceeds max_edges per sector')
+    remaining -= comparison_units(item)
+    if remaining < 0:
+        raise JSONLimitExceeded('ordered cyclic checks exceed max_lift_comparison_units')
+    return item, mx, mz, remaining
+
+
+def checked_expansion(item, limits, bits):
+    if not isinstance(item, LiftedProduct):
+        return item
+    code = item.lower(max_sites=limits.max_qubits, max_bits=bits, max_blocks=4)
+    check_lift(item, code)
+    return code
+
+
+def _matched_codes(args, policy, limits):
+    bits, remaining = args.max_matrix_bits, args.max_lift_comparison_units
     inputs = []
     for path in (args.source, args.target):
-        raw = load_json(path, limits=policy)
-        if type(raw) is dict and raw.get('schema') == records.SCHEMA:
-            orders = raw.get('orders')
-            if (type(orders) is not list or len(orders) != 1 or type(orders[0]) is not int or orders[0] < 1
-                    or any(type(raw.get(k)) is not dict or raw[k].get('shape') != [1, 1] for k in ('a', 'b'))):
-                raise ValueError('matched decoding requires scalar seeds over one cyclic group')
-            mx = mz = orders[0]
-            _shape(2*mx, mx, mz, limits, bits)
-            item = construction_input(raw, policy, max_factors=1)
-            profile = item.locality()
-            if max(profile.x_nonzeros, profile.z_nonzeros) > limits.max_edges:
-                raise JSONLimitExceeded('cyclic expansion exceeds max_edges per sector')
-            remaining -= comparison_units(item)
-            if remaining < 0:
-                raise JSONLimitExceeded('ordered cyclic checks exceed max_lift_comparison_units')
-        else:
-            item = _packed_code(raw, limits, bits)
-            mx, mz = item.hx.nrows, item.hz.nrows
+        item, mx, mz, remaining = decoder_input(path, policy, limits, bits, remaining)
         if (mx+mz)*item.n + 2*item.n**2 > limits.max_frame_bits:
             raise JSONLimitExceeded('matched decoding exceeds max_frame_bits')
         inputs.append(item)
     if inputs[0].n != inputs[1].n:
         raise ValueError('matched decoding requires equal physical widths')
-    for i, item in enumerate(inputs):
-        if isinstance(item, LiftedProduct):
-            code = item.lower(max_sites=limits.max_qubits, max_bits=bits, max_blocks=4)
-            check_lift(item, code)
-            inputs[i] = code
-    return inputs
+    return [checked_expansion(item, limits, bits) for item in inputs]
 
 
 def run(args):
