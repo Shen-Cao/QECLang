@@ -227,6 +227,11 @@ locality. It records parent choices and supports independent trajectory
 inspection. [Search and resume](docs/portfolio_study/selection.md) ·
 [Held-out comparison and a checked 54-qubit example](docs/portfolio_study/validation.md).
 
+`cyclic-domain` counts and indexes fixed-weight seed pairs whose syndrome
+polynomials share a prescribed divisor. This guarantees a minimum logical
+dimension before distance evaluation. [Construction and CLI](docs/cyclic_domain/index.md) ·
+[Counts, published positions and a distance-two example](docs/cyclic_domain/validation.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.

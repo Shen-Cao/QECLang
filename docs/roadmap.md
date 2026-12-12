@@ -151,6 +151,12 @@ policy and tied it three times. All selected representatives had two
 logical qubits. The fixed-term grammar did not request a minimum logical
 dimension or vary the target rate.
 
+The [cyclic divisor grammar](cyclic_domain/index.md) specifies both support
+sizes and a common divisor, giving a lower bound on the logical dimension.
+It recovers A2 at index 34 in a domain of 900 ordered pairs. A repeated
+factor example imposes a rate of at least one half but also forces a
+weight-two logical. [Domain validation](cyclic_domain/validation.md).
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
