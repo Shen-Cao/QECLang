@@ -102,6 +102,7 @@ class _Reader:
             self.counts.update(dict.fromkeys(CYCLIC_COUNTERS, 0))
         self.checked_exclusions = set()
         self.checked_intervals = set()
+        self.components = {}
         self.prefix_nodes = ()
         self.stop = None
 

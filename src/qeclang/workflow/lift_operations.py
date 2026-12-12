@@ -20,20 +20,24 @@ def bound_symbolic(lift, ledger):
     ledger.bound('symbolic_terms', (profile.x_nonzeros + profile.z_nonzeros)//a.group_size)
 
 
-def evaluate_lift(op, args, params, ledger, program_limits):
+def evaluate_lift(node, args, params, ledger, program_limits):
+    op = node.op
     if op == 'lift.literal':
         from .lift_types import construction_limits
         return from_dict(params['construction'], limits=construction_limits(program_limits))
     lift = args[0]
     if op == 'lift.cyclic_component':
-        from .cyclic_component import execute_component
-        return execute_component(lift, params['certificate'], ledger, program_limits)
+        from .cyclic_component import component_binding, execute_component
+        cert = params['certificate']
+        value = execute_component(lift, cert, ledger, program_limits)
+        ledger.components[node.id] = component_binding(node, cert)
+        return value
     if op == 'lift.import_binomial_distance':
         from .binomial_proof import execute_import
         return execute_import(lift, params['certificate'], ledger, program_limits)
     if op.startswith(('lift.import_cyclic_', 'lift.cyclic_')):
         from .cyclic.operations import execute_cyclic
-        return execute_cyclic(op, args, params, ledger)
+        return execute_cyclic(node, args, params, ledger)
     if op == 'lift.css':
         ledger.matrices(lift.n, *lift.check_counts)
         bound_symbolic(lift, ledger)

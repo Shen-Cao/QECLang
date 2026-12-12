@@ -1,6 +1,5 @@
 """Composition rules for verified scalar cyclic facts in topological program order."""
 from qeclang.algebra.polynomial import WorkLimitExceeded
-from qeclang.constructions.records import fingerprint
 from ..budget import BudgetExceeded
 from ..json_input import canonical_json
 from ..lift_inspection import InspectionQuota
@@ -27,9 +26,11 @@ def _claim(source, parameters, lower, upper):
     return result
 
 
-def _check_subject(lift, premise):
+def _check_subject(lift, parameters):
+    # Nominal typing requires the exact lift node on which the premise was
+    # checked. No derived rule needs to sort and hash its seed supports again.
     if (lift.a.shape != (1, 1) or lift.b.shape != (1, 1) or len(lift.a.orders) != 1
-            or premise["source"] != fingerprint(lift)):
+            or parameters["n"] != lift.n):
         raise ValueError("cyclic premise belongs to a different scalar construction")
 
 
@@ -46,27 +47,31 @@ def _intersection(lift, left, right):
     return _claim(left["source"], _parameters(left), lower, upper)
 
 
-def _transport(parent, child, claim):
+def _transport(parent, child, claim, node, meter):
     """The second input is the direct result of a mandatory checked component edge."""
     _check_subject(child, claim)
-    copies, remainder = divmod(parent.n, child.n)
-    if not copies or remainder or child.n != claim["n"]:
-        raise ValueError("incompatible cyclic component and parent dimensions")
-    return _claim(fingerprint(parent), _parameters(claim, copies),
+    edge = meter.components.get(node.inputs[1])
+    if not edge or edge[0] != node.inputs[0]:
+        raise ValueError("cyclic transport requires the checked component edge")
+    _, source, child_source, copies = edge
+    if parent.n != copies * child.n or child_source != claim["source"]:
+        raise ValueError("cyclic distance differs from the verified component")
+    return _claim(source, _parameters(claim, copies),
                   claim["lower_bound"], claim["upper_bound"])
 
 
-def _derive(op, args, params, meter):
+def _derive(node, args, params, meter):
+    op = node.op
     if op == "lift.import_cyclic_chart":
         return verify_import(op, args[0], params["certificate"], None,
                              meter.limits, meter.remaining, meter.charge)
     if op == "lift.cyclic_intersection":
         return _intersection(*args)
     if op == "lift.cyclic_transport":
-        return _transport(*args)
+        return _transport(*args, node, meter)
 
     lift, premise = args
-    _check_subject(lift, premise)
+    _check_subject(lift, premise["claim"])
     source, facts = premise["source"], _parameters(premise["claim"])
     if op == "lift.cyclic_from_binomial":
         distance = premise["claim"]["distance"]
@@ -82,11 +87,11 @@ def _derive(op, args, params, meter):
     return _claim(source, facts, lo, hi)
 
 
-def execute_cyclic(op, args, params, ledger):
-    if op == "lift.cyclic_transport":
+def execute_cyclic(node, args, params, ledger):
+    if node.op == "lift.cyclic_transport":
         ledger.charge("transports", 1)
     try:
-        return _derive(op, args, params, ledger)
+        return _derive(node, args, params, ledger)
     except WorkLimitExceeded as exc:
         raise _VerificationLimit(str(exc)) from exc
     except ValueError as exc:
@@ -108,7 +113,7 @@ def inspect_cyclic(node, args, refs, value, key, reader):
     if node.op == "lift.cyclic_transport":
         reader.charge("relation_checks")
     try:
-        expected = _derive(node.op, args, node.params, reader)
+        expected = _derive(node, args, node.params, reader)
     except WorkLimitExceeded as exc:
         raise InspectionQuota(str(exc)) from exc
     if canonical_json(expected) != canonical_json(value):

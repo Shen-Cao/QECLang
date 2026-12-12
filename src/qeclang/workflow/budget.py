@@ -77,6 +77,7 @@ class Ledger:
     """
     def __init__(self, limits):
         self.limits = limits
+        self.components = {}
         self.used = {k: 0 for k in ("candidates", "optional_checks", "transports", "witness_imports", "row_map_work",
                                     "artifact_bytes", "validation_work", "rank_steps", "lift_comparison_units",
                                     "exclusion_steps", "exclusion_verify_steps", "interval_transport_work")}

@@ -86,7 +86,7 @@ def execute(program: Program, *, limits=ExecutionLimits(), verify_relations=True
         try:
             params = node.params
             args = [values[i] for i in node.inputs]
-            value = (evaluate_lift(node.op, args, params, ledger, program.limits)
+            value = (evaluate_lift(node, args, params, ledger, program.limits)
                      if node.op.startswith('lift.') else evaluate(node.op, args, params, ledger))
             evidence = _evidence(node.op, args, params, value, ledger, verify_relations)
             try:

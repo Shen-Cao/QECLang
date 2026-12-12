@@ -45,6 +45,11 @@ def _check(lift, record, budget, bits, terms):
     return admit_cyclic_components(lift, record, limits=policy, budget=budget)
 
 
+def component_binding(node, record):
+    """Retain just the checked edge identities and multiplicity for later transport."""
+    return node.inputs[0], record["source"], record["child"], record["copies"]
+
+
 def execute_component(lift, record, ledger, program_limits):
     budget = ArithmeticBudget(min(ledger.remaining("lift_comparison_units"), 2**63-1))
     try:
@@ -72,6 +77,7 @@ def inspect_component(node, parent, child, source_key, target_key, reader):
         raise InspectionQuota(str(exc)) from exc
     finally:
         reader.lifts.remaining_comparison_units -= budget.used
+    reader.components[node.id] = component_binding(node, record)
     return {"node": node.id, "operation": node.op, "source": source_key, "target": target_key,
             "parent_construction": record["source"], "component_construction": record["child"],
             "copies": record["copies"], "verification_steps": budget.used,
