@@ -144,6 +144,7 @@ def test_policy_consistency_includes_physical_attempts_and_raw_step_ceiling():
     assert check(lift, row, limits)["objective"] == [28, 8, -10, -10]
     for changed in (replace(limits, max_probes=0), replace(limits, max_steps=row["production_steps"] - 1),
                     replace(limits, physical=replace(limits.physical, regions=0)),
+                    replace(limits, physical=replace(limits.physical, max_indices=125)),
                     replace(limits, physical=replace(limits.physical, max_through=5))):
         fake = deepcopy(row)
         fake["receipt"]["limits"] = asdict(changed)

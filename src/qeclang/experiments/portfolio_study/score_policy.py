@@ -107,7 +107,9 @@ def _attempts(lift, receipt, limits):
                 and (not row["steps"] or row["steps"] >= row["region_size"]), "invalid regional attempt")
     for row in groups["syndrome_branch"]:
         require(lowered and _count(row["through"], physical.max_through, 1)
-                and _count(row["nodes"], row["steps"]), "invalid branch depth or work")
+                and _count(row["nodes"], row["steps"])
+                and (not row["steps"] or 2 * order <= min(physical.max_indices, run.max_exclusion_indices)),
+                "invalid branch depth, index allowance or work")
     return groups, order
 
 
@@ -150,7 +152,11 @@ def _retained(program, groups, limits, order):
                     "physical witness has no matching attempt")
         elif op == "css.import_exclusion":
             record = params["record"]
-            require(record["schema"] == BRANCH_SCHEMA and record["sector"] == "z"
+            require(record["schema"] == BRANCH_SCHEMA and record["sector"] == "z",
+                    "unexpected physical exclusion method")
+            indices = 2 * order + sum(len(row["generators"]) for row in record["memberships"])
+            require(len(record["permutations"]) == 1
+                    and indices <= min(limits.physical.max_indices, limits.execution.max_exclusion_indices)
                     and any(r["status"] == "excluded" and r["through"] == record["through"]
                             and r["nodes"] == record["nodes"] and r["steps"] >= record["steps"]
                             for r in attempts), "physical exclusion has no matching branch")
@@ -168,6 +174,8 @@ def check_history(lift, receipt, historical, program_limits, usage):
     _retained(receipt["program"], groups, historical, order)
     completed, used = _ledger(receipt, historical, 0, 0)
     require(used["artifact_bytes"] == usage["artifact_bytes"], "incorrect stored artifact bytes")
+    require(usage["validation_work"] <= historical.execution.max_validation_work,
+            "initial portfolio inspection exceeds its validation limit")
     run = receipt["run"]
     terminal = run["trace"][-1]["spent"] if run["status"] != "completed" else {}
     for key in (*CYCLIC_COUNTERS, "lift_comparison_units", "exclusion_verify_steps"):
