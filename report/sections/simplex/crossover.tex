@@ -1,0 +1,51 @@
+\subsection{A unique change of optimal logical class}
+\label{sec:simplex-crossing}
+
+Let $A_{\ell,w}$ count weight-$w$ errors in logical class $\ell$
+for the observed syndrome. These integers can be obtained by
+replacing the flip factor of the transfer by $2^{nb+1}$ and the
+stay factor by one. For any assignment of the $nb$ VV bits, the
+processed CC edges are forced. Hence each coefficient is at most
+$2^{nb}$, and the integer digits recover the coefficients without
+carries. The conditional decision can then be studied for an entire
+noise interval without further runs of the decoder.
+
+On $0<p<1/2$ set $x=p/(1-2p)$. Multiplying the joint class
+probabilities by $(1+2x)^N$ gives the polynomials
+\[
+ G_\ell(x)=\sum_{w=0}^N A_{\ell,w}x^w(1+x)^{N-w}.
+\]
+Identical polynomials tie throughout the interval. A nonzero
+coefficientwise nonnegative difference is strictly positive for
+every $x>0$.
+
+\begin{proposition}
+For the 29-site syndrome in Section~\ref{sec:simplex-posterior}, the
+most probable class changes exactly once in $0<p<1/2$. It is label
+5 below the change and label 0 above it, with a two-way tie at the
+change. The crossing probability satisfies
+\[
+ 0.1727181697681765 < p_* < 0.1727181697681766 .
+\]
+\end{proposition}
+\begin{proof}
+Independent enumeration splits the 29 coordinates into blocks of
+14 and 15. For each second-block word, look up every first-block
+word whose syndrome completes the target. Classify all $2^{17}$
+matching words by their three logical parities. The augmented
+syndrome and label matrix has rank 15 and kernel equal to the
+14-dimensional $Z$ stabilizer space.
+
+For each label other than 0 and 5 the difference from label 0,
+taken as $G_0-G_\ell$, has only nonnegative coefficients and at least
+one positive coefficient. In $G_0-G_5$, the coefficients at degrees
+three through eight are strictly negative, those at nine through
+26 strictly positive and the rest zero. Dividing by $x^8$ makes
+the difference strictly increasing for $x>0$. Exact integer
+evaluation gives opposite signs at the displayed rational endpoints.
+Since $x$ is strictly increasing in $p$, this establishes the result.
+\end{proof}
+
+At $p=0$ the observation is impossible. At $p=1/2$ all eight classes
+tie. These statements concern one fixed observation and the specified
+channel. The crossing is distinct from a threshold of a code family.
