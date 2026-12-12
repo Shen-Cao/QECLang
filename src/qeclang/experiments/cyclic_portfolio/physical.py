@@ -63,7 +63,7 @@ def _regions(code, size, lower, upper, limits, max_steps, out):
         remaining = ceiling - out["steps"]
         if remaining <= size:
             _record(out, "region", "budget_exhausted", 0, "insufficient steps to sample a region",
-                    index=index, seed=limits.seed, region_size=size, candidates=0, upper_bound=None)
+                    index=index, region_size=size, candidates=0, upper_bound=None)
             break
         sites = rng.sample(range(code.n), size)
         policy = RegionSearchLimits(max_axis=limits.max_axis, max_region=size,
@@ -72,7 +72,7 @@ def _regions(code, size, lower, upper, limits, max_steps, out):
         search = find_region_logical(code, "z", sites, limits=policy)
         out["candidates"] += search["candidates_started"]
         _record(out, "region", search["status"], size + search["steps"], search["reason"],
-                seed=limits.seed, index=index, region_size=size, candidates=search["candidates_started"],
+                index=index, region_size=size, candidates=search["candidates_started"],
                 upper_bound=search["upper_bound"])
         upper = _retain(out, search["upper_witness"], upper)
         if search["stop"] and search["stop"]["resource"] != "max_candidates":

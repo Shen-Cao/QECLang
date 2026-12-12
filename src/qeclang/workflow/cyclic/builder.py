@@ -15,11 +15,11 @@ _IMPORTS = {
 }
 
 
-def _preflight(lift, limits, factor):
+def _preflight(lift, limits, factor, *, base_nodes=3):
     if (not isinstance(lift, LiftedProduct) or len(lift.a.orders) != 1
             or lift.a.shape != (1, 1) or lift.b.shape != (1, 1)):
         raise ValueError("cyclic program requires scalar seeds over one cyclic factor")
-    if limits.max_nodes < (5 if factor else 3):
+    if limits.max_nodes < base_nodes + (2 if factor else 0):
         raise JSONLimitExceeded("cyclic proof program exceeds max_nodes")
     order, = lift.a.orders
     if (order.bit_length() > limits.max_integer_bits or
