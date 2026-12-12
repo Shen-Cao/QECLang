@@ -1,0 +1,70 @@
+\subsection{Cyclic exclusions through physical weight three}
+\label{sec:cyclic-low-weight}
+
+Let $C_0=\operatorname{supp}(a^*)$ and $C_1=\operatorname{supp}(b)$
+in $\mathbb Z/L$. Site $(i,r)$ denotes the qubit with global index
+$iL+r$. Its syndrome column for a $Z$ error has support $C_i+r$.
+Translation of both blocks preserves the stabilizer space, and the
+isometry in Section~\ref{sec:cyclic-orbit-distance} identifies the
+sector distances. Assume $k>0$ throughout this calculation.
+
+If one pattern is empty, a single site in that block is a logical.
+For example, when $s=a^*=0$, the first block of every boundary is
+divisible by $g=\gcd(t,x^L+1)$ in the cyclic ring. This nonconstant
+divisor cannot divide a monomial since $g(0)=1$. The other empty
+pattern is symmetric. With two nonempty patterns all single sites
+are detectable.
+
+\begin{proposition}
+For nonempty $C_0,C_1$, membership in the stabilizer space of the
+following closed supports suffices to exclude logicals through weight
+three. Take the least nonnegative residue for each minimum over shifts.
+\begin{enumerate}
+\item For each $i$, let $p_i$ be the least positive period of $C_i$.
+If $p_i<L$, test the pair $(i,0),(i,p_i)$. If $C_1+d=C_0$ is
+solvable, also test $(0,0),(1,d)$ at the least such $d$.
+\item For each ordered choice $i,j\in\{0,1\}$, take all shifts $d$
+for which
+\[
+  2|C_i\cap(C_j+d)|=|C_j|.
+\]
+If $C_i\mathbin{\triangle}(C_j+d)=C_i+e$ is solvable, test
+$(i,0),(j,d),(i,e)$ at the least such $e$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+A closed pair has equal columns. Within a block the difference of
+the indices is a multiple of $p_i$, since the period shifts form a
+subgroup. The pair is the sum of successive translates of the period
+pair. For a cross-block pair, translate the first site to index zero.
+Changing the second shift to the least solution changes the support
+vector by a within-block collision. This proves pair coverage.
+
+Any triple has two sites in some common block $i$. Shift one to zero
+and call the remaining two sites $(j,d)$ and $(i,e')$. Closure gives
+$C_i\mathbin{\triangle}(C_j+d)=C_i+e'$. Equating cardinalities gives
+the intersection test. Its right-hand side is positive, so all
+candidate $d$ occur among differences of elements of the two patterns.
+Nonemptiness excludes repeated sites in a solution. Replacing $e'$
+by the least matching shift either leaves the word unchanged or adds
+a closed pair, already known to be a boundary. This proves triple
+coverage, including the case $i=j$.
+\end{proof}
+
+Each membership certificate is a multiplier $\rho$ giving the word
+as $(t,s)\rho$ in the original rows. A counterexample carries nonzero
+coordinates and a reconstruction multiplier as in
+Section~\ref{sec:cyclic-quotient}. After complete exclusions through
+weight $w$, the lower endpoint is $w+1$. Encountering a logical of
+that weight establishes equality. The initial coordinate $(0,1)$
+also supplies an attainable upper bound. An incomplete layer contributes
+no exclusion.
+
+For A2~\cite[Appendix B]{panteleev2021degenerate}, the patterns are
+$\{0,1,14,16,22\}$ and $\{0,3,13,20,42\}$ modulo 63. A nonidentity
+period would generate a subgroup of order dividing both 63 and 5.
+Only the first pattern contains adjacent sites, ruling out a translation
+between them. Both patterns have odd cardinality, so the intersection
+test has no solution. These facts give $d\geq4$ independently of
+the number of logical classes. The $(0,1)$ representative has weight
+20, leaving an interval $[4,20]$ for this calculation.
