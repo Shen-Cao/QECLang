@@ -1,6 +1,8 @@
 from fractions import Fraction
+from importlib import import_module
 from itertools import product
 from math import comb
+from pathlib import Path
 from random import Random
 
 import pytest
@@ -99,3 +101,21 @@ def test_actual_crossing_and_budget_controls(monkeypatch):
     for value in (True, -1, 0, 257):
         with pytest.raises(ValueError):
             crossing.analyze_crossing(spectra, precision=value)
+
+
+def test_independent_convolution_census_and_modified_coefficient(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/"scripts"))
+    study = import_module("simplex_gap.crossing_benchmark")
+    result = study.census(3, 2)
+    assert result["counts"] == {"constant": 256}
+    assert all(probe["compared"] == 256 and not probe["strict_reversals"] for probe in result["probes"].values())
+    original = study.simplex_spectra
+
+    def changed(*args):
+        data = original(*args)
+        data["spectra"][0][0] += 1
+        return data
+
+    monkeypatch.setattr(study, "simplex_spectra", changed)
+    with pytest.raises(ArithmeticError, match="coefficient mismatch"):
+        study.census(3, 2)
