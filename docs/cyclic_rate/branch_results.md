@@ -78,6 +78,8 @@ about 9% at p = 0.05 and 17–18% at p = 0.07. These descriptive costs
 exclude construction, transcript writing and replay. Both policies still
 pay for OSD0. A cutoff supplies no evidence that a larger search would
 have found a lighter word or improved the logical outcome.
+An [exploratory reanalysis](coverage_decoding.md) applies a stronger
+lower bound to the same stalled sectors.
 
 The [reader](../../scripts/branch_study/replay.py) regenerated the errors,
 rechecked all recorded corrections and classified each residual by row

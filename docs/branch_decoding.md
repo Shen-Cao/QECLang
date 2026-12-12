@@ -89,6 +89,49 @@ give 75,034 queries. The oracle constructs each syndrome's full set of
 minimum words and accepts any tied optimum. [Additional controls](../tests/test_branch_decoding.py)
 exercise pinned bits, sparse admission and a depth of 1,060.
 
+## Additional coverage bound
+
+Select `bound="coverage"` on `BranchDecoder`, `BPBranchDecoder` or
+`CSSBPBranchDecoder`, or pass `--bound coverage` to `decode-syndrome`.
+The default `packing` policy retains the existing candidate order and
+search traces. Version-one [memory requests](memory_pair.md) use that
+default. The [comparison on archived stalls](cyclic_rate/coverage_decoding.md)
+measures how often the stronger bound resolves a previous cutoff.
+
+Let U contain the currently violated rows. Each eligible site j touches
+c(j) of those rows. Give each row i a price equal to the reciprocal of
+the largest c(j) among eligible sites touching i. An unavailable row
+already closes the branch. Any one site now covers at most one unit of
+price. Consequently the sum of prices lower-bounds the number of sites
+needed. This is a feasible dual solution of the fractional set cover
+problem obtained by relaxing the odd-parity demands to coverage.
+
+The implementation counts up to five overlapping violated rows using
+packed site masks. At five or more it bounds c(j) by D, the smaller of
+the global maximum column weight and the number of violated checks.
+Using the resulting smaller prices preserves the lower bound. The
+possible denominators 1, 2, 3, 4 and D all divide 12D. The
+[price calculation](../src/qeclang/decoding/coverage_bound.py) therefore
+uses integer arithmetic throughout.
+
+If r sites remain and total price exceeds r, exclude the node. For a
+candidate child j, sum only prices of rows untouched by j. A total above
+r − 1 excludes this child. The sites of excluded siblings are still
+forbidden in later siblings at exactly the original search positions.
+This matters because changing the eligible lists could change which row
+branches next. Coverage visits a subsequence of the original search
+states and retains the first minimum in a tie. At a fixed node limit,
+every previously completed answer is preserved.
+
+With n variables, m checks and radius r, the additional packed allowance
+is `5*(n+m) + m*m.bit_length() + (r+1)*n` bits. It includes the site
+and row masks, violated row indices and a skipped-child mask per depth.
+The [argument](../report/sections/decoding/coverage.tex) gives a bound
+on visited supports. Runtime depends on the extra work at each visit.
+The [differential oracle](../tests/test_branch_coverage_oracle.py)
+checks all 1,028,401 syndrome, pinned-bit and radius combinations on
+the 1,235 small matrices.
+
 ## Refining a stalled BP sector
 
 ```python

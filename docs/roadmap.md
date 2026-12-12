@@ -228,6 +228,11 @@ memory measurements. A combined order-63 program checks the exact
 distance-ten result and replays a 2,000-trial recovery comparison against
 the same ordered physical checks.
 
+The [coverage bound](cyclic_rate/coverage_decoding.md) resolves 851 of
+1,030 archived stalled-sector search cutoffs under the same node cap.
+It preserves completed minimum corrections and their tie order. Fresh
+errors are needed to measure the recovery effect independently.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
