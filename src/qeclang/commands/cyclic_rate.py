@@ -5,6 +5,7 @@ from pathlib import Path
 
 from qeclang.algebra.polynomial import WorkLimitExceeded
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, load_json
+from . import rate_optimum
 from .cyclic_domain import _integer
 
 
@@ -57,6 +58,7 @@ def register(commands):
         parser.add_argument("screen", type=Path, help="saved cyclic-rate screen result")
     verify.add_argument("--target", metavar="D", help="require this target in the supplied screen")
     representative.add_argument("group_index", help="zero-based group position in the verified screen")
+    rate_optimum.register(verbs)
 
 
 def _screen_action(args, rate, cap):
@@ -98,6 +100,8 @@ def _screen_action(args, rate, cap):
 
 
 def _action(args):
+    if args.rate_verb in rate_optimum.VERBS:
+        return rate_optimum.run(args, _integer)
     from qeclang.constructions.cyclic_domain import CyclicDivisorSpec
     from qeclang.constructions.cyclic_rate import (
         CyclicRateSpec, RateLimits, certify_cyclic_rate, check_cyclic_rate,
