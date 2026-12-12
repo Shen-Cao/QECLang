@@ -38,3 +38,18 @@ def test_independent_local_mixture_is_required(driver, capsys, monkeypatch):
     monkeypatch.setattr(driver, "inspect_simplex_xor", lambda *a: {**original(*a), "ones_mass": [2, 3]})
     assert driver.main(["--smoke"]) == 2
     assert "convex decomposition" in capsys.readouterr().out
+
+
+def test_transition_benchmark_controls_and_timing_scopes(driver, capsys, monkeypatch):
+    study = import_module("simplex_gap.trellis_benchmark")
+    assert study.main(["--smoke"]) == 0
+    rows = list(map(json.loads, capsys.readouterr().out.splitlines()))
+    assert rows[-1]["valid_campaign"] and rows[-1]["transitions"] == 2
+    assert sum(r["result"]["newly_resolved"] for r in rows if r["kind"] == "physical") == 85
+    assert sum(r["result"]["newly_counted"] for r in rows if r["kind"] == "physical") == 185
+    assert rows[-2]["projection"]["status"] == "bounded"
+    assert "max_states" in rows[-2]["reason"]
+    reference = study.transition_oracle
+    monkeypatch.setattr(study, "transition_oracle", lambda *a: {**reference(*a), "multiplicity": 0})
+    with pytest.raises(ArithmeticError, match="multiplicity"):
+        study._compare(2, 3, [0, 2])
