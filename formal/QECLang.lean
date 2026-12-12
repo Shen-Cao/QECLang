@@ -7,3 +7,5 @@ import QECLang.ExclusionFixtures
 import QECLang.Checker
 import QECLang.CssChecker
 import QECLang.Fixtures
+import QECLang.CoverageChecker
+import QECLang.CoverageFixtures
