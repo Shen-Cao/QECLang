@@ -6,9 +6,8 @@ import subprocess
 from types import SimpleNamespace
 
 from qeclang.cli_paired import checked_expansion, decoder_input
-from qeclang.decoding.minimum_certificate import (
-    MinimumLimitExceeded, admit_minimum_shape, check_minimum_correction,
-)
+from qeclang.decoding.minimum_certificate import MinimumLimitExceeded, admit_minimum_shape
+from qeclang.decoding.redundant.certificate import check_redundant_minimum
 from qeclang.interop.minimum import MinimumReplayLimits
 from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, canonical_json, load_json
 
@@ -39,7 +38,12 @@ def register(commands):
     certify.add_argument("--max-entries", type=int, default=2_000_000, help="optional LP entries, zero disables")
     certify.add_argument("--max-iterations", type=int, default=10_000, help="optional LP iterations, zero disables")
     certify.add_argument("--scale", type=int, default=1_000_000, help="integer rounding scale for prices")
+    certify.add_argument("--pair-rows", type=int, default=0,
+                         help="try up to this many redundant XOR rows if direct certification fails")
+    certify.add_argument("--max-pairs", type=int, default=100_000, help="maximum row pairs considered")
     check.add_argument("receipt", type=Path, help="bare minimum-correction certificate")
+    check.add_argument("--max-indices", type=int, default=16_384,
+                       help="maximum total references to original rows in redundant checks")
     output = check.add_mutually_exclusive_group()
     output.add_argument("--emit-lean-source", action="store_true", help="print the closed Lean theorem to stdout")
     output.add_argument("--lean-project", metavar="PATH", help="verify with a trusted, explicitly selected local Lake project")
@@ -72,18 +76,22 @@ def _project(text):
 def _propose(args, checks, syndrome, correction, policy):
     from qeclang.decoding.minimum_prices import propose_minimum_correction
 
-    receipt = propose_minimum_correction(checks, syndrome, correction, **policy,
-                                         max_entries=args.max_entries, max_iterations=args.max_iterations,
-                                         scale=args.scale)
+    options = dict(**policy, max_entries=args.max_entries, max_iterations=args.max_iterations, scale=args.scale)
+    receipt = propose_minimum_correction(checks, syndrome, correction, **options)
+    if receipt is None and args.pair_rows:
+        from qeclang.decoding.redundant.producer import propose_redundant_minimum
+
+        receipt = propose_redundant_minimum(checks, syndrome, correction, **options,
+                                            pair_rows=args.pair_rows, max_pairs=args.max_pairs)
     if receipt is None:
         return dict(status="inconclusive", reason="no sufficient integer price certificate was found"), 2
     try:
-        accepted = check_minimum_correction(checks, syndrome, receipt, **policy)
+        accepted = check_redundant_minimum(checks, syndrome, receipt, **policy)
     except MinimumLimitExceeded:
         raise
     except ValueError as exc:
         raise ArithmeticError("invalid generated minimum evidence") from exc
-    if not accepted or receipt["correction"] != hex(correction):
+    if not accepted or receipt.get("proof", receipt)["correction"] != hex(correction):
         raise ArithmeticError("generated evidence did not certify the supplied correction")
     return receipt, 0
 
@@ -92,7 +100,7 @@ def _inspect(args, checks, syndrome, receipt, policy, project, lean):
     from qeclang.interop.minimum import render_minimum_literal, verify_minimum_literal
 
     try:
-        if not check_minimum_correction(checks, syndrome, receipt, **policy):
+        if not check_redundant_minimum(checks, syndrome, receipt, max_indices=args.max_indices, **policy):
             raise ValueError("minimum certificate failed verification")
     except MinimumLimitExceeded:
         raise
@@ -100,11 +108,14 @@ def _inspect(args, checks, syndrome, receipt, policy, project, lean):
         return dict(status="invalid_record", reason=str(exc)), 2
     if args.emit_lean_source:
         return render_minimum_literal(checks, syndrome, receipt, limits=lean), 0
+    proof = receipt.get("proof", receipt)
     result = dict(schema="qeclang.minimum_correction_inspection.v1", status="verified",
                   scope="single_binary_component", component=args.component,
                   check_matrix="hz" if args.component == "x" else "hx", source=receipt["source"],
                   n=checks.ncols, checks=checks.nrows, syndrome=hex(syndrome),
-                  correction=receipt["correction"], minimum_weight=receipt["weight"])
+                  correction=proof["correction"], minimum_weight=proof["weight"])
+    if "combinations" in receipt:
+        result["auxiliary_checks"] = len(receipt["combinations"])
     if project is not None:
         result["lean"] = verify_minimum_literal(checks, syndrome, receipt, project=project, limits=lean)
         if result["lean"]["status"] != "lean_literal_verified":
@@ -113,7 +124,9 @@ def _inspect(args, checks, syndrome, receipt, policy, project, lean):
 
 
 def _action(args):
-    if any(not 0 <= getattr(args, name) < 2**63 for name in _LIMITS):
+    certify = args.minimum_verb == "certify"
+    extra = ("pair_rows", "max_pairs") if certify else ("max_indices",)
+    if any(not 0 <= getattr(args, name) < 2**63 for name in (*_LIMITS, *extra)):
         raise ValueError("resource limits must be bounded nonnegative integers")
     wire = JSONLimits(max_bytes=args.max_input_bytes, max_integer_bits=4096)
     shape = SimpleNamespace(max_qubits=args.max_axis, max_checks=args.max_axis, max_edges=args.max_edges)
@@ -122,7 +135,6 @@ def _action(args):
     policy = dict(max_axis=args.max_axis, max_bits=args.max_bits)
     admit_minimum_shape(rows, item.n, **policy)
     syndrome = _mask(args.syndrome, rows, "syndrome")
-    certify = args.minimum_verb == "certify"
     if certify:
         correction = _mask(args.correction, item.n, "correction")
     else:
