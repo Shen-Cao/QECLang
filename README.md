@@ -281,6 +281,8 @@ gap even when every redundant parity equation is available.
 address different sizes of the same family.
 The [logical posterior example](docs/simplex_posterior.md) gives an
 exact case where a heavier correction improves recovery.
+The [crossover calculation](docs/simplex_crossing.md) certifies the
+noise probability at which its preferred logical class changes.
 The [held-out fallback study](docs/cyclic_rate/branch_results.md) measures
 changes in block failure and decoder cost on both codes.
 [`qeclang memory-pair`](docs/memory_pair.md) produces compact receipts

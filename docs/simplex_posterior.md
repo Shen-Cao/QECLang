@@ -41,7 +41,9 @@ assert Fraction(*result["map_success"]) == Fraction(126927, 591640)
 ```
 
 At p = 1/10 the same syndrome favors class 5. At p = 1/2 every
-logical class has equal mass. The decoder takes a rational probability
+logical class has equal mass. An [exact crossover calculation](simplex_crossing.md)
+locates the single change between these probabilities.
+The decoder takes a rational probability
 in [0,1] and reduces it before computation. It models only Z flips.
 Correlated X and Z components, faulty measurements and other noise
 priors require different probability transitions.
