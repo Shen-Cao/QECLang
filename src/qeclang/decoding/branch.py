@@ -1,0 +1,157 @@
+"""Bounded minimum-weight binary decoding from unsatisfied parity checks."""
+from dataclasses import dataclass
+from typing import Literal
+
+from qeclang.algebra import BinaryMatrix, SparseBinaryMatrix
+from qeclang.algebra.binary import set_bits, validate_vector
+
+
+class BranchDecodingLimitExceeded(ValueError):
+    """A shape or payload allowance prevented construction of the decoder."""
+
+
+@dataclass(frozen=True)
+class BranchResult:
+    error: int | None
+    weight: int | None
+    nodes: int
+    status: Literal["found", "weight_limit", "budget_exhausted"]
+
+    @property
+    def success(self):
+        return self.status == "found"
+
+
+def _count(value, name):
+    if type(value) is not int or value < 0:
+        raise ValueError(f"{name} must be a nonnegative integer")
+    return value
+
+
+def _admit(amount, cap, name):
+    if amount > cap:
+        raise BranchDecodingLimitExceeded(f"branch decoding exceeds {name} (requires {amount})")
+
+
+class BranchDecoder:
+    """Iterative deepening over supports satisfying a packed binary syndrome.
+
+    The first solution has minimum Hamming weight. A weight_limit result
+    excludes all solutions through max_weight, including the case of an
+    inconsistent syndrome. A budget_exhausted result makes no such claim.
+
+    A node is a visited support, including the root of each depth pass.
+    The cap spans all passes per decode. Per-node work includes scanning
+    residual checks and ordering the eligible sites of one row. The packed
+    payload proxy includes rows, columns and a full stack of search masks
+    and candidate site indices. It excludes the input, scalar bookkeeping,
+    transient arithmetic, sorting scratch space and Python object overhead.
+    """
+
+    name = "binary_syndrome_branch"
+
+    def __init__(self, checks, *, max_weight, max_nodes=100_000, max_variables=4096,
+                 max_checks=4096, max_edges=100_000, max_bits=8_000_000):
+        if not isinstance(checks, (BinaryMatrix, SparseBinaryMatrix)):
+            raise TypeError("checks must be a packed or sparse binary matrix")
+        self.max_nodes = _count(max_nodes, "max_nodes")
+        self.max_weight = _count(max_weight, "max_weight")
+        self.max_variables = _count(max_variables, "max_variables")
+        self.max_checks = _count(max_checks, "max_checks")
+        self.max_edges = _count(max_edges, "max_edges")
+        self.max_bits = _count(max_bits, "max_bits")
+        m, n = checks.shape
+        _admit(n, max_variables, "max_variables")
+        _admit(m, max_checks, "max_checks")
+        _admit(checks.nnz, max_edges, "max_edges")
+        if self.max_weight > n:
+            raise ValueError("max_weight must not exceed the number of variables")
+        weight = int.bit_count if isinstance(checks, BinaryMatrix) else len
+        width = max(map(weight, checks.rows), default=0)
+        self.payload_bits = 2*m*n + (max_weight+1)*(2*n + m + width*n.bit_length())
+        _admit(self.payload_bits, max_bits, "max_bits")
+        self.checks = checks if isinstance(checks, BinaryMatrix) else checks.to_packed(max_bits=max_bits)
+        columns = [0] * n
+        for index, row in enumerate(self.checks.rows):
+            for site in set_bits(row):
+                columns[site] |= 1 << index
+        self.columns = tuple(columns)
+        self.degree = max((c.bit_count() for c in columns), default=0)
+        self.odd = all(c.bit_count() % 2 for c in columns)
+
+    @property
+    def configuration(self):
+        return {"max_weight": self.max_weight, "max_nodes": self.max_nodes,
+                "max_variables": self.max_variables, "max_checks": self.max_checks,
+                "max_edges": self.max_edges, "max_bits": self.max_bits,
+                "payload_bits": self.payload_bits, "order": "least_choices_then_residual_weight_and_site"}
+
+    def _choices(self, syndrome, forbidden, remaining):
+        """Pack disjoint demands and pick a violated check with few eligible sites."""
+        if not remaining or syndrome.bit_count() > remaining*self.degree:
+            return []
+        smallest = self.checks.ncols + 1
+        best = occupied = packed = 0
+        for index in set_bits(syndrome):
+            eligible = self.checks.rows[index] & ~forbidden
+            if not eligible:
+                return []
+            size = eligible.bit_count()
+            if size < smallest:
+                best, smallest = eligible, size
+            if not occupied & eligible:
+                packed += 1
+                if packed > remaining:
+                    return []
+                occupied |= eligible
+        limit = (remaining-1)*self.degree
+        sites = [site for site in set_bits(best)
+                 if (syndrome ^ self.columns[site]).bit_count() <= limit]
+        # Pop the most promising child first, breaking ties by increasing site.
+        sites.sort(key=lambda site: ((syndrome ^ self.columns[site]).bit_count(), site), reverse=True)
+        return sites
+
+    def _depths(self, syndrome):
+        weight = syndrome.bit_count()
+        if not weight or not self.degree:
+            return (0,)
+        lower = (weight+self.degree-1)//self.degree
+        if self.odd:
+            lower += (weight-lower) % 2
+        # Even a contradiction at the root consumes one node.
+        if lower > self.max_weight:
+            return (0,)
+        return range(lower, self.max_weight+1, 2 if self.odd else 1)
+
+    def decode(self, syndrome):
+        syndrome = validate_vector(syndrome, self.checks.nrows, "syndrome")
+        nodes = 0
+        for depth in self._depths(syndrome):
+            stack = []
+            selected, forbidden, residual = 0, 0, syndrome
+            while True:
+                if nodes == self.max_nodes:
+                    return BranchResult(None, None, nodes, "budget_exhausted")
+                nodes += 1
+                if not residual:
+                    if self.checks.matvec(selected) != syndrome:
+                        raise ArithmeticError("branch correction failed the original check equations")
+                    return BranchResult(selected, selected.bit_count(), nodes, "found")
+                choices = self._choices(residual, forbidden, depth - selected.bit_count())
+                while not choices and stack:
+                    selected, forbidden, residual, choices = stack.pop()
+                if not choices:
+                    break
+                site = choices.pop()
+                bit = 1 << site
+                # Each solution belongs to the first sibling whose site it uses.
+                # Exclude that site in all later siblings and in this child.
+                forbidden |= bit
+                if choices:
+                    stack.append((selected, forbidden, residual, choices))
+                selected |= bit
+                residual ^= self.columns[site]
+        return BranchResult(None, None, nodes, "weight_limit")
+
+
+__all__ = ["BranchDecoder", "BranchDecodingLimitExceeded", "BranchResult"]
