@@ -254,6 +254,11 @@ criterion, while selected XOR triples certify weight nine. Extending
 the available row combinations further need not make fractional
 coverage exact.
 
+The [simplex–repetition construction](simplex_gap.md) gives a growing
+gap even with every redundant parity equation. The sparse implementation
+retains maximum check weight and qubit degree at most seven. For the
+selected syndrome, minimum corrections occur in distinct logical classes.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.
