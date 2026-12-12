@@ -148,3 +148,12 @@ with packed value `116`; its residual against error `64` is a nontrivial logical
 This is an explicit regression test of the distinction. Neither BP nor OSD0 is
 guaranteed to correct every error below half the code distance. Performance
 requires evaluation under the chosen noise model, parameters, and presentation.
+
+## Comparing two codes on shared errors
+
+Use [`decode-pair`](paired_decoding.md) for equivalent presentations when
+the comparison requires a verified qubit permutation, syndrome maps and a
+common logical frame. Use [`decode-matched`](matched_decoding.md) to apply
+the same error at each site index of equal-length codes, including codes
+with different logical dimensions. The latter uses a separate logical
+frame on each arm and supports independent transcript inspection.

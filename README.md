@@ -264,6 +264,9 @@ bijections and rules out requested distance targets by common logical words.
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.
+[`qeclang decode-matched`](docs/matched_decoding.md) compares equal-length
+codes with independent logical frames, including the [126-qubit decoder
+study](docs/cyclic_rate/decoding.md).
 
 ```sh
 mkdir -p results

@@ -205,6 +205,11 @@ short supports suffice to exclude every other orbit through an upper
 bound of eight. An isolated standard-library checker also proves distance
 ten on the attaining orbit.
 
+The [matched 126-qubit study](cyclic_rate/decoding.md) compares A2 with
+the distance-ten construction on shared physical errors. All four paired
+intervals contain zero. The largest concentration of failures occurs on
+trials where at least one sector needs the order-zero fallback.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

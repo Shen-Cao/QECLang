@@ -17,6 +17,9 @@ Use residues modulo 63 inside each of two blocks, with physical sites numbered f
 
 Both check matrices have rank 48. Every check has weight ten and every data qubit meets five checks of each type. A weight-ten Z logical occupies sites `{0,5,11,32,33,34,88,93,101,108}`. The X word with bit mask `0x18b6518557419` is closed and overlaps it on sites 0, 32 and 34. Odd pairing certifies nontriviality. The [independent exclusion](../../scripts/rate_optimum/check_126.py) verifies both sector distances from the literal inputs.
 
+The [matched decoder study](decoding.md) separately measures block recovery
+on this presentation and on A2 under the same physical errors.
+
 ```sh
 mkdir -p output
 member=examples/constructions/cyclic_126_30_10.json
