@@ -1,0 +1,30 @@
+\subsection{Optimality by a domain ceiling and an attained lower bound}
+\label{sec:cyclic-optimum}
+
+Let $\mathcal D^+$ be the members of a specified divisor domain with
+positive logical dimension. A checked member $C\in\mathcal D^+$,
+an interval $\ell\le d(C)\le u$ and a common upper bound $b$ from
+Section~\ref{sec:cyclic-annihilator} imply
+\[
+  \ell\leq d(C)\leq \min(u,b),\qquad
+  \ell\leq \max_{C'\in\mathcal D^+} d(C')\leq b.
+\]
+The maximum exists since the index set is finite and membership
+establishes nonemptiness. Equality $\ell=b$ proves optimality within
+this domain. An upper bound $u<b$ on the selected member alone
+cannot decrease the second upper endpoint.
+
+As a concrete application, take $L=24$, $w_A=w_B=4$ and $D=1+x^3$,
+with both supports anchored at zero. Reducing exponents modulo three
+shows that each residue class must occur evenly. There are
+$\binom{7}{3}+7\cdot2\binom{8}{2}=427$ supports per seed and
+$182329$ ordered pairs. Every member has $k\geq6$. The polynomial
+$\sum_{j=0}^{7} x^{3j}$ gives the common ceiling eight.
+The A3 example of Panteleev and Kalachev~\cite[Appendix B]{panteleev2021degenerate}
+attains it at zero-based pair index 29973. A separate search, sampling
+nine indices without replacement, found a second attaining presentation
+at index 180505 with native supports
+$A=\{0,1,3,7\}$ and $B=\{0,8,17,18\}$. Each member's independent
+distance verification includes a physical exclusion through seven.
+The optimum applies to the declared domain and objective. It does not
+bound every code of the same length and dimension.
