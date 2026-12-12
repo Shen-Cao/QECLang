@@ -217,6 +217,11 @@ orbit receipts. `archive reuse-cyclic` recovers a selected proof for another
 parent with the same component. [Workflow and archive example](docs/cyclic_quotient/workflows.md) ·
 [Published examples with binary expansion disabled](docs/cyclic_quotient/workflow_validation.md).
 
+`cyclic-portfolio run` chooses proofs under a shared production budget and
+emits an independently inspectable program. It can use a physical CSS
+exclusion on a checked cyclic component. The [published-code comparison](docs/cyclic_quotient/portfolio_validation.md)
+certified A2, A3, A4 and A6, including `[[900,50,15]]`. [Portfolio CLI and limits](docs/cyclic_quotient/portfolio.md).
+
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
 physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
 verified individual recoveries and paired failure-rate intervals.

@@ -134,8 +134,14 @@ on the same construction can narrow the interval without another search.
 The [cyclic workflow](cyclic_quotient/workflows.md) combines independent
 proofs and transports their intersection to a repeated parent. It recovers
 `[4,8]` on A3 and on the shifted four-copy example. The [comparison](cyclic_quotient/workflow_validation.md)
-uses preselected proofs. Choosing which evidence to produce under a shared
-budget remains a separate optimization problem.
+uses preselected proofs.
+
+The [automatic cyclic portfolio](cyclic_quotient/portfolio.md) shares one
+production allowance across symbolic analysis and physical search. It closes
+four of six published examples. A comparison arm that proceeds directly from
+the chart to physical search reaches the same intervals, sometimes with less
+work. The [measured costs](cyclic_quotient/portfolio_validation.md) motivate
+testing selection policies on new candidates under matched search budgets.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
