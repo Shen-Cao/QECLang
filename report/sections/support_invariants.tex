@@ -1,0 +1,65 @@
+\subsection{Distinguishing codes by minimum stabilizer supports}
+\label{sec:support-invariants}
+
+Consider a qubit stabilizer code with projector $P$ and normalized
+state $\rho=P/\operatorname{Tr}P$. Following the local-invariant
+approach to stabilizer projectors~\cite{vandennest2004local}, group
+Pauli coefficients according to their exact physical support.
+For each set of qubits $S$ define
+\[
+ A_S=\sum_{\substack{Q\in\{I,X,Y,Z\}^{\otimes n}\\
+                     \operatorname{supp}(Q)=S}}
+              \bigl(\operatorname{Tr}(\rho Q)\bigr)^2.
+\]
+Here $Q$ ranges over Hermitian Pauli strings without an overall sign.
+
+\begin{proposition}
+$A_S$ counts stabilizer elements with exact support $S$. A product of
+single-qubit unitaries preserves each $A_S$. A permutation $\pi$ of the
+qubits carries $A_S$ to $A_{\pi(S)}$.
+\end{proposition}
+\begin{proof}
+For a stabilizer group $G$ of rank $r$, the projector is
+$2^{-r}\sum_{g\in G} g$, so $\rho=2^{-n}\sum_{g\in G}g$.
+The group contains at most one sign of a given Pauli string. By trace
+orthogonality each coefficient in the sum defining $A_S$ is zero or
+has magnitude one, with the latter occurring precisely for the labels
+in $G$. On each qubit, unitary conjugation fixes the identity and acts
+orthogonally on the real three-dimensional space of traceless Hermitian
+operators. Taking tensor products gives an orthogonal map within each
+exact support subspace. The squared norm in that subspace is invariant.
+Permuting qubits relabels the subspaces as asserted.
+\end{proof}
+
+Let $m$ be the least positive weight with a nonzero support count.
+The trivial stabilizer has no such $m$. For all other groups, form the
+multiset of supports of size $m$ with multiplicities $A_S$. The number
+of unordered pairs of distinct elements in this multiset with intersection
+size $j$ is
+\[
+ B_j=\sum_{\substack{S<T,\ |S|=|T|=m\\ |S\cap T|=j}}
+           A_S A_T
+       + \mathbf{1}_{j=m}\sum_{|S|=m}\binom{A_S}{2},
+\]
+where $<$ is any total order. Since relabeling preserves intersection
+sizes, unequal histograms preclude equivalence by a qubit permutation
+and a product of single-qubit unitaries. Equal histograms do not imply
+equivalence.
+
+For CSS codes, write $g=X(u)Z(v)$ up to phase. If $g$ has minimum
+positive weight then each nonzero pure component is a stabilizer of
+weight at least $m$ whose support is contained in that of $g$. Its
+support must therefore be the full support of $g$. A minimum support
+appearing in both pure spaces contributes three elements, the two pure
+operators and their product. This computes all minimum multiplicities
+with $2^{r_X}+2^{r_Z}-2$ nonidentity visits. A full signed traversal
+would use $2^{r_X+r_Z}-1$.
+
+For each of the two $[[48,6,8]]$ presentations in
+Section~\ref{sec:cyclic-optimum}, $m=8$. The two pure spaces have
+rank 21 each and exactly 24 minimum elements each. Their minimum
+support sets are disjoint. Among the $\binom{48}{2}=1128$ pairs,
+index 29973 has $B_6=0$, whereas index 180505 has $B_6=24$.
+This distinguishes the two codes even allowing arbitrary single-qubit
+unitaries and a permutation. No claim follows about classification
+against other constructions.
