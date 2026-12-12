@@ -46,3 +46,5 @@ The producer and inspector each use their own limits.
 With `--max-low-weight-steps 0` on A2, successful chart admission still gives `[1,20]`. Incomplete layers contribute no exclusion. A reader that runs out of work reports `budget_exhausted`. Only evidence it has independently verified can support its returned bounds.
 
 The polynomial chart uses packed words whose size can grow with the cyclic order. For many identical direct summands, [factor the construction](../cyclic_components/direct_sum.md) before assessing a component. The low-weight receipt identifies the construction actually supplied.
+
+[Physical validation](low_weight_validation.md) covers every support pair through cyclic order six, six published constructions and independent refusal controls.

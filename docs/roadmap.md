@@ -123,6 +123,14 @@ one component's evidence to all copies. Four shifted copies of the 30-qubit
 code give a 120-qubit code with 16 logical qubits and distance three.
 The remaining distance-search cost depends on the normalized component.
 
+The [cyclic low-weight certificate](cyclic_quotient/low_weight.md) uses
+periods, translated intersections and original stabilizer sums to exclude
+logicals through weight three. It gives a lower bound of four on A1–A6.
+On A3 the canonical upper of 16 is twice an independently verified
+weight-eight witness from the quotient study. Combining separate evidence
+on the same construction can narrow the interval without another search.
+[Census and published controls](cyclic_quotient/low_weight_validation.md).
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

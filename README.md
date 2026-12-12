@@ -203,6 +203,10 @@ For a specified logical class, `cyclic-quotient minimize` can certify its
 least physical weight by a periodic trellis search. [Class minima, witnesses and limits](docs/cyclic_quotient/minimize.md).
 Use `cyclic-quotient distance` for a code-wide interval and a record of which
 logical classes were covered. [Cyclic orbit distance](docs/cyclic_quotient/code_distance.md).
+For a lower bound independent of orbit coverage, `cyclic-quotient low-weight`
+checks physical weights through three from the two seed patterns. It gives
+`[4,20]` on A2. [Symbolic exclusions](docs/cyclic_quotient/low_weight.md) ·
+[Physical validation](docs/cyclic_quotient/low_weight_validation.md).
 
 `cyclic-components` recognizes repeated scalar cyclic summands from the seeds.
 It verifies the original qubit and check labels and transports one component's
