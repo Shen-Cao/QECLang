@@ -4,6 +4,7 @@ from typing import Literal
 
 from qeclang.algebra import BinaryMatrix, SparseBinaryMatrix
 from qeclang.algebra.binary import set_bits, validate_vector
+from .coverage_bound import coverage_bits, coverage_pruning
 
 
 class BranchDecodingLimitExceeded(ValueError):
@@ -40,20 +41,29 @@ class BranchDecoder:
     excludes all solutions through max_weight, including the case of an
     inconsistent syndrome. A budget_exhausted result makes no such claim.
 
+    The default bound packs disjoint violated rows. With bound="coverage",
+    an additional integer set-cover bound prunes nodes and sibling choices
+    without changing the order among feasible completions.
+
     A node is a visited support, including the root of each depth pass.
     The cap spans all passes per decode. Per-node work includes scanning
     residual checks and ordering the eligible sites of one row. The packed
     payload proxy includes rows, columns and a full stack of search masks
-    and candidate site indices. It excludes the input, scalar bookkeeping,
+    and candidate site indices. Coverage additionally reserves temporary
+    check/site masks, row indices and per-depth child exclusions. The
+    estimate excludes the input, scalar bookkeeping,
     transient arithmetic, sorting scratch space and Python object overhead.
     """
 
     name = "binary_syndrome_branch"
 
-    def __init__(self, checks, *, max_weight, max_nodes=100_000, max_variables=4096,
+    def __init__(self, checks, *, max_weight, max_nodes=100_000, bound="packing", max_variables=4096,
                  max_checks=4096, max_edges=100_000, max_bits=8_000_000):
         if not isinstance(checks, (BinaryMatrix, SparseBinaryMatrix)):
             raise TypeError("checks must be a packed or sparse binary matrix")
+        if type(bound) is not str or bound not in ("packing", "coverage"):
+            raise ValueError("bound must be packing or coverage")
+        self.bound = bound
         self.max_nodes = _count(max_nodes, "max_nodes")
         self.max_weight = _count(max_weight, "max_weight")
         self.max_variables = _count(max_variables, "max_variables")
@@ -69,6 +79,8 @@ class BranchDecoder:
         weight = int.bit_count if isinstance(checks, BinaryMatrix) else len
         width = max(map(weight, checks.rows), default=0)
         self.payload_bits = 2*m*n + (max_weight+1)*(2*n + m + width*n.bit_length())
+        if bound == "coverage":
+            self.payload_bits += coverage_bits(n, m, max_weight)
         _admit(self.payload_bits, max_bits, "max_bits")
         self.checks = checks if isinstance(checks, BinaryMatrix) else checks.to_packed(max_bits=max_bits)
         columns = [0] * n
@@ -81,7 +93,8 @@ class BranchDecoder:
 
     @property
     def configuration(self):
-        return {"max_weight": self.max_weight, "max_nodes": self.max_nodes,
+        return {**({"bound": self.bound} if self.bound != "packing" else {}),
+                "max_weight": self.max_weight, "max_nodes": self.max_nodes,
                 "max_variables": self.max_variables, "max_checks": self.max_checks,
                 "max_edges": self.max_edges, "max_bits": self.max_bits,
                 "payload_bits": self.payload_bits, "order": "least_choices_then_residual_weight_and_site"}
@@ -89,27 +102,35 @@ class BranchDecoder:
     def _choices(self, syndrome, forbidden, remaining):
         """Pack disjoint demands and pick a violated check with few eligible sites."""
         if not remaining or syndrome.bit_count() > remaining*self.degree:
-            return []
+            return [], 0
         smallest = self.checks.ncols + 1
         best = occupied = packed = 0
-        for index in set_bits(syndrome):
+        coverage = self.bound == "coverage" and remaining > 1
+        violated = list(set_bits(syndrome)) if coverage else set_bits(syndrome)
+        for index in violated:
             eligible = self.checks.rows[index] & ~forbidden
             if not eligible:
-                return []
+                return [], 0
             size = eligible.bit_count()
             if size < smallest:
                 best, smallest = eligible, size
             if not occupied & eligible:
                 packed += 1
                 if packed > remaining:
-                    return []
+                    return [], 0
                 occupied |= eligible
         limit = (remaining-1)*self.degree
         sites = [site for site in set_bits(best)
                  if (syndrome ^ self.columns[site]).bit_count() <= limit]
+        blocked = 0
+        if coverage and sites:
+            blocked = coverage_pruning(self.checks.rows, self.columns, violated, forbidden,
+                                       self.degree, remaining, sites)
+            if blocked is None or blocked.bit_count() == len(sites):
+                return [], 0
         # Pop the most promising child first, breaking ties by increasing site.
         sites.sort(key=lambda site: ((syndrome ^ self.columns[site]).bit_count(), site), reverse=True)
-        return sites
+        return sites, blocked
 
     def _depths(self, syndrome, allowance):
         weight = syndrome.bit_count()
@@ -152,9 +173,15 @@ class BranchDecoder:
                     if self.checks.matvec(selected) != syndrome or selected & fixed_mask != fixed_value:
                         raise ArithmeticError("branch correction failed the original check equations")
                     return BranchResult(selected, selected.bit_count(), nodes, "found")
-                choices = self._choices(residual, forbidden, depth + pinned - selected.bit_count())
-                while not choices and stack:
-                    selected, forbidden, residual, choices = stack.pop()
+                choices, blocked = self._choices(residual, forbidden, depth + pinned - selected.bit_count())
+                while True:
+                    # Skip an impossible sibling at its original position.
+                    # Later siblings inherit the same exclusions and tie order.
+                    while choices and blocked and (blocked >> choices[-1]) & 1:
+                        forbidden |= 1 << choices.pop()
+                    if choices or not stack:
+                        break
+                    selected, forbidden, residual, choices, blocked = stack.pop()
                 if not choices:
                     break
                 site = choices.pop()
@@ -163,7 +190,7 @@ class BranchDecoder:
                 # Exclude that site in all later siblings and in this child.
                 forbidden |= bit
                 if choices:
-                    stack.append((selected, forbidden, residual, choices))
+                    stack.append((selected, forbidden, residual, choices, blocked))
                 selected |= bit
                 residual ^= self.columns[site]
         return BranchResult(None, None, nodes, "weight_limit")
