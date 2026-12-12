@@ -13,6 +13,13 @@ _REQUIRED_THEOREMS = {
     "QECLang.half_support_criterion", "QECLang.half_support_clipped",
     "QECLang.logical_weight_interval_exact", "QECLang.checkExclusion_sound",
     "QECLang.ExclusionFixtures.every_cycle_trivial",
+    "QECLang.eligibleSites_iff", "QECLang.eligibleSites_length",
+    "QECLang.eligibleSites_nodup", "QECLang.oneSite_of_nonzero",
+    "QECLang.Coverage.paid_xor_le", "QECLang.Coverage.paid_le",
+    "QECLang.Coverage.paid_le_child", "QECLang.Coverage.capacityScan_sound",
+    "QECLang.Coverage.checkCapacity_sound", "QECLang.Coverage.checkCut_sound",
+    "QECLang.Coverage.checkChild_sound", "QECLang.CoverageFixtures.node_excluded",
+    "QECLang.CoverageFixtures.child_excluded",
 }
 
 

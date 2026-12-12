@@ -18,3 +18,17 @@ import QECLang
 #print axioms QECLang.logical_weight_interval_exact
 #print axioms QECLang.checkExclusion_sound
 #print axioms QECLang.ExclusionFixtures.every_cycle_trivial
+
+#print axioms QECLang.eligibleSites_iff
+#print axioms QECLang.eligibleSites_length
+#print axioms QECLang.eligibleSites_nodup
+#print axioms QECLang.oneSite_of_nonzero
+#print axioms QECLang.Coverage.paid_xor_le
+#print axioms QECLang.Coverage.paid_le
+#print axioms QECLang.Coverage.paid_le_child
+#print axioms QECLang.Coverage.capacityScan_sound
+#print axioms QECLang.Coverage.checkCapacity_sound
+#print axioms QECLang.Coverage.checkCut_sound
+#print axioms QECLang.Coverage.checkChild_sound
+#print axioms QECLang.CoverageFixtures.node_excluded
+#print axioms QECLang.CoverageFixtures.child_excluded
