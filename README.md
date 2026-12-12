@@ -269,6 +269,8 @@ codes with independent logical frames, including the [126-qubit decoder
 study](docs/cyclic_rate/decoding.md).
 [`qeclang decode-syndrome`](docs/branch_decoding.md) searches for
 minimum-weight binary corrections under separate weight and node limits.
+The [Lean coverage checker](docs/formal_coverage.md) verifies local
+exclusions from two recorded 126-site search states.
 The [held-out fallback study](docs/cyclic_rate/branch_results.md) measures
 changes in block failure and decoder cost on both codes.
 [`qeclang memory-pair`](docs/memory_pair.md) produces compact receipts

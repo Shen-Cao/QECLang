@@ -27,3 +27,7 @@ its Python translation remains outside the formal proof.
 `scripts/verify_lean_exclusion.py` checks small v3 lower-bound certificates
 against an independent Lean enumeration. The universal support-splitting
 theorem and the finite replay have distinct costs. [Reproduction and limits](../docs/formal_exclusion.md).
+
+The [coverage checker](../docs/formal_coverage.md) proves the soundness
+of whole-node and individual-child exclusions in a binary decoder search.
+Its literal bridge checks real residual states at width 126.

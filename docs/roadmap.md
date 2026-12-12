@@ -14,7 +14,7 @@ The initial release is a binary-qubit research foundation. Mathematical generali
 | Analysis/decoding | Exact logical/erasure/locality tools, bounded distance and a verified-witness portfolio, optional numerical MILP; exhaustive/erasure/min-sum+OSD0 decoders with exact deterministic priors | Generic distance remains hard; iterative logical performance is unguaranteed |
 | Experiments | Sparse perfect-syndrome simulation, bounded CSS memory circuits with explicit Pauli faults and strict Stim detector models, Wilson intervals, transactional SQLite studies | Circuit initialization remains ideal; sequential one-basis experiments do not establish fault tolerance or thresholds; no novelty classification |
 | General semantics | Optional dense isometry/subsystem oracle, numerical Knill–Laflamme checks, finite CPTP channels and explicit fixed-gauge encoding preparation and fixed-CPTP-encoder recovery SDP | Exponential storage; recovery is numerical, assumes maximally mixed logical input and a fixed preparation, and does not optimize the encoder |
-| Formal checking | Lean CSS syndrome and nonmembership, finite weight splitting, half-support criterion, bounded upper and lower literal replay | Python parsing/translation, large branch-tree coverage and rank certificates remain separate |
+| Formal checking | Lean CSS syndrome and nonmembership, finite weight splitting, half-support criterion, integer coverage cuts and bounded literal replay | Python parsing and translation, complete search-tree coverage and rank certificates remain separate |
 
 The source APIs and tests define executable coverage. Exact arithmetic, independently replayable evidence, numerical solver status, and formal proof have different guarantees; one does not silently replace another.
 
@@ -232,6 +232,11 @@ The [coverage bound](cyclic_rate/coverage_decoding.md) resolves 851 of
 1,030 archived stalled-sector search cutoffs under the same node cap.
 It preserves completed minimum corrections and their tie order. Fresh
 errors are needed to measure the recovery effect independently.
+
+The [Lean coverage proof](formal_coverage.md) checks local exclusions
+from integer prices. It covers both a whole search node and a specified
+child. Exhaustiveness of a complete decoding tree remains a separate
+obligation.
 
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 

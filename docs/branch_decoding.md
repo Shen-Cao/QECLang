@@ -132,6 +132,10 @@ The [differential oracle](../tests/test_branch_coverage_oracle.py)
 checks all 1,028,401 syndrome, pinned-bit and radius combinations on
 the 1,235 small matrices.
 
+The [Lean coverage checker](formal_coverage.md) proves the local
+inequalities and verifies concrete node and child exclusions using
+the actual 126-site example.
+
 ## Refining a stalled BP sector
 
 ```python
