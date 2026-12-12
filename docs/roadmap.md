@@ -199,6 +199,12 @@ checks the individual distance and a family-wide upper bound by different
 methods. Other check-weight splits, circuit performance and general
 equivalence classification require separate evidence.
 
+The [portable order-63 proof](cyclic_rate/compact.md) reconstructs the
+entire population from the family definition. Two common masks and 239
+short supports suffice to exclude every other orbit through an upper
+bound of eight. An isolated standard-library checker also proves distance
+ten on the attaining orbit.
+
 Distance bounds, external decoder comparisons and fault-tolerant extraction remain experimental targets. Prioritize each when it exercises a concrete transport, comparison or evidence requirement in those programs.
 
 Noncommutative actions, prime-power qudits, bosonic approximations, and dynamical codes should follow a concrete question requiring them. A general optimizing compiler or GPU backend needs a measured bottleneck and stable transformation contracts first.

@@ -2,7 +2,7 @@
 
 The maximum Pauli distance is **ten** among binary scalar cyclic lifts of order 63 with exactly five distinct terms in each seed and at least 28 logical qubits. This finite result covers 125,102,880 ordered support pairs. All 142,884 maximizing pairs encode 30 logical qubits and belong to one orbit under a common unit substitution and independent translations.
 
-The [four-page research note](../../report/order_63.tex) gives the argument. The [validation record](optimum_validation.md) describes the independent checks and the remaining limitations.
+The [four-page research note](../../report/order_63.tex) gives the argument. To verify the maximum and all its attaining presentations with just the Python standard library, use the [portable proof](compact.md). The [validation record](optimum_validation.md) describes the full calculation and the remaining limitations.
 
 ## Construct the code
 

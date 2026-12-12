@@ -25,7 +25,8 @@ QECLang verified a [binary generalized bicycle code with parameters `[[126,30,10
 For cyclic order 63, five terms in each seed and at least 28 logical qubits,
 the maximum distance is ten. The computation covers 125,102,880 ordered
 support pairs. At exactly 28 logical qubits the maximum is eight.
-[Research note](report/order_63.tex) · [Reproduction guide](docs/cyclic_rate/optimum.md) ·
+[Research note](report/order_63.tex) · [Portable proof](docs/cyclic_rate/compact.md) ·
+[Reproduction guide](docs/cyclic_rate/optimum.md) ·
 [Verification and scope](docs/cyclic_rate/optimum_validation.md).
 
 ## Install and run
