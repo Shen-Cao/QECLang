@@ -1,0 +1,71 @@
+\subsection{Sparse cyclic construction with a dimension constraint}
+\label{sec:cyclic-divisor-domain}
+
+Fix $L\geq1$, a monic divisor $D$ of $f=x^L+1$ over $\F$ and two
+support sizes $w_A,w_B$. Let $\mathcal S_w(D)$ consist of increasing
+$w$-tuples of sites in $\{0,\ldots,L-1\}$ such that
+\[
+  \sum_{j\in S}x^j=0\pmod D .
+\]
+Optionally require the first site of each nonempty tuple to be zero.
+Choose $(S,T)\in\mathcal S_{w_A}(D)\times\mathcal S_{w_B}(D)$.
+The native exponents are $A=-S\bmod L$ and $B=T$. The involution on
+the first support is essential since the $Z$ syndrome uses $a^*$.
+
+\begin{proposition}
+Every construction in this domain has
+\[
+ k\geq 2\deg D,\qquad \frac{k}{n}\geq\frac{\deg D}{L}.
+\]
+Every check has weight $w_A+w_B$ and every site has total degree
+$w_A+w_B$ across the two sectors.
+\end{proposition}
+\begin{proof}
+The syndrome polynomials $s=a^*$ and $t=b$ are multiples of $D$.
+Thus $D$ divides $\gcd(s,t,f)$, including when $f$ has repeated
+factors. Apply the dimension identity of Section~\ref{sec:cyclic-quotient}.
+Every term in a seed represents one permutation matrix. Distinct terms
+contribute distinct entries in each row and column of the seed block.
+The two blocks of a check have disjoint sites. Counting both sectors
+at a site yields the same sum.
+\end{proof}
+
+Additional common factors may increase $k$. The constraint gives no
+distance guarantee and the domain can be empty. Translation preserves
+membership since reducing a shifted word modulo $f$ changes it by a
+multiple of $D$. For $w>0$, count incidences of a site in an admissible
+support. Each site occurs equally often, so
+$L|\mathcal S_w^{\rm anchored}|=w|\mathcal S_w^{\rm all}|$.
+This identity also holds in the presence of periodic supports. Anchoring
+can retain several translates of one support.
+
+\paragraph{Exact random access.}
+Remove the forced zero site if present. Let $a$ be the number removed,
+$N=L-a$, $h=\lfloor(w-a)/2\rfloor$ and $t=w-a-h$. Split each
+remaining tuple into its first $h$ and last $t$ sites. Store the right
+tuples in lexicographic order, grouped by their polynomial residue.
+For a fixed left tuple $U$ the required right residue is
+$a+\sum_{j\in U}x^j\bmod D$. Within that group keep only tuples whose
+first site exceeds the final site of $U$, with no restriction if $U$
+is empty. The survivors form a suffix of the group. Their number gives
+the size of the block at $U$ in lexicographic order. Prefix sums of
+these sizes support selection and its inverse without listing all
+valid full tuples. For a nonempty remainder the numbers of half tuples
+before matching are
+\[
+ \binom{N-t}{h}\quad\text{and}\quad \binom{N-h}{t}.
+\]
+The case $w=a$ requires just the forced residue test.
+
+\paragraph{Independent counting.}
+Sweep the smallest right site $r$ in increasing order. A histogram of
+left residues contains exactly the prefixes ending below $r$. For each
+right tuple starting at $r$, the matching histogram entry counts all
+legal completions. Each full tuple occurs in exactly one split. A second
+histogram restricted to prefixes earlier than a proposed prefix counts
+the first contribution to its rank. For equal prefixes add one per
+admissible earlier suffix. Empty prefixes contribute the single zero
+residue. With zero-based ranks $i,j$ and second population $M_B$, the
+ordered pair has rank $iM_B+j$. This procedure checks the total size,
+the two ranks and membership without relying on the producer's sorted
+suffix groups.
