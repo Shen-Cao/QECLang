@@ -57,7 +57,7 @@ Distance and witness nodes have nominal source bindings. Even identical CSS data
 
 `Program.from_dict`, `Program.loads`, and `Program.load` enforce `ProgramLimits`: input/canonical bytes, JSON nesting and item counts, integer/string lengths, node and dependency depth, reference/fan-out counts, and literal dimensions. Unknown operations, unknown fields, forward references, cycles, duplicate JSON keys, and nonfinite numbers are rejected. No expression evaluation, dynamic imports, arbitrary callbacks, or plugin dispatch is part of this dialect. Literal commutation and mathematical conversion relations are checked at execution, not inferred from parsing success.
 
-The [cyclic program builder](../cyclic_quotient/workflows.md) converts standalone receipts into compact records by sharing one checked chart. Each import is mandatory, even with optional relation checks disabled.
+The [cyclic program builder](../constructions/cyclic/workflows.md) converts standalone receipts into compact records by sharing one checked chart. Each import is mandatory, even with optional relation checks disabled.
 
 ## Identities and artifact payloads
 
@@ -192,7 +192,7 @@ and compares it with the returned artifact. It charges one relation check
 and draws arithmetic work from `max_lift_comparison_units`. Its relation
 record identifies the two constructions and the copy count. A certified
 dimension on the child scales by that count and finite sector distances
-carry over directly. [Direct-sum lowering and transport](../cyclic_components/direct_sum.md).
+carry over directly. [Direct-sum lowering and transport](../constructions/cyclic/direct_sum.md).
 
 `lift.import_binomial_distance` accepts a
 `qeclang.binomial_distance_certificate.v1` record for one cyclic factor and a

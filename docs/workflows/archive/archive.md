@@ -2,7 +2,7 @@
 
 The archive stores a program and its reported run as immutable, content-addressed bytes. Publication and retrieval each perform a fresh scientific inspection under the caller's policy. Storage does not make a producer's claims authoritative, and running a workflow never publishes it automatically.
 
-For a saved scalar cyclic calculation, [reuse a component proof](../../cyclic_quotient/workflows.md)
+For a saved scalar cyclic calculation, [reuse a component proof](../../constructions/cyclic/workflows.md)
 with `qeclang archive reuse-cyclic`. It verifies the bundle and the new parent relation before emitting a self-contained program for the selected child claim.
 
 ## Publish and retrieve

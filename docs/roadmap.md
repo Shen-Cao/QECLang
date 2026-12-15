@@ -67,80 +67,80 @@ trajectory. On the four held-out order-17 and order-19 trajectories, 11
 comparisons tightened some distance intervals but selected the same parents
 as the earliest-tie rule. Both policies finished with distance-five parents.
 
-The [binomial distance primitive](binomial_distance.md) verifies both sector
+The [binomial distance primitive](constructions/binomial/distance.md) verifies both sector
 distances and dimension from a two-vector period basis. It agrees with binary
 checks on all 1,596 ordered binomial pairs at orders two through eight, and
 settles the eight held-out representative distances left open by depth-three
 assessment. A checked structural distance currently identifies the value on
 its source construction.
 
-The [physical logical primitive](binomial_logicals.md) realizes a shortest
+The [physical logical primitive](constructions/binomial/logicals.md) realizes a shortest
 period on the original qubits and checks its binary winding from sparse
 incidence. At lift order 102 the minimum operator has weight three, and the
 minimum conjugate for its class has weight 51. A short operator can therefore
 remain useful when the output limit prevents materializing its conjugate.
 
-The [product-group calculation](abelian_binomials.md) intersects the two
+The [product-group calculation](constructions/binomial/abelian.md) intersects the two
 translation constraints one cyclic coordinate at a time. Its reader checks
 the component count independently using integer minors. It recovers the
 `[[48,2,4]]` rectangular torus and the eight logical qubits of a disconnected
 diagonal construction on 32 sites.
 
-The [product-group physical witnesses](product_logicals.md) use component
+The [product-group physical witnesses](constructions/binomial/product_logicals.md) use component
 labels that can be recovered independently from the source. A sparse path
 and its winding can be checked in the original qubit coordinates, including
 when a much longer conjugate exceeds the output allowance.
 
-The [sparse residual classifier](binomial/residuals.md) reports both raw
+The [sparse residual classifier](constructions/binomial/residuals.md) reports both raw
 syndromes and the complete componentwise logical class of a closed Pauli.
 An independent reader obtains the classes by traversing the physical graph.
 
-The [prepared residual interface](binomial/residual_batches.md) amortizes
+The [prepared residual interface](constructions/binomial/residual_batches.md) amortizes
 source verification across decoder shots. The batch receipt binds each row
 to a caller-supplied workload and supports independent verification of an
-explicitly stopped prefix. [Matched experiment](binomial/prepared_residuals.md).
+explicitly stopped prefix. [Matched experiment](constructions/binomial/prepared_residuals.md).
 
-The [polynomial quotient primitive](cyclic_quotient/coordinates.md) handles
+The [polynomial quotient primitive](constructions/cyclic/coordinates.md) handles
 arbitrary scalar binary cyclic seeds. It recovers the logical dimensions of
 published generalized bicycle codes A1--A6 and verifies which stabilizer
 rows separate a closed residual from its canonical representative.
-[Physical and repeated-root controls](cyclic_quotient/validation.md).
+[Physical and repeated-root controls](constructions/cyclic/validation.md).
 
-The [fixed-class trellis](cyclic_quotient/minimize.md) minimizes the
+The [fixed-class trellis](constructions/cyclic/distance/minimize.md) minimizes the
 weight over physical stabilizer translates. At order 255 it certifies a
 class minimum of 102 in a code with a weight-five logical in another class.
-[Complete small-class census and large examples](cyclic_quotient/coset_minima.md).
+[Complete small-class census and large examples](constructions/cyclic/distance/coset_minima.md).
 
-The [code-wide cyclic certificate](cyclic_quotient/code_distance.md) combines
+The [code-wide cyclic certificate](constructions/cyclic/distance/code_distance.md) combines
 shift-orbit coverage with a physical isometry between sectors. Five class
 minima cover all 15 nonzero Z labels in a 30-qubit example of distance three.
 Its reader distinguishes complete coverage, exact distance and an independently
 attained physical upper bound.
 
-The [cyclic direct-sum reduction](cyclic_components/direct_sum.md) verifies
+The [cyclic direct-sum reduction](constructions/cyclic/direct_sum.md) verifies
 the index maps for both qubit blocks and both check sectors, then transports
 one component's evidence to all copies. Four shifted copies of the 30-qubit
 code give a 120-qubit code with 16 logical qubits and distance three.
 The remaining distance-search cost depends on the normalized component.
 
-The [cyclic low-weight certificate](cyclic_quotient/low_weight.md) uses
+The [cyclic low-weight certificate](constructions/cyclic/distance/low_weight.md) uses
 periods, translated intersections and original stabilizer sums to exclude
 logicals through weight three. It gives a lower bound of four on A1–A6.
 On A3 the canonical upper of 16 is twice an independently verified
 weight-eight witness from the quotient study. Combining separate evidence
 on the same construction can narrow the interval without another search.
-[Census and published controls](cyclic_quotient/low_weight_validation.md).
+[Census and published controls](constructions/cyclic/distance/low_weight_validation.md).
 
-The [cyclic workflow](cyclic_quotient/workflows.md) combines independent
+The [cyclic workflow](constructions/cyclic/workflows.md) combines independent
 proofs and transports their intersection to a repeated parent. It recovers
-`[4,8]` on A3 and on the shifted four-copy example. The [comparison](cyclic_quotient/workflow_validation.md)
+`[4,8]` on A3 and on the shifted four-copy example. The [comparison](constructions/cyclic/workflow_validation.md)
 uses preselected proofs.
 
-The [automatic cyclic portfolio](cyclic_quotient/portfolio.md) shares one
+The [automatic cyclic portfolio](constructions/cyclic/distance/portfolio.md) shares one
 production allowance across symbolic analysis and physical search. It closes
 four of six published examples. A comparison arm that proceeds directly from
 the chart to physical search reaches the same intervals, sometimes with less
-work. The [measured costs](cyclic_quotient/portfolio_validation.md) motivate
+work. The [measured costs](constructions/cyclic/distance/portfolio_validation.md) motivate
 testing selection policies on new candidates under matched search budgets.
 
 The [portfolio study](portfolio_study/selection.md) uses independently
@@ -151,22 +151,22 @@ policy and tied it three times. All selected representatives had two
 logical qubits. The fixed-term grammar did not request a minimum logical
 dimension or vary the target rate.
 
-The [cyclic divisor grammar](cyclic_domain/index.md) specifies both support
+The [cyclic divisor grammar](constructions/domains/indexing.md) specifies both support
 sizes and a common divisor, giving a lower bound on the logical dimension.
 It recovers A2 at index 34 in a domain of 900 ordered pairs. A repeated
 factor example imposes a rate of at least one half but also forces a
-weight-two logical. [Domain validation](cyclic_domain/validation.md).
+weight-two logical. [Domain validation](constructions/domains/validation.md).
 
-The [divisor distance ceiling](cyclic_domain/distance.md) rejects distance
+The [divisor distance ceiling](constructions/domains/distance.md) rejects distance
 at least four on 288 of the 388 small domains with positive-dimensional
 members. The A3 divisor gives an upper bound of eight and the checked
-A3 construction attains it. [Physical comparisons](cyclic_domain/distance_validation.md).
+A3 construction attains it. [Physical comparisons](constructions/domains/distance_validation.md).
 
-The [domain optimizer](cyclic_domain/optimum.md) checked the same optimum
+The [domain optimizer](constructions/domains/optimum.md) checked the same optimum
 at the published position and at an independently sampled position.
 Their stacked binary check ranks differ. The analogous single-member A2 calculation
 leaves a gap between the best verified member lower bound and the common
-ceiling. [Domain comparisons](cyclic_domain/optimum_validation.md).
+ceiling. [Domain comparisons](constructions/domains/optimum_validation.md).
 
 The [stabilizer support invariant](analysis/catalog/stabilizer_support.md) rules out local
 unitary equivalence up to permutation for the two 48-qubit optima.
@@ -174,20 +174,20 @@ Its independent checker still traverses all nonzero pure sector words
 on a CSS input or the full nonidentity group for a signed presentation.
 Equal invariants leave the comparison open.
 
-The [affine coverage calculation](cyclic_domain/coverage.md) resolves the
+The [affine coverage calculation](constructions/domains/coverage.md) resolves the
 anchored A2 domain by checking all 900 positions against 12 assessed
 representatives. Exactly 150 have distance eight, the verified maximum.
-The [scope and costs](cyclic_domain/coverage_validation.md) depend on the
+The [scope and costs](constructions/domains/coverage_validation.md) depend on the
 prescribed common divisor and the number of explicitly checked images.
 
-The [fixed-weight rate census](cyclic_rate/census.md) removes the requirement
+The [fixed-weight rate census](constructions/rates/census.md) removes the requirement
 to specify a single common divisor. At order 63 with five terms per seed,
 788,000 anchored pairs encode at least 28 logical qubits. The
-[complete spectrum](cyclic_rate/validation.md) yields 38 overlapping
+[complete spectrum](constructions/rates/validation.md) yields 38 overlapping
 minimal divisor domains. A rate-constrained distance maximum would require
 an upper bound on each of them.
 
-The [rate screen](cyclic_rate/screen.md) verifies substitution maps reducing
+The [rate screen](constructions/rates/screen.md) verifies substitution maps reducing
 these 38 domains to nine representative calculations. Common words exclude
 distance nine on two groups. A tighter result requires checking the
 remaining groups or finding a member with a larger distance.

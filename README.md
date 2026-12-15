@@ -189,48 +189,48 @@ For a scalar lift with two terms per seed over a finite product of cyclic
 groups, `qeclang binomial-distance` computes exact dimension and distance
 from the seed exponents. The certificate gives the period lattice of the
 two translations and can be checked without constructing the binary matrices.
-[Cyclic example](docs/binomial_distance.md) · [Product groups and rectangular tori](docs/abelian_binomials.md).
+[Cyclic example](docs/constructions/binomial/distance.md) · [Product groups and rectangular tori](docs/constructions/binomial/abelian.md).
 
 `qeclang binomial-logical` realizes a shortest logical in either CSS sector
 on a selected connected component. It can also construct a lightest
 anticommuting partner for the chosen logical and export a native witness
-for a bounded packed presentation. [Cyclic witnesses](docs/binomial_logicals.md) ·
-[Product-group components and physical witnesses](docs/product_logicals.md).
+for a bounded packed presentation. [Cyclic witnesses](docs/constructions/binomial/logicals.md) ·
+[Product-group components and physical witnesses](docs/constructions/binomial/product_logicals.md).
 
 `qeclang binomial-residual` takes a sparse Pauli error and an optional
 correction. It returns the violated physical checks or, for a closed residual,
 the winding class on each affected component. A saved result can be checked by
-traversing the physical edges. [Residual classification and decoder study](docs/binomial/residuals.md).
+traversing the physical edges. [Residual classification and decoder study](docs/constructions/binomial/residuals.md).
 For repeated shots, `qeclang binomial-residual batch` prepares one geometry
-and saves one proof for the ordered workload. [Batch execution and inspection](docs/binomial/residual_batches.md).
+and saves one proof for the ordered workload. [Batch execution and inspection](docs/constructions/binomial/residual_batches.md).
 
 `qeclang cyclic-quotient` handles scalar cyclic seeds of any support size.
 It certifies the dimension, extracts logical coordinates from physical errors,
 and constructs physical representatives and anticommuting witnesses. The
 included A2 example reproduces the dimension of a published 126-qubit code.
-[Polynomial coordinates and CLI](docs/cyclic_quotient/coordinates.md) · [Physical validation](docs/cyclic_quotient/validation.md).
+[Polynomial coordinates and CLI](docs/constructions/cyclic/coordinates.md) · [Physical validation](docs/constructions/cyclic/validation.md).
 For a specified logical class, `cyclic-quotient minimize` can certify its
-least physical weight by a periodic trellis search. [Class minima, witnesses and limits](docs/cyclic_quotient/minimize.md).
+least physical weight by a periodic trellis search. [Class minima, witnesses and limits](docs/constructions/cyclic/distance/minimize.md).
 Use `cyclic-quotient distance` for a code-wide interval and a record of which
-logical classes were covered. [Cyclic orbit distance](docs/cyclic_quotient/code_distance.md).
+logical classes were covered. [Cyclic orbit distance](docs/constructions/cyclic/distance/code_distance.md).
 For a lower bound independent of orbit coverage, `cyclic-quotient low-weight`
 checks physical weights through three from the two seed patterns. It gives
-`[4,20]` on A2. [Symbolic exclusions](docs/cyclic_quotient/low_weight.md) ·
-[Physical validation](docs/cyclic_quotient/low_weight_validation.md).
+`[4,20]` on A2. [Symbolic exclusions](docs/constructions/cyclic/distance/low_weight.md) ·
+[Physical validation](docs/constructions/cyclic/distance/low_weight_validation.md).
 
 `cyclic-components` recognizes repeated scalar cyclic summands from the seeds.
 It verifies the original qubit and check labels and transports one component's
-dimension and distance evidence to the full code. [Direct-sum example and CLI](docs/cyclic_components/direct_sum.md).
+dimension and distance evidence to the full code. [Direct-sum example and CLI](docs/constructions/cyclic/direct_sum.md).
 
 Use `cyclic-quotient program` to combine a chart with low-weight, logical and
 orbit receipts. `archive reuse-cyclic` recovers a selected proof for another
-parent with the same component. [Workflow and archive example](docs/cyclic_quotient/workflows.md) ·
-[Published examples with binary expansion disabled](docs/cyclic_quotient/workflow_validation.md).
+parent with the same component. [Workflow and archive example](docs/constructions/cyclic/workflows.md) ·
+[Published examples with binary expansion disabled](docs/constructions/cyclic/workflow_validation.md).
 
 `cyclic-portfolio run` chooses proofs under a shared production budget and
 emits an independently inspectable program. It can use a physical CSS
-exclusion on a checked cyclic component. The [published-code comparison](docs/cyclic_quotient/portfolio_validation.md)
-certified A2, A3, A4 and A6, including `[[900,50,15]]`. [Portfolio CLI and limits](docs/cyclic_quotient/portfolio.md).
+exclusion on a checked cyclic component. The [published-code comparison](docs/constructions/cyclic/distance/portfolio_validation.md)
+certified A2, A3, A4 and A6, including `[[900,50,15]]`. [Portfolio CLI and limits](docs/constructions/cyclic/distance/portfolio.md).
 
 `portfolio-study` ranks cyclic proposals using verified bounds and symbolic
 locality. It records parent choices and supports independent trajectory
@@ -239,26 +239,26 @@ inspection. [Search and resume](docs/portfolio_study/selection.md) ·
 
 `cyclic-domain` counts and indexes fixed-weight seed pairs whose syndrome
 polynomials share a prescribed divisor. This guarantees a minimum logical
-dimension before distance evaluation. [Construction and CLI](docs/cyclic_domain/index.md) ·
-[Counts, published positions and a distance-two example](docs/cyclic_domain/validation.md).
-Use `cyclic-domain bound` to [exclude unattainable distance targets](docs/cyclic_domain/distance.md)
+dimension before distance evaluation. [Construction and CLI](docs/constructions/domains/indexing.md) ·
+[Counts, published positions and a distance-two example](docs/constructions/domains/validation.md).
+Use `cyclic-domain bound` to [exclude unattainable distance targets](docs/constructions/domains/distance.md)
 before indexing the domain. A selected member can export its physical logical
 and opposite-sector partner for workflow inspection.
-The [domain optimizer](docs/cyclic_domain/optimum.md) combines a common
+The [domain optimizer](docs/constructions/domains/optimum.md) combines a common
 ceiling with a checked member lower bound. It certifies a maximum distance
-of eight in a [domain of 182,329 ordered pairs](docs/cyclic_domain/optimum_validation.md).
+of eight in a [domain of 182,329 ordered pairs](docs/constructions/domains/optimum_validation.md).
 The [minimum stabilizer support comparison](docs/analysis/catalog/stabilizer_support.md)
 distinguishes two attaining codes under products of single-qubit unitaries
 and permutations of the physical sites.
-An [affine coverage proof](docs/cyclic_domain/coverage.md) instead checks
+An [affine coverage proof](docs/constructions/domains/coverage.md) instead checks
 distance intervals across a whole indexed population. Twelve representative
-assessments resolve all 900 positions of the [anchored A2 domain](docs/cyclic_domain/coverage_validation.md).
+assessments resolve all 900 positions of the [anchored A2 domain](docs/constructions/domains/coverage_validation.md).
 
 `cyclic-rate census` counts possible logical dimensions at fixed seed weights.
 It can export divisor domains covering all pairs above a rate threshold.
-[Specification and verification](docs/cyclic_rate/census.md) ·
-[Order-63 dimension distribution](docs/cyclic_rate/validation.md).
-The [rate screen](docs/cyclic_rate/screen.md) verifies whole-domain
+[Specification and verification](docs/constructions/rates/census.md) ·
+[Order-63 dimension distribution](docs/constructions/rates/validation.md).
+The [rate screen](docs/constructions/rates/screen.md) verifies whole-domain
 bijections and rules out requested distance targets by common logical words.
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
@@ -330,7 +330,7 @@ For optional general-noise experiments, see [channels](docs/foundations/channels
 `sdp` extra. Its primal/dual objectives and residuals are numerical evidence;
 conversion to a recovery channel requires an explicit repair policy when needed.
 
-[Family contracts](docs/structured_families.md), [study persistence](docs/search_studies.md),
+[Family contracts](docs/constructions/families.md), [study persistence](docs/search_studies.md),
 and [formal verification scope](docs/workflows/formal/parity.md) describe the respective trust and
 resource boundaries. The abelian backends have separate field/component limits;
 pure power-of-two groups can still require full-size components.

@@ -1,8 +1,8 @@
 # Decoder comparison at 126 physical qubits
 
 The [distance-ten code](optimum.md) encodes 30 logical qubits. The
-[A2 presentation](../cyclic_quotient/coordinates.md) encodes 28 and has
-[verified distance eight](../cyclic_quotient/portfolio_validation.md).
+[A2 presentation](../constructions/cyclic/coordinates.md) encodes 28 and has
+[verified distance eight](../constructions/cyclic/distance/portfolio_validation.md).
 Both have 63 checks per sector, ten sites per check and five checks of
 each type per site. With the same BP and OSD0 decoder settings, **the
 experiment did not resolve which code has lower block failure

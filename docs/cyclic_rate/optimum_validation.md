@@ -4,7 +4,7 @@ The result concerns the [specified five-plus-five family](optimum.md). The [froz
 
 ## Upper bound on the entire population
 
-The [census](validation.md) counted 788,000 anchored pairs encoding at least 28 qubits. The [target-nine screen](screen.md) reduced 38 minimal divisor domains to nine substitution groups and excluded that target on two of them. It left at most 98,925 anchored pairs. The driver then analyzed one full affine cover per unresolved group. Each cover uses an actual domain member for each anchor.
+The [census](../constructions/rates/validation.md) counted 788,000 anchored pairs encoding at least 28 qubits. The [target-nine screen](../constructions/rates/screen.md) reduced 38 minimal divisor domains to nine substitution groups and excluded that target on two of them. It left at most 98,925 anchored pairs. The driver then analyzed one full affine cover per unresolved group. Each cover uses an actual domain member for each anchor.
 
 | Group | Divisor | Anchored pairs per domain | Representative portfolios | Production steps | Verified upper |
 |---:|---|---:|---:|---:|---:|
