@@ -1,5 +1,7 @@
 # Code-wide distance from cyclic logical classes
 
+[Documentation](../../../README.md) / [Constructions](../../README.md) / [Cyclic quotients](../README.md) / [Distance](README.md)
+
 `cyclic-quotient distance` combines fixed-class minima into a code-distance interval. It works in the Z sector of a scalar binary cyclic construction. Swapping the two blocks and reversing each block's cyclic indices maps Z logicals to X logicals with the same physical weight. This makes either sector sufficient for the full Pauli distance. [Proof and physical conventions](../../../../report/sections/cyclic_quotient/orbit_distance.tex).
 
 ## A 30-qubit example

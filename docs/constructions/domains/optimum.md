@@ -1,5 +1,7 @@
 # Certifying a maximum distance over a cyclic domain
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Divisor domains](README.md)
+
 The [order-24 example](../../../examples/domains/a3_divisor.json) specifies two weight-four syndrome polynomials, each divisible by `1+x³` and containing a constant term. There are 182,329 ordered pairs. Their maximum quantum distance is **eight**. The common ceiling applies to the entire domain. A single member with a verified lower bound of eight proves attainment.
 
 ## Run the search

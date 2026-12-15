@@ -1,5 +1,7 @@
 # Validating code-wide distance from cyclic class orbits
 
+[Documentation](../../../README.md) / [Constructions](../../README.md) / [Cyclic quotients](../README.md) / [Distance](README.md)
+
 The orbit method recovers the native X and Z distances on all 340 scalar cyclic seed pairs at orders 1–4. It also resolves a seven-site lift with 63 nonzero Z classes by solving nine class minima. On a different family where every orbit has size one, the trellis made exactly as many transitions as a separate solve for each Z class. The class action determines the computational benefit. [Code-distance API and CLI](code_distance.md) · [Fixed-class minima](coset_minima.md).
 
 ## Independent physical comparison

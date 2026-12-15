@@ -1,5 +1,7 @@
 # Measuring cyclic proof composition
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Cyclic quotients](README.md)
+
 The [proof workflow](workflows.md) independently checked a distance interval of `[4,8]` for A3. The chart itself supplied `[1,16]`. The first imported proof excluded weights one through three and the second provided a weight-eight logical. The resulting lower bound leaves weights four through seven open. The [published value](validation.md) was not an input to either proof.
 
 ## Method

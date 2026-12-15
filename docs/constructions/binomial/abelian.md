@@ -1,5 +1,7 @@
 # Distances of binomial codes on finite abelian groups
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Binomial codes](README.md)
+
 A scalar binary lift with two monomials in each seed admits a compact distance certificate over a product of cyclic groups. For example, the axis steps on `Z₄ × Z₆` define a 48-qubit code with two logical qubits and distance four. Replacing the steps by `(2,0)` and `(0,3)` on the same sites gives six components, 12 logical qubits and distance two. The calculation depends on the subgroup generated jointly by the two steps. These scalar lifts belong to the two-block group algebra construction. [Lin and Pryadko](https://arxiv.org/abs/2306.16400) · [Product-group derivation](../../../report/sections/abelian_binomials.tex).
 
 Let `G` have order `N` and let `P,Q` be the differences of the canonically ordered exponents in the two supports. Write `H=⟨P,Q⟩` and `c=[G:H]`. Each of the `c` cosets carries a square torus, whose period lattice consists of integer pairs `(u,v)` satisfying `uP+vQ=0` in every cyclic factor. The physical code has `2N` qubits, rank `N−c` in each check sector, and `2c` logical qubits. Both sector distances are the length of the shortest nonzero lattice period in the Manhattan norm.

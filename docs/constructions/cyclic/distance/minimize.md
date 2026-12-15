@@ -1,5 +1,7 @@
 # Minimum weight within a cyclic logical class
 
+[Documentation](../../../README.md) / [Constructions](../../README.md) / [Cyclic quotients](../README.md) / [Distance](README.md)
+
 `cyclic-quotient minimize` searches the stabilizer translates of one specified X or Z logical. The source, sector and two quotient coordinates identify the class. On the 62-qubit example below, the canonical Z representative of `[0x1,0x0]` weighs 62. The least attainable weight in that class is 14. [Construction input](../../../../examples/constructions/short_span_31.json) · [Polynomial logical coordinates](../coordinates.md).
 
 ```sh

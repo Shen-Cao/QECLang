@@ -1,5 +1,7 @@
 # Automatic distance analysis of a cyclic lift
 
+[Documentation](../../../README.md) / [Constructions](../../README.md) / [Cyclic quotients](../README.md) / [Distance](README.md)
+
 The cyclic portfolio builds and executes a proof program for a scalar binary cyclic lift. Its evidence can include polynomial identities, low-weight exclusions, chart representatives, orbit minima, spatially restricted logical searches and complete branch exclusions. The automatic policy established `[[126,28,8]]` on the [A2 manifest](../../../../examples/constructions/generalized_bicycle_a2.json).
 
 ## Reproduce A2

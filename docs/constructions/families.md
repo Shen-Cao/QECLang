@@ -1,5 +1,7 @@
 # Structured construction records and cyclic families
 
+[Documentation](../README.md) / [Constructions](README.md)
+
 A finite code record stores checks. A construction record instead stores the algebraic seeds and their interpretation, so the instance can be regenerated without storing its expanded matrices. A family manifest keeps Laurent exponents independent of the lift order. These are data-only descriptions, not executable Python expressions.
 
 ## Finite construction contract

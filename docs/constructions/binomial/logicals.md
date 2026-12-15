@@ -1,5 +1,7 @@
 # Minimum physical logicals and conjugates for cyclic binomial codes
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Binomial codes](README.md)
+
 The structural distance certificate can be turned into a Pauli operator on the original physical qubits. Choose an X or Z sector and a connected component. The producer emits a logical of weight equal to the verified sector distance and an opposite-sector conjugate of minimum weight among all operators that anticommute with that chosen logical. A conjugate can be much heavier than the primary. One 204-qubit example has a weight-three logical whose lightest conjugate weighs 51. [Exact distance certificate](distance.md) · [Physical and lattice derivation](../../../report/sections/binomial_logicals.tex).
 
 ## Representation and replay

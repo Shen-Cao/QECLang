@@ -1,5 +1,7 @@
 # Reusing a checked binomial source across residuals
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Binomial codes](README.md)
+
 A batch fixes one construction, one distance certificate and one ordered list of error/correction pairs. The producer checks the certificate and prepares the coordinate section once. The independent reader prepares its own physical graph analysis once. Each classifies the supplied shots with fresh per-shot state. The compact receipt stores the source evidence once.
 
 ```sh

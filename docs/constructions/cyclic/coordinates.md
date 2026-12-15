@@ -1,5 +1,7 @@
 # Logical coordinates for scalar cyclic lifts
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Cyclic quotients](README.md)
+
 The `cyclic-quotient` commands accept arbitrary binary polynomial support lists in two scalar seeds over one cyclic group. Both sectors get a checked pair of polynomial coordinates for each closed physical error. A zero pair identifies a stabilizer. A nonzero pair identifies a logical class and can be synthesized as a physical operator with an explicit anticommuting partner. The calculation also gives both check ranks and the number of encoded qubits. [Derivation and physical row conventions](../../../report/sections/cyclic_quotient.tex).
 
 ## Check a construction and a residual

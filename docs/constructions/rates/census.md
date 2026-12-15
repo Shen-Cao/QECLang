@@ -1,5 +1,7 @@
 # Counting sparse cyclic lifts by logical dimension
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Rate constraints](README.md)
+
 A [fixed divisor](../domains/indexing.md) guarantees a dimension floor but can miss other codes of the same rate. A rate specification instead fixes the cyclic order L, the two seed weights and a minimum logical dimension. The census returns the complete distribution of k, the eligible population and a list of divisor domains covering it.
 
 ## Reproduce the order-24 example

@@ -1,5 +1,7 @@
 # Physical validation of cyclic quotient coordinates
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Cyclic quotients](README.md)
+
 For all 340 ordered pairs of binary scalar seeds at cyclic orders 1–4, the sector charts agreed with literal CSS rows, binary rank, stabilizer membership and physical reconstruction on every one-sector input. This includes zero seeds, monomials, codes with no logical qubits, and rings with repeated factors. All 1,896 nonzero coordinate requests in this census produced a syndrome-free physical operator and an opposite-sector partner with odd overlap. [Coordinate API and CLI](coordinates.md) · [Derivation](../../../report/sections/cyclic_quotient.tex).
 
 ## Independent physical comparison

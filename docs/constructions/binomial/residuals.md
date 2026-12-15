@@ -1,5 +1,7 @@
 # Classifying decoder residuals on binomial tori
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Binomial codes](README.md)
+
 Given a sparse Pauli error and an optional correction, QECLang computes the residual's weight, its syndrome in the original check order, and its logical class on each occupied torus component. This distinguishes a correction that restores the encoded state from one that matches the syndrome and leaves a logical operator. For example, on the 48-qubit rectangle, Z on sites 0, 6, 12 and 18 has zero syndrome and wraps once around the first torus direction. Using the same Pauli as correction gives the empty residual. [Component and site conventions](product_logicals.md) · [Residual derivation](../../../report/sections/binomial/residuals.tex).
 
 ```sh

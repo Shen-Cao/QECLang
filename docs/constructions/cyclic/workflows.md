@@ -1,5 +1,7 @@
 # Composing symbolic cyclic proofs
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Cyclic quotients](README.md)
+
 One program can combine a logical upper witness with a low-weight exclusion, verify a logical-orbit calculation, and carry the resulting bounds to a direct sum. Neither execution nor independent inspection needs expanded matrices. The program includes its proof inputs, so another reader can check the result without the original producer files.
 
 ## Check an exact distance and reuse it

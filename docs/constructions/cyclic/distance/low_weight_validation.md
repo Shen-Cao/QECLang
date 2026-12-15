@@ -1,5 +1,7 @@
 # Checking cyclic exclusions against physical supports
 
+[Documentation](../../../README.md) / [Constructions](../../README.md) / [Cyclic quotients](../README.md) / [Distance](README.md)
+
 The [symbolic low-weight calculation](low_weight.md) gave the correct lower endpoint on every ordered pair of binary scalar supports at orders one through six. It also excluded logicals through weight three for all six published generalized bicycle constructions in the [quotient study](../validation.md). The calculation uses a polynomial chart and translated support patterns. It never visits the logical-class orbits.
 
 ## Physical oracle

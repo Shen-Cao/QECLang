@@ -1,5 +1,7 @@
 # Matched measurements of prepared residual classification
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Binomial codes](README.md)
+
 The one-shot classifier checks the construction's distance certificate and builds a coordinate section for every error/correction pair. The prepared producer and independent Euler reader can each do this once for an ordered series of jobs. The batch format also records an identity for each job and binds the complete expected workload. This experiment measures all three paths on identical inputs and checks the same syndromes, physical weights, classifications and component bits. [Source preparation and receipt format](residual_batches.md) · [One-shot physical validation](residuals.md).
 
 ## Fixed workloads

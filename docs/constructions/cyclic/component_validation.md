@@ -1,5 +1,7 @@
 # Validating cyclic component reductions
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Cyclic quotients](README.md)
+
 The four-copy example has 120 physical qubits, 16 logical qubits and distance three. One checked orbit calculation on its 30-qubit component determines the ranks and distance for all four copies. With the same search ceilings, direct orbit analysis on the 120-qubit parent returned `[1,11]`. [Example construction](../../../examples/constructions/four_shifted_copies.json) · [Derivation of the label maps](../../../report/sections/cyclic_quotient/components.tex).
 
 ## Exhaustive ordered inputs

@@ -1,5 +1,7 @@
 # Exact distance from two cyclic binomials
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Binomial codes](README.md)
+
 A scalar binary cyclic lifted product with exactly two nonzero terms in each seed admits a compact certificate for both CSS sector distances. For the 17 normalized constructions in the live search at orders 17 and 19, the structural calculation certifies every distance. The general depth-three assessment certified nine exact values and left eight intervals open. Both approaches agree with independent physical-support enumeration. [Search cohort](../../experiments/search/feedback.md) · [Derivation of the structural certificate](../../../report/sections/binomial_distance.tex).
 
 ## Certificate and conventions

@@ -1,5 +1,7 @@
 # Validating the maximum-distance certificate
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Divisor domains](README.md)
+
 The [optimizer](optimum.md) obtained two checked certificates for a maximum of eight over the [A3 divisor domain](../../../examples/domains/a3_divisor.json). One starts from a published position. The other uses bounded sampling with no index supplied. The specification itself was chosen from the published example, so this is a test of search within a known domain.
 
 ## Automatic and indexed results

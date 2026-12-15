@@ -1,5 +1,7 @@
 # Screening a domain for a distance target
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Divisor domains](README.md)
+
 A single short polynomial word can rule out a distance target on **every positive-dimensional member** of a [cyclic divisor domain](indexing.md). This check does not enumerate the support pairs, construct an index or require that the domain contain a code. Use the population check separately to establish nonemptiness.
 
 ## Reject a target before generating candidates

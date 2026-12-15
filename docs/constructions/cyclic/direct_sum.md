@@ -1,5 +1,7 @@
 # Analyze one copy of a repeated cyclic construction
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Cyclic quotients](README.md)
+
 For a scalar binary cyclic lift, `cyclic-components factor` identifies identical summands from the seed exponents. If there are `copies` summands, the two check ranks and the number of logical qubits multiply by `copies`. A finite X, Z or full Pauli distance equals the corresponding component distance. The certificate records enough information to locate each original data qubit and check row. [Derivation](../../../report/sections/cyclic_quotient/components.tex).
 
 ## A 120-qubit example

@@ -1,5 +1,7 @@
 # A complete census of the anchored A2 domain
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Divisor domains](README.md)
+
 For cyclic order 63, both weights five, anchor zero and divisor `0x7c39`, the [affine cover](coverage.md) certified the distances of all 900 ordered presentations. Each has 126 physical qubits, 28 logical qubits and checks of weight ten. The best distance is eight. This result concerns the specified support domain. It does not compare every generalized bicycle construction with the same n and k.
 
 | Distance | First member indices of verified groups | Positions per group | Positions |

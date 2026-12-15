@@ -1,5 +1,7 @@
 # Comparing distance policies on six generalized bicycle codes
 
+[Documentation](../../../README.md) / [Constructions](../../README.md) / [Cyclic quotients](../README.md) / [Distance](README.md)
+
 The [cyclic portfolio](portfolio.md) independently verified distances 8, 8, 9 and 15 for A2, A3, A4 and A6. A1 and A5 remained open. A policy starting physical search immediately after chart construction reached the same endpoints on all six inputs. The cost of obtaining those endpoints depended on the search schedule.
 
 ## Experiment

@@ -1,5 +1,7 @@
 # Screening a rate requirement for a distance target
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Rate constraints](README.md)
+
 The [dimension census](census.md) lists overlapping divisor domains. A single invertible substitution on both seed polynomials can sometimes carry an entire domain to another. The screen verifies these bijections, computes a common distance ceiling on one representative of each group, and counts the pairs still open for a requested target.
 
 ## Run and inspect

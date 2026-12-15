@@ -1,5 +1,7 @@
 # Validating cyclic divisor domains
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Divisor domains](README.md)
+
 The index and independent counting procedure recovered the order and populations of 1,618 small specifications and the positions of six published lifts. The [construction rule](indexing.md) sets a logical dimension floor. In 2,654 of the 9,611 small indexed pairs, the measured dimension exceeded that floor.
 
 ## Exhaustive small domains

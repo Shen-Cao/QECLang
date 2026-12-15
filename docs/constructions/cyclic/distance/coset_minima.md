@@ -1,5 +1,7 @@
 # Physical validation of cyclic coset minima
 
+[Documentation](../../../README.md) / [Constructions](../../README.md) / [Cyclic quotients](../README.md) / [Distance](README.md)
+
 On the 510-qubit short-span example, the three nonzero X classes have minimum weights 102, 103 and 5. The Z minima are 102, 5 and 103. The code distance is therefore five. Computing only the first class would give an accurate class minimum and a very loose upper bound on code distance. The campaign covers all classes on this family and validates the minimum of each specified stabilizer coset. [API and CLI example](minimize.md) · [Trellis derivation](../../../../report/sections/cyclic_coset_minimum.tex).
 
 ## Reference and budgets

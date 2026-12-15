@@ -1,5 +1,7 @@
 # Fixed-weight dimension census
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Rate constraints](README.md)
+
 The [order-63 case](../../../examples/rates/order_63.json) has 126 physical qubits, 63 checks in each sector and five terms in each seed. The prescribed rate floor is 28/126. Across all possible supports there are 49,404,690,149,409 ordered pairs. The census examined 557,845 anchored single supports, using the same histogram for both seeds. It combined 146 exact single-support gcd groups in 21,316 ordered products.
 
 ## Eligible dimensions

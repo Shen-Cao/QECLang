@@ -1,5 +1,7 @@
 # Certifying a distance distribution by affine coverage
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Divisor domains](README.md)
+
 The [single-member proof](optimum.md) for the A2 domain gives a maximum interval of `[8,22]`. The following calculation closes that gap. It verifies that the maximum is **eight** and that 150 of the 900 ordered seed pairs attain it. It needs 12 distance assessments.
 
 ## Build, reuse and check a cover

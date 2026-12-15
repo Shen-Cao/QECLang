@@ -1,5 +1,7 @@
 # Constructing sparse cyclic lifts with a dimension floor
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Divisor domains](README.md)
+
 A [domain specification](../../../examples/domains/a2_divisor.json) fixes a cyclic order, two support sizes, a common polynomial divisor and an anchor convention. It describes a finite set of ordered seed pairs. Every member has at least twice the divisor degree in logical qubits. An individual member can have more. The domain can also be empty.
 
 To rule out a distance target before indexing any support pairs, try the [domain ceiling](distance.md).

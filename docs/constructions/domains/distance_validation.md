@@ -1,5 +1,7 @@
 # Checking domain-wide distance ceilings
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Divisor domains](README.md)
+
 For a target of at least four, the [conditional bound](distance.md) ruled out 288 of the 388 small domains containing a positive-dimensional member. The experiment computed the true distance of every such member in the census. No bound excluded an attainable distance.
 
 ## Population and physical checks

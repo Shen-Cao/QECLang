@@ -1,5 +1,7 @@
 # Symbolic distance bounds through weight three
 
+[Documentation](../../../README.md) / [Constructions](../../README.md) / [Cyclic quotients](../README.md) / [Distance](README.md)
+
 The 126-qubit A2 example has 28 logical qubits. Its [orbit calculation](orbit_distance.md) covered 252 of the 268,435,455 nonzero Z classes under the recorded limits. Checking low-weight syndrome columns directly from the cyclic seeds gives a lower bound of four without visiting any logical-class orbits or constructing binary matrices. The [polynomial chart](../coordinates.md) also supplies a weight-20 logical, yielding the interval `[4,20]`.
 
 ## Produce and inspect a bound

@@ -1,5 +1,7 @@
 # Physical logical operators on product-group components
 
+[Documentation](../../README.md) / [Constructions](../README.md) / [Binomial codes](README.md)
+
 For a scalar binary two-binomial lift over a product of cyclic groups, a structural distance certificate can now yield a minimum logical on a selected component and the lightest conjugate of that particular logical. On `Z₄ × Z₆` with steps along the coordinate axes, the X logical has weight four and its minimum Z conjugate has weight six. Both supports use the original site order and can be exported as an ordinary CSS witness. [Product-group distance](abelian.md) · [Coordinate and path derivation](../../../report/sections/abelian_binomials.tex).
 
 ## Component and physical coordinates
