@@ -29,7 +29,7 @@ assert received["inspection"]["status"] == "checked"
 
 `retrieve(store, key, *, limits=ArchiveLimits(), allow_prefix=False, expected_program=None)` checks fetched byte type, size, content identity, canonical bundle schema, program validity, and scientific evidence again. It returns `bundle_id`, the decoded `program`, the reported `run`, and a new `inspection`. The optional `expected_program` pins the program's separate fingerprint when the reader already knows which program is intended.
 
-The inspector checks only its supported relations and finite-instance claims, such as logical upper witnesses and supported symbolic rank certificates. Its `unverified` fields remain important. Publication does not upgrade distance lower bounds, distance exactness, producer assurance, candidate counts, historical ledger usage, or runtime provenance into independently checked facts. See [workflow contracts](../programs.md).
+The inspector checks only its supported relations and finite-instance claims, such as logical upper witnesses and supported symbolic rank certificates. Its `unverified` fields remain important. Publication does not upgrade distance lower bounds, distance exactness, producer assurance, candidate counts, historical ledger usage, or runtime provenance into independently checked facts. See [run inspection](../execution.md#independent-inspection-of-saved-evidence).
 
 ## Bundle bytes and identities
 

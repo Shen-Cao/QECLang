@@ -75,7 +75,7 @@ before the experiment and releases no claims.
 qeclang run "$program" --inspect output/memory-run.json --max-memory-total-nodes 511
 ```
 
-For [archive](programs.md) publication and retrieval the equivalent
+For [archive](archive/archive.md) publication and retrieval the equivalent
 allowance is `--max-reader-memory-total-nodes`. The archive reader
 inspects again under its own limits. For a local SQLite example use
 
