@@ -1,5 +1,7 @@
 # Auditing saved cyclic-study claims
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Search](README.md)
+
 `audit_trial` reconstructs one saved scalar cyclic proposal, checks its lowering to a positive CSS presentation, prepares fresh rank/distance evidence, and compares that evidence with the saved evaluation. It opens the study read-only. It does not revise proposals, cached evaluations, Pareto objectives, or historical provenance.
 
 To create the example database, run the [finite campaign](#predeclared-finite-campaign)

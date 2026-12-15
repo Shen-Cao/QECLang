@@ -1,5 +1,7 @@
 # Feeding checked distance comparisons back into cyclic search
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Search](README.md)
+
 On four held-out mutation streams, refining tied parents changed none of the 48 proposals and none of the final incumbents. Both policies selected representatives of distance five in all four streams. Refinement improved the checked lower bound on three of those incumbents. On the earlier order-13 control, a strict promotion changed seven subsequent mutation proposals and improved the selected distance from four to five. [Original contender experiment](refinement.md).
 
 ## Search policy and fixed cohort

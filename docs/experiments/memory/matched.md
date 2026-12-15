@@ -1,5 +1,7 @@
 # Matched physical errors across CSS codes
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Memory](README.md)
+
 For fixed native policies, [`memory-pair`](receipts.md) also supplies a
 compact, replayable receipt that commits to every sector decision.
 

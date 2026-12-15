@@ -1,5 +1,7 @@
 # A portable check of the order-63 maximum
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Order 63](README.md)
+
 For binary scalar cyclic seeds of order 63 with five terms each and
 at least 28 logical qubits, the maximum distance is ten. A single orbit
 of 142,884 ordered support pairs attains it. Every pair outside this orbit

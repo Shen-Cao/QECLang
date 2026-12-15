@@ -1,5 +1,7 @@
 # Spending additional evidence work on a tied parent decision
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Search](README.md)
+
 The earlier two-term cyclic study selected parents by a certified distance lower bound. At order 13 its mutation arms kept trial 0 when trial 2 tied its lower bound of four. Independent literal support enumeration put their actual distances at four and five. This experiment asks whether additional checked evidence can establish the ordering the parent policy could use. [Original cohort and search budgets](checked.md).
 
 ## Fixed design

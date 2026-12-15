@@ -1,5 +1,7 @@
 # Resumable structured search
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Search](README.md)
+
 `qeclang.experiments.study` runs bounded searches over scalar cyclic
 `LiftedProduct` seeds. Both polynomials have the same fixed number of distinct
 monomials. Their exact structured descriptions are stored; fingerprints identify

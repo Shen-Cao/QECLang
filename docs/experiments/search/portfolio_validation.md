@@ -1,5 +1,7 @@
 # Comparing selection on four held-out mutation streams
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Search](README.md)
+
 The automatic portfolio selected a distance-nine code on one order-27 stream. The physical comparison selected distance eight there. Against the symbolic comparison the only strict gain occurred on a different stream, at order 25. Each policy tied the automatic result on the other three streams. These four observations establish specific changes in selection. They are too few to establish a general advantage.
 
 ## Fixed protocol

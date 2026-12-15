@@ -1,5 +1,7 @@
 # Verification of the order-63 maximum
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Order 63](README.md)
+
 The result concerns the [specified five-plus-five family](optimum.md). The [frozen experiment](../../../scripts/benchmark_rate_optimum.py) at `e70b416` on CPython 3.12.12 produced a complete mathematical receipt of 8,320,936 canonical JSON bytes. Its SHA-256 was `84c5b14a5869183e498d262e796b2143ddb0c7360dc6a118cbf5dc47e246b7d6`. Reproduction under a different runtime can change the bytes. Mathematical inspection checks the premises under fresh limits.
 
 ## Upper bound on the entire population

@@ -1,5 +1,7 @@
 # Coverage pruning on archived BP stalls
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Order 63](README.md)
+
 The [coverage bound](../../decoding/branch.md#additional-coverage-bound)
 cut the number of sector searches reaching a 1,024-node limit from
 **1,030 to 179** on the [archived decoder study](branch_results.md).

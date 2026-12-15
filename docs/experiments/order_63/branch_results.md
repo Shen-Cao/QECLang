@@ -1,5 +1,7 @@
 # Bounded refinement reduced block failures on both 126-qubit codes
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Order 63](README.md)
+
 On fresh 5% depolarizing noise, a bounded search after BP stalls
 reduced block failure from **10.85% to 5.85%** on the [distance-ten
 code](optimum.md) and from **10.60% to 5.80%** on A2. Both reductions

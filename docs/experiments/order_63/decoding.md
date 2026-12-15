@@ -1,5 +1,7 @@
 # Decoder comparison at 126 physical qubits
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Order 63](README.md)
+
 The [distance-ten code](optimum.md) encodes 30 logical qubits. The
 [A2 presentation](../../constructions/cyclic/coordinates.md) encodes 28 and has
 [verified distance eight](../../constructions/cyclic/distance/portfolio_validation.md).

@@ -1,5 +1,7 @@
 # CSS memory circuits and detector models
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Memory](README.md)
+
 A code's parity checks do not specify a measurement circuit. The circuit layer adds an ordered extraction schedule, an explicit initialization/readout boundary, and a fault model. The initial memory builder is a sequential reference construction. It does not claim an arbitrary-input encoder, a fault-tolerant schedule, preservation of code distance, or a noise threshold.
 
 ## Native circuit contract

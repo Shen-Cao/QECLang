@@ -1,5 +1,7 @@
 # Replayable CSS memory comparisons
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Memory](README.md)
+
 Use `memory-pair` when a comparison needs a small, independently
 replayable result. Two ordered CSS presentations and an explicit
 experiment request determine the paired physical errors and both decoder

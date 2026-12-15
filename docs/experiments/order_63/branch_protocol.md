@@ -1,5 +1,7 @@
 # Testing bounded refinement on fresh errors
 
+[Documentation](../../README.md) / [Experiments](../README.md) / [Order 63](README.md)
+
 The question is whether the [branch policy](../../decoding/branch.md)
 changes whole-block recovery relative to BP with OSD0. Use the same
 two 126-qubit presentations and the same physical model as in the
