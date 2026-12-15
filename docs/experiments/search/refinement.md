@@ -51,7 +51,9 @@ Affine trials 0 and 9 yielded the same representative and consumed zero addition
 
 ## Reproduction
 
-To compare two trials in an existing checked study and verify the receipt on another machine, use the following commands. The example uses the fixed order-13 affine database described above.
+First run the [checked-study campaign](checked.md#controls-and-reproduction)
+to create the order-13 affine database. Compare trials 0 and 2, then check
+the receipt. The inspection command needs only the receipt.
 
 ```sh
 qeclang checked-study decide output/checked-studies/l13_mutate_affine.sqlite \

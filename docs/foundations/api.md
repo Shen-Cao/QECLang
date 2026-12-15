@@ -15,7 +15,8 @@ over GF(2). `matvec_bits` operates on binary sequences, avoiding large-integer
 bit access. `to_packed(max_bits=...)` is an explicit budgeted boundary before
 elimination. Optional SciPy interchange rejects nonbinary or floating entries.
 
-`CSSCode(hx, hz)` requires `hx @ hz.T == 0`. All listed X and Z generators have
+`CSSCode(hx, hz)` requires equal column counts and a zero product over GF(2).
+Test the product with `(hx @ hz.T).is_zero`. All listed X and Z generators have
 positive signs. Redundant and zero checks are allowed and retained, so syndrome
 lengths refer to the supplied presentation. The chain convention is
 `C2 --hz.T--> C1 --hx--> C0`. Here `C1` is the ordered physical qubit space.
@@ -76,7 +77,8 @@ preserves abstract homology, and need not preserve physical weight or code size.
 These are algebraic representatives, not guaranteed minimum-weight logicals.
 General stabilizer frames are similarly paired using the symplectic product.
 
-`css_distance(code, "x"|"z", max_weight=..., max_candidates=...)` reports:
+`css_distance(code, sector, max_weight=..., max_candidates=...)` accepts
+`sector="x"` or `sector="z"` and returns a `DistanceResult`.
 
 - `lower_bound`: rigorous bound from fully searched weight layers.
 - `upper_bound`, `witness`: an explicitly checked nontrivial logical.
@@ -89,6 +91,12 @@ an empty set; finite bounds and witness are `None`. This convention avoids
 conflating logical distance with the minimum weight of a stabilizer state.
 Initial quotient representatives can certify distance 1 without enumeration.
 Candidate budgets exclude polynomial-time basis construction.
+
+The CLI command `qeclang distance` reports separate `x` and `z` objects for
+CSS codes. The Python `.distance` property is absent from JSON. For an
+`exact` result, use the common value of `lower_bound` and `upper_bound`.
+The [portfolio](../analysis/distance/portfolio.md) uses `bounded` for a
+remaining gap. A `basis_budget_exhausted` result has no bounds or witness.
 
 `stabilizer_distance` enumerates physical Pauli weight, so Y counts as one
 site. `subsystem_distance(kind="dressed")` searches `S-perp / G`, and
@@ -108,12 +116,13 @@ refer to supplied generators. Tanner cycles are presentation dependent.
 
 ## Decoding and experiments
 
-`qeclang.analysis.region.find_region_logical(code, sector, sites)` searches
+`qeclang.analysis.region.find_region_logical(code, sector, region)` searches
 for a logical operator inside a named physical region. A verified witness
 gives an upper bound on the global sector distance. A completed regional
 minimum concerns only the supplied sites. The same calculation accepts
 data-only inputs via `qeclang region CODE.json SITES.json --sector x`.
 
+Import `assess_css` and `AssessmentLimits` from `qeclang.experiments.assessment`.
 `assess_css(code, upper_witnesses={'x': x_record, 'z': z_record})` verifies
 the supplied logical certificates and skips logical-basis preparation. One
 supplied sector can establish a sector interval. Two sector premises are

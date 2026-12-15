@@ -17,7 +17,7 @@ There is no intrinsic number of implementation classes that mathematics requires
 | CSS/chain | Based spaces and two binary boundary matrices | Consecutive boundaries compose to zero | Packed CSS/chains and validated sparse CSS |
 | Pauli subsystem | Gauge row space; chosen center sector when a concrete embedding is needed | Center, gauge rank and logical quotient | Gauge module with explicit or chosen signed center sector |
 | Bosonic/continuous-variable | Modes, operator/lattice description, energy/analytic domain | Normalizability and operator-domain or approximation assumptions | Planned |
-| Dynamical/instrument | Ordered preparations, measurements, feedforward, boundaries, logical transport | Temporal consistency and declared noise semantics | Planned |
+| Dynamical/instrument | Ordered preparations, measurements, feedforward, boundaries, logical transport | Temporal consistency and declared noise semantics | Sequential CSS memory circuits only. General instruments remain planned. |
 
 The binary CSS constructor fixes all listed pure-X and pure-Z checks to their positive eigenspaces. Its two matrices and their explicit shapes determine the finite code. Signed CSS sectors could be added later. For qLDPC **families**, also specify the family parameter, construction rule, and bounds on both check weight and checks per qubit, uniformly in blocklength. Small density of one finite matrix is not an asymptotic LDPC certificate.
 
@@ -40,7 +40,7 @@ flowchart TD
     D --> G
 ```
 
-The chain/CSS conversions, CSS-to-stabilizer conversion, and guarded numerical stabilizer-to-isometry lowering are implemented. The abelian group-algebra layer lowers to binary operators. The full provenance-bearing expression graph and temporal compilation remain planned. Schedule synthesis also needs ancillas, gate choices, ordering, and a fault model; it is not uniquely determined by the code.
+The chain/CSS conversions, CSS-to-stabilizer conversion, and guarded numerical stabilizer-to-isometry lowering are implemented. The abelian group-algebra layer lowers to binary operators. [Typed workflows](../workflows/programs.md) track the inputs, outputs and evidence of supported operations. [CSS memory circuits](../experiments/memory/circuits.md) use a specific extraction schedule and optional Stim compilation. General schedule synthesis still requires choices about ancillas, gates, ordering and faults.
 
 | Transformation | Preserved | Cost or information lost |
 |---|---|---|
@@ -61,7 +61,9 @@ Finite lifted-product records and cyclic Laurent-family manifests now preserve r
 
 ## Technology decision
 
-Start with an inspectable Python library and exact binary arithmetic. Packed integer rows implement XOR, parity, and elimination without floating-point rank errors. They are a compact reference backend with machine-word parallelism, not a claim of optimal large sparse linear algebra. Sparse input can become dense during elimination; transposition and Kronecker expansion can dominate memory. Performance work must measure that boundary. `SparseBinaryMatrix` separately stores sorted support rows with O(rows + nonzeros) index storage; COO duplicate entries cancel over GF(2). Sparse syndrome products and decoder adjacency use this representation directly. General sparse matrices still require an explicit exact-analysis backend; sparse storage alone is not a sparse-rank algorithm. Structured cyclic and odd-abelian ring matrices additionally have exact algebraic rank backends that avoid full binary expansion. Mixed-order abelian analysis retains regular two-primary components; those are full size for pure two-groups. Construction analysis and CLI select each backend explicitly. Mixed-order abelian analysis retains bounded regular components for the power-of-two subgroup; a pure 2-group still requires a full-size component.
+The Python library uses packed integer rows for exact XOR, parity and elimination. Sparse input can become dense during elimination, and transposition and Kronecker expansion can dominate memory. `SparseBinaryMatrix` stores sorted support rows with O(rows + nonzeros) index storage. COO duplicate entries cancel over GF(2). Sparse syndrome products and decoder adjacency use this representation directly.
+
+General sparse matrices require an explicit rank backend. [Structured rank methods](../analysis/evidence.md#structured-parameters) exploit cyclic or abelian symmetry to avoid full binary expansion. Mixed-order abelian analysis retains regular components for the power-of-two subgroup. A pure 2-group still requires a full-size component.
 
 The implemented symbolic layer retains sparse monomial support for the GF(2) group algebra of finite products of cyclic groups, with exact addition, multiplication, involution, ring matrices, block/Kronecker operations, and guarded regular-representation expansion. The commutative lifted product shares one group coordinate across the factors. Typed construction/family manifests cover those implemented forms; a general construction-expression DAG remains future work. Noncommutative rings need explicit left/right module actions and an involution; ordinary commutative polynomial multiplication is insufficient for general lifted products.
 
@@ -69,15 +71,15 @@ The implemented symbolic layer retains sparse monomial support for the GF(2) gro
 |---|---|---|
 | Python + sparse/packed GF(2) | Core | Exact support and packed backends with explicit conversion; suitable reference oracle |
 | NumPy/SciPy/CVXPY | Optional numerical analysis | Finite channels, sparse interchange, MILP and fixed-encoder recovery SDP; ordinary floating rank is not binary rank |
-| SageMath/GAP | Optional symbolic adapter | Finite fields, groups, modules, polynomial quotients; avoid a mandatory heavyweight runtime |
+| SageMath/GAP | Proposed symbolic adapter | Finite fields, groups, modules and polynomial quotients |
 | Rust/C++ with packed sparse/dense kernels | Profile-driven extension | Accelerate elimination and batches without changing semantics |
 | MLIR/custom compiler | Defer | Introduce only after rewrite rules, target kernels, and measured bottlenecks stabilize |
 | GPU DSL | Later backend for batches | Useful for suitable kernels; does not remove exponential distance-search complexity |
-| Lean | Implemented small checker | CSS syndrome/nonmembership soundness and concrete witness replay; broader proof coverage remains separate |
+| Lean | Implemented checkers | CSS witnesses, finite weight exclusions, coverage bounds and binary minimum corrections |
 
 TileLang exposes tile-level programming and compiler passes; CUTLASS and DeepGEMM specialize high-performance GPU linear algebra. Their transferable lesson here is a narrow semantic contract with several implementations. Their numerical execution model is not directly a QEC construction language. [TileLang](https://tilelang.com/), [CUTLASS](https://docs.nvidia.com/cutlass/latest/), [DeepGEMM](https://github.com/deepseek-ai/DeepGEMM).
 
-SageMath integrates symbolic and numerical packages, including GAP. An adapter can exchange finite field and group presentations without making them the core serialization format. [SageMath](https://www.sagemath.org/). Lean checks the current CSS parity-witness theorem and concrete literal replays; Python parsing and translation remain outside that proof. [Lean documentation](https://lean-lang.org/learn/).
+[SageMath](https://www.sagemath.org/) integrates symbolic and numerical packages, including GAP. An adapter could exchange finite field and group presentations. [Lean](https://lean-lang.org/learn/) checks theorems and concrete literal replays. Python parsing and translation remain outside those proofs.
 
 There is no blanket zero-cost claim: object construction, validation, representation expansion, and backend conversion cost time and memory. The design target is to amortize these costs, expose them, and preserve enough structure to avoid unnecessary expansion.
 
@@ -85,7 +87,7 @@ There is no blanket zero-cost claim: object construction, validation, representa
 
 `SparseCSSCode` validates commutation from sparse incidences under an explicit work budget and exposes syndromes/locality without triggering rank analysis. Direct group-ring sparse lowering feeds this representation and sparse BP. `CSSLogicalFrame` separates the complete logical pairing information needed for simulation from its expensive production. A portable frame record includes exact rank certificates establishing the logical count plus paired, commuting logical representatives. Import verifies those identities against sparse source rows without elimination or full source lowering; producer-side packed analysis remains explicit.
 
-Generic binary rank certificates use `A=UV`, `WU=I`, and `VZ=I`. Logical certificates use zero syndrome and an odd pairing with a separating dual. These are independently checked exact Python evidence; only the CSS parity/zero-syndrome portion currently has a Lean theorem. Polynomial operation traces provide a different replay contract. None of these certificates asserts optimal logical weight, code novelty, or equivalence classification. See [evidence](../analysis/evidence.md), [formal scope](../workflows/formal/parity.md), and [family contracts](../constructions/families.md).
+Generic binary rank certificates use `A=UV`, `WU=I`, and `VZ=I`. Logical certificates use zero syndrome and an odd pairing with a separating dual. Python checks both kinds of [evidence](../analysis/evidence.md). The [Lean parity checker](../workflows/formal/parity.md) proves CSS nonmembership and zero syndrome for the supplied literals. Binary rank certificates and polynomial rank traces have separate Python verifiers. A logical witness alone establishes an upper bound. See also [family contracts](../constructions/families.md).
 
 SQLite studies persist deterministic random/mutation proposals, typed seeds, bounded evaluations, provenance, and conservative Pareto objectives. They provide restartable experiments over a restricted scalar cyclic domain; they are not a general compiler or autonomous theorem prover. Their cache is keyed by construction/evaluation semantics, not by physical-code equivalence. [Study contracts](../experiments/search/studies.md) specify the transactional and computational limits.
 

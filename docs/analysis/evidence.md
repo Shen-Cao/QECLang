@@ -57,15 +57,25 @@ arbitrary solver output or authorize unsupported evidence kinds.
 
 ## Structured parameters
 
-`analysis.structured.analyze_lifted` uses an explicitly selected backend:
-`crt` for odd cyclic field decomposition, or `packed` for guarded expansion.
-Results distinguish `exact`, `unsupported`, and `budget_exhausted`, and carry a
-construction fingerprint. No automatic backend substitution occurs. CRT rank
-results carry irreducible factors, component ranks, assumptions, and arithmetic
-work counts. Factorization is independently rechecked; component ranks are
-currently recomputed by exact elimination rather than carrying standalone
-field-rank certificates.
+`qeclang.analysis.structured.analyze_lifted`, `qeclang construction` and
+`qeclang family` use the selected backend without automatic fallback.
+Results carry the construction fingerprint and a status of `exact`,
+`unsupported` or `budget_exhausted`. Only `exact` supplies the two ranks and `k`.
 
-Bounds on polynomial steps, degree, entries and packed payload are distinct.
-They are deterministic resource proxies, not wall-clock or total-memory
-promises. Unsupported even or multicyclic rings are never treated as fields.
+| Backend | Supported group | Rank calculation |
+|---|---|---|
+| `crt` (default) | One odd cyclic factor | Irreducible factors and field ranks |
+| `polynomial` | One cyclic factor, including even orders | Polynomial diagonalization with optional replay traces |
+| `abelian` | Product of odd cyclic factors | Character orbits and field ranks |
+| `mixed-abelian` | Any finite product of cyclic factors | Character orbits with regular power-of-two components |
+| `packed` | Any supported lift within expansion limits | Binary expansion and exact elimination |
+
+Only `polynomial` supports `record_operations=True` or the CLI flag
+`--certificate-trace`. [Workflow inspection](../workflows/lifted.md#check-a-symbolic-rank-trace)
+can replay those operations. CRT rechecks the factorization, but its component
+ranks still rely on elimination. A rank report alone supplies no field-rank certificate.
+
+Both symbolic ranks share `max_steps` and, for polynomial diagonalization,
+`max_operations`. Packed elimination uses `max_sites` and `max_bits` for
+expansion and reports `steps=None`. These limits do not bound elapsed time
+or total process memory.

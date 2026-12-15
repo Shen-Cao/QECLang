@@ -7,8 +7,10 @@ descriptions, not equivalence classes of codes. No optimality or asymptotic code
 family claim follows from sampling these finite instances.
 
 ```python
-from qeclang.experiments.study import StudyConfig, run_study, read_study
+from pathlib import Path
+from qeclang.experiments.study import StudyConfig, run_study
 
+Path("output").mkdir(exist_ok=True)
 config = StudyConfig(lift=15, terms=3, seed=17, strategy="mutate",
                      restart_interval=10, backend="crt", max_weight=2,
                      max_candidates=100_000, max_distance_n=128)
@@ -17,11 +19,12 @@ summary = run_study("output/study.sqlite", config, target_trials=200)
 print(summary.trials, summary.unique_evaluations, len(summary.pareto))
 ```
 
-Create the output directory first. The target is a **total** trial count. Repeating
+The target is a **total** trial count. Repeating
 the same request performs no additional trials; a target below the completed
 count leaves completed work intact. `max_trials` caps the total. There is no
 network access, automatic publication, or execution of generated programs.
 
+Use `qeclang study-results output/study.sqlite` to read the saved summary.
 Use `qeclang study-audit DATABASE --trial N` to reassess a saved candidate in
 a read-only snapshot. It compares the stored ranks, logical dimension, and
 sector distances with checked evidence on the reconstructed presentation.
@@ -61,16 +64,18 @@ only within those exact semantics.
 
 ## Evidence and objectives
 
-Choose the parameter backend explicitly: `crt` supports odd cyclic lifts,
-`polynomial` also handles repeated-root/even lifts, and `packed` permits binary
-expansion. Unsupported rings and exhausted algebra budgets are recorded. There
-is no silent backend substitution.
+The study always proposes scalar cyclic seeds. For odd orders, `crt`
+(default) and `abelian` both apply. The `polynomial` and `mixed-abelian`
+backends also accept even orders. The `packed` backend expands binary checks.
+An unsupported order or exhausted budget leaves the parameters unavailable.
+See [backend limits and evidence](../../analysis/evidence.md#structured-parameters).
 
 The evaluator stores exact `n,k` when available, algebraic evidence, and exact
 locality statistics. Distance analysis runs only after successful parameter
-analysis and within `max_distance_n` and `max_bits`. Enumeration budgets apply
-separately to X and Z sectors. Each sector retains its own exact/weight-limit/
-budget-exhausted status, lower and upper bounds, and logical witness. An
+analysis for `k > 0` and within `max_distance_n`, `max_sites` and `max_bits`.
+Enumeration budgets apply separately to X and Z sectors. Each sector
+retains its own status (`exact`, `weight_limit` or `budget_exhausted`),
+lower and upper bounds, and logical witness. An
 independently checked dual-pairing certificate accompanies each upper-bound
 witness. These certificates establish upper bounds; excluded weight layers
 establish lower bounds.

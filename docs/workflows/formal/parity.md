@@ -2,7 +2,7 @@
 
 The Lean project proves a narrow statement needed by QEC logical-witness verification: if a binary vector `dual` has even parity against every supplied generator row and odd parity against a candidate, that candidate is outside the rows' GF(2) span.
 
-The CSS-sector wrapper additionally certifies zero syndrome against the opposite-sector rows. A quantum logical witness also needs a valid quantum-code interpretation and the appropriate quotient. The formal development does not prove that semantic bridge, the claimed physical weight, minimum distance, or a family-level distance theorem.
+The CSS-sector wrapper additionally certifies zero syndrome against the opposite-sector rows. Interpreting this result as a logical witness relies on a valid CSS code and the appropriate quotient. The parity checker alone leaves the physical weight and minimum distance unproved.
 
 ## Definitions and theorem chain
 
@@ -32,11 +32,20 @@ The Python certificate implementation uses integer bitsets; Lean uses explicit B
 
 ## Replay a Python witness in Lean
 
-After installing QECLang, run:
+With QECLang installed and the pinned Lean toolchain available, run these
+commands from the repository root. They export Steane's checks and find
+an X logical supported on the first three sites.
 
 ```sh
+mkdir -p results
+qeclang export --code steane results/code.json
+printf '[0,1,2]\n' > results/sites.json
+qeclang region results/code.json results/sites.json --sector x --emit-witness \
+  > results/logical-certificate.json
 python scripts/verify_lean_witness.py results/code.json results/logical-certificate.json
 ```
+
+Expect `status = lean_literal_verified`, `sector = x` and `python_checked_weight = 3`.
 
 The inputs use the existing `qeclang.code.v1` CSS schema and `qeclang.certificate.v1` logical-certificate schema. The script checks byte/dimension/work budgets before code construction or literal rendering, validates the source fingerprint and certificate using Python, then writes a temporary Lean source containing only validated natural-number and Boolean literals. Arbitrary names, comments, hexadecimal strings, or other user text are never inserted into Lean code. Both compiler invocations have timeouts; generated source is removed afterward.
 
@@ -61,3 +70,6 @@ their own implementation and validation boundary.
 
 The [half-support theorem and literal replay](exclusion.md) extend
 the formal development to finite CSS lower-bound evidence.
+Separate Lean checkers verify [coverage bounds](coverage.md),
+[minimum binary corrections](../../decoding/minimum/correction.md)
+and their [redundant-check extension](../../decoding/minimum/redundant.md).
