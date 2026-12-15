@@ -1,5 +1,7 @@
 # Excluding nontrivial weight-three CSS operators
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Distance](README.md)
+
 For weight three, the checker searches pairs of syndrome classes to identify which triples need explicit stabilizer membership evidence. These records use `qeclang.low_weight.v2`. Requests through weight one or two use the [v1 certificate format](low_weight.md).
 
 ## Complete triple reduction

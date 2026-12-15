@@ -1,8 +1,11 @@
 # Distance bounds and heuristic witnesses
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Distance](README.md)
+
 `css_logical_upper_bound` searches for low-weight logical operators of a packed
-CSS code. Its result contains a distance upper bound and an independently
-checkable `LogicalWitness`; it never asserts a lower bound or global minimum.
+CSS code. When it finds a word, it returns a distance upper bound and
+an independently checkable `LogicalWitness`. The heuristic alone cannot
+establish a lower bound or global minimum.
 
 ```python
 from qeclang.analysis.heuristic import css_logical_upper_bound
@@ -52,8 +55,8 @@ representatives are examined.
 | Seeded heuristic | Verified logical upper witness only |
 | Optional SciPy/HiGHS MILP | Verified logical upper witness; solver lower bound retained separately as numerical evidence |
 
-The result's rigorous lower bound is always enumeration's lower bound. Its upper
-bound is the smallest independently verified witness weight. A rejected MILP
+For a finite interval, enumeration supplies the rigorous lower bound. The
+upper bound is the smallest independently verified witness weight. A rejected MILP
 witness contributes no upper bound. `solver_lower_bound` is reported separately
 and never changes the rigorous lower bound or the exactness status, even when
 the solver labels a solution optimal. An inconsistency between rigorous lower
@@ -65,8 +68,10 @@ requires equality of the rigorous lower bound and verified upper bound.
 `status="bounded"` preserves the gap. Numerical solver optimality alone cannot
 close that gap. `distance` is populated only for `exact` results.
 
-For zero logical dimension, including the empty code, the result is
-`no_logicals`, with no finite or artificially favorable distance assigned.
+Check the status before reading the endpoints. If the basis workspace
+would exceed its limit, `basis_budget_exhausted` carries no bounds or
+witness. If the basis calculation establishes zero logical dimension,
+`no_logicals` means there is no finite logical distance.
 
 ## Resource limits
 

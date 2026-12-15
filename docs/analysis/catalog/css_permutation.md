@@ -1,5 +1,7 @@
 # Bounded search for a CSS qubit permutation
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Catalog](README.md)
+
 `find_css_permutation(source, target)` searches for a physical qubit permutation that makes the X row spaces equal and, separately, makes the Z row spaces equal. Generator order, dependencies, and zero rows may differ. Its scope is positive binary CSS presentations with fixed X/Z labels. It does not search local Clifford transformations, exchange sectors, classify general stabilizer or subsystem codes, or establish novelty.
 
 ```python

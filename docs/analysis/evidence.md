@@ -1,5 +1,7 @@
 # Exact analysis evidence
 
+[Documentation](../README.md) / [Analysis](README.md)
+
 `qeclang.analysis.certificates` separates producing a result from checking it.
 The checkers use GF(2) matrix identities or parity and never rerun elimination,
 distance enumeration, or a numerical optimizer. They establish finite-instance

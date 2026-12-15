@@ -1,5 +1,7 @@
 # Small reproducible CSS reference cases
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Catalog](README.md)
+
 `qeclang.catalog.references` contains fourteen fixed positive binary CSS recipes. They exercise construction, exact analysis, presentation matching, and interoperability on small instances. They are not a comprehensive code database, a representative sample of qLDPC performance, or a novelty oracle. The largest case has 18 physical qubits; the remaining cases have at most nine.
 
 ```python

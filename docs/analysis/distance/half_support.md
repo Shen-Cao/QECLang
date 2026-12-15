@@ -1,5 +1,7 @@
 # Half-support exclusion and toric distances five and six
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Distance](README.md)
+
 For `through >= 4`, low-weight exclusion uses `qeclang.low_weight.v3`. It retains the same source-bound membership/witness record structure, with a separate `b"qeclang.low_weight.v3\x00"` content-ID domain. The v1 and v2 criteria remain unchanged. The method applies to a binary CSS sector and can certify a bounded exclusion range; it is not a general efficient minimum-distance algorithm.
 
 ## Why splitting supports is sufficient

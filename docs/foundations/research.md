@@ -1,5 +1,7 @@
 # Mathematical model and research program
 
+[Documentation](../README.md) / [Foundations](README.md)
+
 ## Based chain complexes and CSS codes
 
 Fix binary matrices `Hx` of shape `mx × n` and `Hz` of shape `mz × n`, with `Hx Hzᵀ = 0`. The convention throughout this repository is

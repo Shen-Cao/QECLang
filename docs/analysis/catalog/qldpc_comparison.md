@@ -1,5 +1,7 @@
 # Bounded comparison with qldpc 0.4.1
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Catalog](README.md)
+
 The comparison completed on fourteen small positive binary CSS presentations.
 All fourteen matched physical length, X and Z check ranks, and logical dimension. All twelve cases
 with protected logicals matched both exact sector distances. The two `k=0`

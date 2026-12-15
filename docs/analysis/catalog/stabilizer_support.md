@@ -1,5 +1,7 @@
 # Testing inequivalence with stabilizer supports
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Catalog](README.md)
+
 The two [distance-eight optima](../../constructions/domains/optimum_validation.md) in the order-24 example have the same length, logical dimension and distance. They also have the same number of minimum-weight stabilizers. A difference in how those stabilizers overlap rules out any transformation between these codes by a product of single-qubit unitaries and a permutation of physical qubits.
 
 ## Reproduce the comparison

@@ -1,5 +1,7 @@
 # Finite-dimensional channels
 
+[Documentation](../../README.md) / [Foundations](../README.md) / [Channels](README.md)
+
 The optional `qeclang.semantic.channels` module supplies a numerical reference
 for noise and recovery maps beyond Pauli sampling. Install the `numeric` extra
 for NumPy. These dense tools have explicit size guards; they are intended for

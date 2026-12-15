@@ -1,5 +1,7 @@
 # Pinned qLDPC CSS interchange
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Catalog](README.md)
+
 `qeclang.interop.qldpc` exchanges raw positive binary CSS checks with
 [`qldpc==0.4.1`](https://pypi.org/project/qldpc/0.4.1/). Importing this adapter
 module does not import qLDPC, NumPy, or Galois. Actual conversions require the

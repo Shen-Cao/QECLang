@@ -1,5 +1,7 @@
 # Bounded audit of published bivariate bicycle codes
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Distance](README.md)
+
 The versioned recipes reproduce [Table 3 of Bravyi et al., arXiv:2308.07915v2](https://arxiv.org/html/2308.07915v2#S4.T3), published in [Nature 627 (2024)](https://doi.org/10.1038/s41586-024-07107-7). Literature parameters remain reports until independently checked. Here \(n\) counts code/data qubits; ancillary hardware, circuit distance, thresholds, and decoder performance are not being audited.
 
 | ID | Reported \([[n,k,d]]\) | \((\ell,m)\) | Paper A | Paper B |

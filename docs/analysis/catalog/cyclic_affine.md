@@ -1,5 +1,7 @@
 # Cyclic affine orbits and checked distance reuse
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Catalog](README.md)
+
 This operation normalizes a restricted orbit of scalar cyclic lifted-product seeds. It can eliminate repeated descriptions before analysis and provide explicit physical maps for reusing checked evidence. It does not classify arbitrary CSS codes or establish novelty.
 
 ## Declared action and physical equations

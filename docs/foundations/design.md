@@ -1,5 +1,7 @@
 # Representation and lowering design
 
+[Documentation](../README.md) / [Foundations](README.md)
+
 QECLang separates **code semantics**, **structured constructions**, **finite instances**, and **experiments**. A code does not determine its noise process, decoder, measurement circuit, or hardware layout. These should be composable objects with explicit compatibility checks.
 
 ## What defines a code?

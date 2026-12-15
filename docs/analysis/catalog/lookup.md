@@ -1,5 +1,7 @@
 # Comparing a candidate with fixed-coordinate references
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Catalog](README.md)
+
 `ReferenceIndex` builds a bounded in-memory index of positive binary CSS check
 presentations. `default_index()` uses the fixed [reference recipes](reference_cases.md).
 `qeclang catalog list` prints their expected parameters and provenance. The

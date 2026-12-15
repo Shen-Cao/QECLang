@@ -1,5 +1,7 @@
 # Independently checked exclusion through weight two
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Distance](README.md)
+
 A CSS sector has no nontrivial logical operator of weight at most two exactly when every zero-syndrome one-site or two-site vector belongs to that sector's stabilizer row space. Syndrome columns reduce this potentially quadratic set to at most one membership obligation per physical qubit. The reader checks explicit sums of generators; it does not rerun distance search or elimination.
 
 This page describes the unchanged v1 criterion. The [weight-three extension](low_weight_three.md) uses a separate v2 record and a quadratic class-pair reduction, with a reproducible 32-qubit toric example.

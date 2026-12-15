@@ -1,5 +1,7 @@
 # Fixed-encoding recovery optimization
 
+[Documentation](../../README.md) / [Foundations](../README.md) / [Channels](README.md)
+
 Install `qeclang[sdp]` to use NumPy, CVXPY and the open-source SCS solver. The
 core binary library does not import CVXPY. `optimize_recovery` is a dense
 small-system reference for a fixed encoding and a fixed channel, following

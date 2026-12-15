@@ -1,5 +1,7 @@
 # Sparse syndrome branching: fixed audit protocol
 
+[Documentation](../../README.md) / [Analysis](../README.md) / [Distance](README.md)
+
 The `syndrome_branch` method searches bounded supports using violated parity checks, rather than enumerating every support of a given weight. A zero-syndrome leaf is accepted as trivial only with an explicit stabilizer membership proof. Supplied site permutations must preserve both X/Z generator multisets before their orbits may reduce the root set. An incomplete traversal supplies no global exclusion claim.
 
 ## Protocol

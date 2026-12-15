@@ -1,5 +1,7 @@
 # Encoding channels with an explicit gauge preparation
 
+[Documentation](../../README.md) / [Foundations](../README.md) / [Channels](README.md)
+
 `IsometryCode` defines an embedding of logical⊗gauge into the physical space. It does not choose a state for the gauge subsystem. `prepare_encoding` makes that choice explicit and constructs a finite CPTP channel from logical inputs to physical outputs.
 
 For an isometry `V` with column index `logical_index * G + gauge_index`, and a gauge density matrix `σ`, the encoding channel is
