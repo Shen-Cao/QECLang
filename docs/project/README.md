@@ -1,5 +1,7 @@
 # Project status and development
 
+[Documentation](../README.md)
+
 QECLang is a binary-qubit research library. Start with the
 [finite results](results.md) to see what has been demonstrated. The
 [research roadmap](roadmap.md) separates open questions from those

@@ -1,5 +1,15 @@
 # API and interpretation conventions
 
+[Documentation](../README.md) / [Foundations](README.md)
+
+[Matrices and codes](#exact-representations) ·
+[Lowering](#structured-lowering) ·
+[Analysis results](#analysis-results) ·
+[Regions and bounds](#regions-and-assessed-bounds) ·
+[Decoding](#decoding-and-experiments) ·
+[Dense semantics](#dense-semantics) ·
+[Interchange](#interchange-and-reproducibility)
+
 ## Exact representations
 
 `BinaryMatrix(rows, ncols)` stores immutable nonnegative integer row masks.
@@ -92,7 +102,7 @@ conflating logical distance with the minimum weight of a stabilizer state.
 Initial quotient representatives can certify distance 1 without enumeration.
 Candidate budgets exclude polynomial-time basis construction.
 
-The CLI command `qeclang distance` reports separate `x` and `z` objects for
+The CLI command [`qeclang distance`](../start/README.md#find-the-distance) reports separate `x` and `z` objects for
 CSS codes. The Python `.distance` property is absent from JSON. For an
 `exact` result, use the common value of `lower_bound` and `upper_bound`.
 The [portfolio](../analysis/distance/portfolio.md) uses `bounded` for a
@@ -114,7 +124,7 @@ Erasure correctability assumes **known locations**, arbitrary errors within
 that region, and perfect operation outside it. Profile row weights and degrees
 refer to supplied generators. Tanner cycles are presentation dependent.
 
-## Decoding and experiments
+## Regions and assessed bounds
 
 `qeclang.analysis.region.find_region_logical(code, sector, region)` searches
 for a logical operator inside a named physical region. A verified witness
@@ -127,6 +137,18 @@ Import `assess_css` and `AssessmentLimits` from `qeclang.experiments.assessment`
 the supplied logical certificates and skips logical-basis preparation. One
 supplied sector can establish a sector interval. Two sector premises are
 required for the full Pauli interval. [Published bicycle examples](../analysis/distance/published_bicycle.md).
+
+Set `AssessmentLimits(exclusion_through=5)` or pass `--exclusion-through 5`
+to `study-audit` to request stronger lower bounds. For a requested maximum
+of four or more, assessment caps each search below its best checked upper
+witness. The attempt records give the weight and work allowance actually used.
+
+`AssessmentLimits(exclusion_method='syndrome_branch')` selects branching
+on violated sparse check rows. `qeclang assess` accepts a JSON list of
+physical site permutations with `--site-permutations`. The published
+bicycle audit derives its two cyclic translations with `--use-translations`.
+
+## Decoding and experiments
 
 `css_decode(code, sx, sz)` uses `sx=Hx*z`, `sz=Hz*x`. Its `.success` means both
 syndromes were matched. Use `css_logical_success` to check that a correction's
@@ -152,13 +174,16 @@ include separate decoder failures and undetected logical failures, and a
 Wilson confidence interval. Zero observed failures does not imply zero true
 failure probability. This is not a fault-tolerance threshold experiment.
 
+## Dense semantics
+
 `IsometryCode(physical_dimensions, isometry, gauge_dimension=1)` is an optional
 dense semantic reference. Columns are ordered `logical*gauge_dimension+gauge`.
 `check_correctable(errors)` checks the supplied error span with a numerical
 residual; the list need not form a trace-preserving channel. Include identity
 if the model contains no error. The result is tolerance dependent, not a proof
 of exact correction. Dense stabilizer lowering chooses an arbitrary logical
-basis and does not synthesize an encoder circuit.
+basis and does not synthesize an encoder circuit. See
+[channels and recovery](channels/README.md) for input and output conventions.
 
 ## Interchange and reproducibility
 
@@ -167,16 +192,6 @@ scalar cyclic proposal. Its `lowering` record binds the seed to the ordered
 checks. The `assessment` contains the independently checked code claims.
 `comparison` relates them to the original producer's ranks and sector
 intervals. [Study audit protocol](../experiments/search/audit.md).
-
-Set `AssessmentLimits(exclusion_through=5)` or pass `--exclusion-through 5`
-to `study-audit` to request stronger lower bounds. For a requested maximum
-of four or more, assessment caps each search below its best checked upper
-witness. The attempt records give the weight and work allowance actually used.
-
-`AssessmentLimits(exclusion_method='syndrome_branch')` selects branching
-on violated sparse check rows. `qeclang assess` accepts a JSON list of
-physical site permutations with `--site-permutations`. The published
-bicycle audit derives its two cyclic translations with `--use-translations`.
 
 `qeclang.io` stores `qeclang.code.v1` JSON with explicit `n`, kind, name,
 support lists, phases, and optional subsystem sector. It retains generator
