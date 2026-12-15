@@ -23,5 +23,5 @@ mkdir -p ../build/order-63
 BIBINPUTS=.: latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=../build/order-63 order_63.tex
 ```
 
-The [reproduction guide](../docs/cyclic_rate/optimum.md) includes the
+The [reproduction guide](../docs/experiments/order_63/optimum.md) includes the
 standalone checks for the individual code and the family-wide upper bound.

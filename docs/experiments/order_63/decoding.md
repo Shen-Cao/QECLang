@@ -1,8 +1,8 @@
 # Decoder comparison at 126 physical qubits
 
 The [distance-ten code](optimum.md) encodes 30 logical qubits. The
-[A2 presentation](../constructions/cyclic/coordinates.md) encodes 28 and has
-[verified distance eight](../constructions/cyclic/distance/portfolio_validation.md).
+[A2 presentation](../../constructions/cyclic/coordinates.md) encodes 28 and has
+[verified distance eight](../../constructions/cyclic/distance/portfolio_validation.md).
 Both have 63 checks per sector, ten sites per check and five checks of
 each type per site. With the same BP and OSD0 decoder settings, **the
 experiment did not resolve which code has lower block failure
@@ -10,13 +10,13 @@ probability** at any of the four noise levels.
 
 ## Fixed experiment
 
-The [driver](../../scripts/benchmark_order63_decoding.py) and
-[inspector](../../scripts/inspect_order63_decoding.py) were frozen at
+The [driver](../../../scripts/benchmark_order63_decoding.py) and
+[inspector](../../../scripts/inspect_order63_decoding.py) were frozen at
 `010977e` before primary sampling. At each probability, 2,000 independent
 depolarizing errors were applied to both blocks in the supplied physical
 site order. The source is A2 and the target is the distance-ten code.
 Every arm uses its own perfect syndrome and its own logical frame.
-See [matched decoding](../matched_decoding.md) for the trial contract.
+See [matched decoding](../memory/matched.md) for the trial contract.
 
 Each binary sector uses prior 2p/3, parallel normalized min-sum with
 scale 0.8, zero damping, log-likelihood ratio clipping at 50 and up to
@@ -35,7 +35,7 @@ All block failures were syndrome-consistent logical failures. There
 were zero decoder refusals or rejected corrections. Each marginal column
 below gives a percentage and an approximate 98.75% Wilson interval. The
 last column gives the paired difference in percentage points. The
-conservative 98.75% [paired intervals](../paired_decoding.md) yield at
+conservative 98.75% [paired intervals](../memory/paired.md) yield at
 least 95% simultaneous coverage for the four differences by the union
 bound under independent sampling within each condition. Bounds round
 outward to two decimals.
@@ -73,7 +73,7 @@ weight-24 Z residual `0x424081c000081800008334100011d88`. The closed
 X word `0x8eb138b01ec87` overlaps it on nine sites. This odd pairing
 directly demonstrates a nontrivial logical error.
 
-The [bounded syndrome search](../decoding/branch.md) recovers this
+The [bounded syndrome search](../../decoding/branch.md) recovers this
 particular error. A separate meet-in-the-middle check proves that the
 weight-six Pauli is the unique lightest correction for its syndrome.
 A [separate held-out study](branch_results.md) evaluates the refinement

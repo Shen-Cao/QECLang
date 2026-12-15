@@ -1,9 +1,9 @@
 # Testing bounded refinement on fresh errors
 
-The question is whether the [branch policy](../decoding/branch.md)
+The question is whether the [branch policy](../../decoding/branch.md)
 changes whole-block recovery relative to BP with OSD0. Use the same
 two 126-qubit presentations and the same physical model as in the
-[earlier comparison](decoding.md). The [protocol module](../../scripts/branch_study/protocol.py)
+[earlier comparison](decoding.md). The [protocol module](../../../scripts/branch_study/protocol.py)
 fixes the constants and controls.
 
 ## Pilot
@@ -12,7 +12,7 @@ The 5% comparison at seed 2097611 informed both the method and the
 choice of radius. Search only sectors that invoked OSD0, with 1,024
 visited supports per sector. Choose a common radius by the largest
 combined number of recoveries gained minus recoveries lost on the two
-codes. Break a tie with the smaller radius. The [pilot](../../scripts/branch_study/pilot.py)
+codes. Break a tie with the smaller radius. The [pilot](../../../scripts/branch_study/pilot.py)
 checks the stored trial data and tests the new residuals against the
 stabilizer row spaces.
 
@@ -50,7 +50,7 @@ At each p estimate four paired block-failure differences.
 3. Distance-ten minus A2 under the original policy.
 4. Distance-ten minus A2 under the refined policy.
 
-Use 99.4% [discordant-cell intervals](../paired_decoding.md) for each
+Use 99.4% [discordant-cell intervals](../memory/paired.md) for each
 difference. By the union bound the chance of missing at least one of the
 eight differences is at most 8 × 0.006 = 0.048 under the sampling model.
 This permits arbitrary dependence among the comparisons. Report

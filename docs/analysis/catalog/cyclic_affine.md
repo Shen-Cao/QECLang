@@ -65,7 +65,7 @@ python scripts/benchmark_cyclic_orbits.py --study-dir output/study-audit \
   > output/cyclic-orbits.jsonl
 ```
 
-The first command requires a fresh directory. The second reads exactly the [predeclared M4 campaign](../../study_audit.md): 39 trials from seven studies, without modifying the databases. Exact-description caching leaves 28 constructions. Anchor selection is the first occurrence in the fixed study/trial order, before assessing distance; no case or anchor is selected for a favorable result.
+The first command requires a fresh directory. The second reads exactly the [predeclared M4 campaign](../../experiments/search/audit.md): 39 trials from seven studies, without modifying the databases. Exact-description caching leaves 28 constructions. Anchor selection is the first occurrence in the fixed study/trial order, before assessing distance; no case or anchor is selected for a favorable result.
 
 The driver independently enumerates all allowed affine actions for these small orders to check each canonical support tuple. It also reruns M4's finite-span/support oracle to validate direct and reused distance intervals. Both oracle costs are outside the analysis/recognition budgets. Direct assessment is performed once per distinct description, so ordinary caching is already part of the baseline.
 

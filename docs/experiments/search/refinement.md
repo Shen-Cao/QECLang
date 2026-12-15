@@ -1,6 +1,6 @@
 # Spending additional evidence work on a tied parent decision
 
-The earlier two-term cyclic study selected parents by a certified distance lower bound. At order 13 its mutation arms kept trial 0 when trial 2 tied its lower bound of four. Independent literal support enumeration put their actual distances at four and five. This experiment asks whether additional checked evidence can establish the ordering the parent policy could use. [Original cohort and search budgets](checked_studies.md).
+The earlier two-term cyclic study selected parents by a certified distance lower bound. At order 13 its mutation arms kept trial 0 when trial 2 tied its lower bound of four. Independent literal support enumeration put their actual distances at four and five. This experiment asks whether additional checked evidence can establish the ordering the parent policy could use. [Original cohort and search budgets](checked.md).
 
 ## Fixed design
 
@@ -60,7 +60,7 @@ qeclang checked-study decide output/checked-studies/l13_mutate_affine.sqlite \
 qeclang checked-study inspect-decision output/contenders.json
 ```
 
-`decide` exits with status 0 for a conclusive decision and 2 when the comparison remains open or a limit prevents a decision. It reads one database snapshot. An exhausted refinement can retain the independently checked baseline for that arm. The standalone reader reconstructs the representatives from the recorded supports, verifies their finite bounds, and derives their ordering. Its own work limits apply. A valid unresolved interval comparison passes inspection. Database authorship, historical parent selection and actual producer expenditure are outside the scope of this offline check. The [trajectory audit](checked_studies.md) covers proposal and parent history.
+`decide` exits with status 0 for a conclusive decision and 2 when the comparison remains open or a limit prevents a decision. It reads one database snapshot. An exhausted refinement can retain the independently checked baseline for that arm. The standalone reader reconstructs the representatives from the recorded supports, verifies their finite bounds, and derives their ordering. Its own work limits apply. A valid unresolved interval comparison passes inspection. Database authorship, historical parent selection and actual producer expenditure are outside the scope of this offline check. The [trajectory audit](checked.md) covers proposal and parent history.
 
 To repeat all paired conditions and their controls, run the experiment driver.
 

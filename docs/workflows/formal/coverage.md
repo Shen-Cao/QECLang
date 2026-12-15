@@ -51,7 +51,7 @@ site and a proposed child of the wrong weight.
 
 ## Two actual search states
 
-The [126-site example](../../cyclic_rate/coverage_decoding.md#a-changed-recovery)
+The [126-site example](../../experiments/order_63/coverage_decoding.md#a-changed-recovery)
 uses Hz and initial syndrome `0x2b221c3f04cc08e1`. The
 [reconstruction](../../../scripts/coverage_proof/examples.py) follows the
 actual search through radius nine, including the exclusions inherited

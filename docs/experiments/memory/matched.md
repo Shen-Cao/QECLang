@@ -1,6 +1,6 @@
 # Matched physical errors across CSS codes
 
-For fixed native policies, [`memory-pair`](memory_pair.md) also supplies a
+For fixed native policies, [`memory-pair`](receipts.md) also supplies a
 compact, replayable receipt that commits to every sector decision.
 
 How often does one code recover a physical error that defeats another?
@@ -21,14 +21,14 @@ single cyclic factor. The CLI checks packed shape, sparse incidence and
 frame costs and verifies the ordered expansion of each lift. See
 `qeclang decode-matched --help` for admission controls. For a comparison
 that must transport errors through a proven equivalence, use
-[`decode-pair`](paired_decoding.md).
+[`decode-pair`](paired.md).
 
 ## Recovery semantics
 
 Each trial gives both decoders the same X and Z error masks. A Y error
 sets both components on its site. The two observed syndrome pairs are
 computed independently, each in its own ordered check basis. The native
-policy is [normalized min-sum BP with order-zero fallback](decoding/methods.md)
+policy is [normalized min-sum BP with order-zero fallback](../../decoding/methods.md)
 using component probabilities 2p/3. Both arms are called on every trial,
 including repeated syndromes.
 
@@ -45,7 +45,7 @@ presentation fingerprints, policies, stream digest, full 3-by-3 table,
 paired statistics and the first trial where exactly one block succeeds.
 The effect estimate is the number of target-only failures minus the
 number of source-only failures, divided by trials. Marginal intervals
-use Wilson scores. The [paired interval](paired_decoding.md) uses four
+use Wilson scores. The [paired interval](paired.md) uses four
 one-sided binomial Chernoff bounds on the discordant cells. It assumes
 independent trials with fixed settings and a fixed sample size.
 
@@ -84,7 +84,7 @@ The independent reader regenerates the seeded physical errors, checks
 both syndromes and all accepted corrections, and uses packed row
 elimination to classify residuals. It requires exactly the declared number
 of trials. It cannot establish which decoder produced the records or why
-a correction was absent. The [126-qubit study](cyclic_rate/decoding.md)
+a correction was absent. The [126-qubit study](../order_63/decoding.md)
 also supports re-executing the decoder and comparing both decisions and
 sector terminations on every comparison trial.
 

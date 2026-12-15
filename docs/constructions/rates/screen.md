@@ -35,7 +35,7 @@ The [order-63 specification](../../../examples/rates/order_63.json) requires at 
 
 The screen leaves at most 98,925 anchored positions and 15,705,333 unrestricted ones. The [A2 domain](../domains/coverage_validation.md) with divisor `0x7c39` is the image of group 3's representative under multiplication of exponents by five, with inverse 38 modulo 63. The separate affine coverage result for A2 therefore also constrains that group. The table reports only the initial common-word calculation.
 
-The [full rate optimum](../../cyclic_rate/optimum.md) combines the screen with seven additional domain proofs. It establishes a maximum of ten.
+The [full rate optimum](../../experiments/order_63/optimum.md) combines the screen with seven additional domain proofs. It establishes a maximum of ten.
 
 ## Why the reduction is valid
 

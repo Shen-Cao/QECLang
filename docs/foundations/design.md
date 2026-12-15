@@ -87,7 +87,7 @@ There is no blanket zero-cost claim: object construction, validation, representa
 
 Generic binary rank certificates use `A=UV`, `WU=I`, and `VZ=I`. Logical certificates use zero syndrome and an odd pairing with a separating dual. These are independently checked exact Python evidence; only the CSS parity/zero-syndrome portion currently has a Lean theorem. Polynomial operation traces provide a different replay contract. None of these certificates asserts optimal logical weight, code novelty, or equivalence classification. See [evidence](../analysis/evidence.md), [formal scope](../workflows/formal/parity.md), and [family contracts](../constructions/families.md).
 
-SQLite studies persist deterministic random/mutation proposals, typed seeds, bounded evaluations, provenance, and conservative Pareto objectives. They provide restartable experiments over a restricted scalar cyclic domain; they are not a general compiler or autonomous theorem prover. Their cache is keyed by construction/evaluation semantics, not by physical-code equivalence. [Study contracts](../search_studies.md) specify the transactional and computational limits.
+SQLite studies persist deterministic random/mutation proposals, typed seeds, bounded evaluations, provenance, and conservative Pareto objectives. They provide restartable experiments over a restricted scalar cyclic domain; they are not a general compiler or autonomous theorem prover. Their cache is keyed by construction/evaluation semantics, not by physical-code equivalence. [Study contracts](../experiments/search/studies.md) specify the transactional and computational limits.
 
 ## Finite channels and recovery scope
 
@@ -106,4 +106,4 @@ models, and a streamed prediction/evaluation path. The model preserves detector
 hyperedges and logical-only faults; it does not assume matching compatibility.
 Initialization is ideal, extraction is sequential, and one logical basis is
 read per experiment. This is a specific temporal workflow, not a universal
-instrument language or an arbitrary-input encoder. See [circuit contracts](../circuits.md).
+instrument language or an arbitrary-input encoder. See [circuit contracts](../experiments/memory/circuits.md).

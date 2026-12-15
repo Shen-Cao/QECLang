@@ -1,6 +1,6 @@
 # Selecting cyclic constructions using checked distance bounds
 
-This finite study asks how many candidate assessments can be avoided by identifying common affine transformations of two cyclic supports, and which checked lower bounds remain reachable under equal ceilings. Every scored candidate is the explicit representative that the assessment checked. The original proposal, its RNG seed and its parent remain in the trial history. A positive distance claim about the original physical presentation requires a verified metric relation. [Cyclic affine actions and physical maps](analysis/catalog/cyclic_affine.md).
+This finite study asks how many candidate assessments can be avoided by identifying common affine transformations of two cyclic supports, and which checked lower bounds remain reachable under equal ceilings. Every scored candidate is the explicit representative that the assessment checked. The original proposal, its RNG seed and its parent remain in the trial history. A positive distance claim about the original physical presentation requires a verified metric relation. [Cyclic affine actions and physical maps](../../analysis/catalog/cyclic_affine.md).
 
 ## Run and audit a study
 
@@ -60,7 +60,7 @@ selection and checks the retained proofs. Historical work on discarded
 attempts remains a producer report. The `earliest` mode supplies the original
 tie rule for a matched control. The experiment reports outcomes on fresh orders
 and separates certified interval changes from changes in actual parent distance.
-[Feedback study design and results](feedback_search.md).
+[Feedback study design and results](feedback.md).
 
 ## Fixed cohort and budgets
 

@@ -56,7 +56,7 @@ a closed word therefore suffices for a logical witness.
 3. Regenerate the **900** anchored images of the displayed construction
    under common unit substitutions and independent translations. Check
    all 113,400 ordered generator equations under the physical
-   permutations. The [individual checker](../../scripts/rate_optimum/check_126.py)
+   permutations. The [individual checker](../../../scripts/rate_optimum/check_126.py)
    establishes both sector distances by excluding weights through nine
    and exhibiting weight-ten logicals.
 4. Take the least remaining integer `S | (T << 63)`. Interpret the next
@@ -79,10 +79,10 @@ pipeline. No end-to-end proof assistant verification is implied.
 
 ## Compare two sources of witnesses
 
-The [generator](../../scripts/rate_optimum/compact_generate.py) searches
+The [generator](../../../scripts/rate_optimum/compact_generate.py) searches
 for short supports from scratch, using a budget of 1,024 visits per
 template. Exhausting the budget stops generation without a certificate.
-The [extractor](../../scripts/rate_optimum/compact_extract.py) instead
+The [extractor](../../../scripts/rate_optimum/compact_extract.py) instead
 recovers supports from a [full optimum run](optimum.md#reproduce-the-family-maximum).
 The checker relies on neither producer's search history. Use a fresh
 directory for the comparison. Omit `--optimum` to run only generation.

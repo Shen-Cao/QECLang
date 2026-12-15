@@ -1,6 +1,6 @@
 # Bounded syndrome decoding by support search
 
-[Trial 1,799](../cyclic_rate/decoding.md#where-the-decoder-failed) on the
+[Trial 1,799](../experiments/order_63/decoding.md#where-the-decoder-failed) on the
 distance-ten construction provides a concrete recovery problem. The BP
 decoder recovered both X components, but the Z fallback proposed 24
 flips and left a logical residual. The ordered syndromes alone suffice
@@ -94,8 +94,8 @@ exercise pinned bits, sparse admission and a depth of 1,060.
 Select `bound="coverage"` on `BranchDecoder`, `BPBranchDecoder` or
 `CSSBPBranchDecoder`, or pass `--bound coverage` to `decode-syndrome`.
 The default `packing` policy retains the existing candidate order and
-search traces. Version-one [memory requests](../memory_pair.md) use that
-default. The [comparison on archived stalls](../cyclic_rate/coverage_decoding.md)
+search traces. Version-one [memory requests](../experiments/memory/receipts.md) use that
+default. The [comparison on archived stalls](../experiments/order_63/coverage_decoding.md)
 measures how often the stronger bound resolves a previous cutoff.
 
 Let U contain the currently violated rows. Each eligible site j touches
@@ -167,5 +167,5 @@ or improve logical recovery. For example, take four sites, no X checks
 and Z check masks 13 and 14. X errors 3 and 4 have identical syndromes
 and differ by a nontrivial logical. Changing a correction from 3 to 4
 helps one of these errors and harms the other. The six-flip example was
-selected from a known failure. The [held-out comparison](../cyclic_rate/branch_results.md)
+selected from a known failure. The [held-out comparison](../experiments/order_63/branch_results.md)
 measures gains and losses on new errors.

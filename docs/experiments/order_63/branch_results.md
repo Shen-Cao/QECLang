@@ -16,7 +16,7 @@ accepted corrections. Each failure was a nontrivial logical residual.
 ## Changing the decoder
 
 The original policy uses normalized min-sum BP followed by OSD0 on
-nonconvergence. The [refined policy](../decoding/branch.md) additionally
+nonconvergence. The [refined policy](../../decoding/branch.md) additionally
 searches the same sector through weight nine, up to 1,024 visited
 supports. It accepts only strict weight improvements.
 
@@ -34,7 +34,7 @@ shows refined minus original block failure in percentage points.
 
 The four difference intervals above and four below form one family
 with at least 95% simultaneous coverage under the fixed sampling model.
-Each uses the [paired discordance calculation](../paired_decoding.md)
+Each uses the [paired discordance calculation](../memory/paired.md)
 at confidence 99.4%. Endpoints round outward to two decimal places.
 Zero observed losses leaves a positive upper bound on the probability
 of a regression. A lower-weight correction can still change logical
@@ -81,9 +81,9 @@ have found a lighter word or improved the logical outcome.
 An [exploratory reanalysis](coverage_decoding.md) applies a stronger
 lower bound to the same stalled sectors.
 
-The [reader](../../scripts/branch_study/replay.py) regenerated the errors,
+The [reader](../../../scripts/branch_study/replay.py) regenerated the errors,
 rechecked all recorded corrections and classified each residual by row
 reduction. It reconstructed sector decisions using the separate BP and
-branch decoders, including every cutoff. The [comparison](../../scripts/branch_study/comparison.py)
+branch decoders, including every cutoff. The [comparison](../../../scripts/branch_study/comparison.py)
 verified both transcript digests and paired the same physical masks
 at every index. Reinspection reproduced the eight effect summaries.

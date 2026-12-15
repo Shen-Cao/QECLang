@@ -25,9 +25,9 @@ QECLang verified a [binary generalized bicycle code with parameters `[[126,30,10
 For cyclic order 63, five terms in each seed and at least 28 logical qubits,
 the maximum distance is ten. The computation covers 125,102,880 ordered
 support pairs. At exactly 28 logical qubits the maximum is eight.
-[Research note](report/order_63.tex) · [Portable proof](docs/cyclic_rate/compact.md) ·
-[Reproduction guide](docs/cyclic_rate/optimum.md) ·
-[Verification and scope](docs/cyclic_rate/optimum_validation.md).
+[Research note](report/order_63.tex) · [Portable proof](docs/experiments/order_63/compact.md) ·
+[Reproduction guide](docs/experiments/order_63/optimum.md) ·
+[Verification and scope](docs/experiments/order_63/optimum_validation.md).
 
 ## Install and run
 
@@ -170,20 +170,20 @@ become dense. Enumeration is exponential and bounded; decoding is a reference
 baseline, not a scalable general qLDPC decoder. The initial circuit backend models
 explicit Pauli faults and ideal initialization; optimized fault-tolerant schedules,
 threshold studies, noncommutative lifted products, qudits, and bosonic/dynamical execution remain
-research work described in the [roadmap](docs/roadmap.md).
+research work described in the [roadmap](docs/project/roadmap.md).
 
 ## Reproducible experiments
 
 `qeclang checked-study run` selects candidates using independently checked
-distance and rank evidence. Its [resumable study](docs/checked_studies.md)
+distance and rank evidence. Its [resumable study](docs/experiments/search/checked.md)
 keeps raw proposals separate from the canonical representatives it scores.
 Use `qeclang checked-study decide` to spend additional work on a pair of
 trials and save a distance comparison that can be checked offline.
-See the [order-13 comparison and reproduction commands](docs/threshold_refinement.md).
+See the [order-13 comparison and reproduction commands](docs/experiments/search/refinement.md).
 
 `qeclang feedback-study run` can use a verified distance improvement to
 break a tie before generating the next mutation. Each trial records its
-parent decision and the work charged to the search. [Live search experiment](docs/feedback_search.md).
+parent decision and the work charged to the search. [Live search experiment](docs/experiments/search/feedback.md).
 
 For a scalar lift with two terms per seed over a finite product of cyclic
 groups, `qeclang binomial-distance` computes exact dimension and distance
@@ -234,8 +234,8 @@ certified A2, A3, A4 and A6, including `[[900,50,15]]`. [Portfolio CLI and limit
 
 `portfolio-study` ranks cyclic proposals using verified bounds and symbolic
 locality. It records parent choices and supports independent trajectory
-inspection. [Search and resume](docs/portfolio_study/selection.md) ·
-[Held-out comparison and a checked 54-qubit example](docs/portfolio_study/validation.md).
+inspection. [Search and resume](docs/experiments/search/portfolio_selection.md) ·
+[Held-out comparison and a checked 54-qubit example](docs/experiments/search/portfolio_validation.md).
 
 `cyclic-domain` counts and indexes fixed-weight seed pairs whose syndrome
 polynomials share a prescribed divisor. This guarantees a minimum logical
@@ -262,11 +262,11 @@ The [rate screen](docs/constructions/rates/screen.md) verifies whole-domain
 bijections and rules out requested distance targets by common logical words.
 
 `qeclang decode-pair` compares two equivalent CSS presentations on identical
-physical errors. The [BB72 experiment](docs/paired_decoding.md) includes
+physical errors. The [BB72 experiment](docs/experiments/memory/paired.md) includes
 verified individual recoveries and paired failure-rate intervals.
-[`qeclang decode-matched`](docs/matched_decoding.md) compares equal-length
+[`qeclang decode-matched`](docs/experiments/memory/matched.md) compares equal-length
 codes with independent logical frames, including the [126-qubit decoder
-study](docs/cyclic_rate/decoding.md).
+study](docs/experiments/order_63/decoding.md).
 [`qeclang decode-syndrome`](docs/decoding/branch.md) searches for
 minimum-weight binary corrections under separate weight and node limits.
 The [Lean coverage checker](docs/workflows/formal/coverage.md) verifies local
@@ -285,9 +285,9 @@ The [crossover calculation](docs/decoding/simplex/crossing.md) certifies the
 noise probability at which its preferred logical class changes.
 The [full decision envelope](docs/decoding/simplex/crossing.md#full-decision-envelope)
 covers every syndrome of the 29-site example under independent Z noise.
-The [held-out fallback study](docs/cyclic_rate/branch_results.md) measures
+The [held-out fallback study](docs/experiments/order_63/branch_results.md) measures
 changes in block failure and decoder cost on both codes.
-[`qeclang memory-pair`](docs/memory_pair.md) produces compact receipts
+[`qeclang memory-pair`](docs/experiments/memory/receipts.md) produces compact receipts
 for independently replaying a specified decoder comparison.
 
 ```sh
@@ -308,7 +308,7 @@ qeclang study-audit results/study.sqlite3 --trial 0 > results/trial-0-audit.json
 See [decoding methods](docs/decoding/methods.md) for iterative decoder assumptions and
 the distinction between syndrome convergence and logical success.
 
-The optional [circuit-memory workflow](docs/circuits.md) preserves raw detector
+The optional [circuit-memory workflow](docs/experiments/memory/circuits.md) preserves raw detector
 hyperedges and explicit noise/boundary assumptions:
 
 ```sh
@@ -330,7 +330,7 @@ For optional general-noise experiments, see [channels](docs/foundations/channels
 `sdp` extra. Its primal/dual objectives and residuals are numerical evidence;
 conversion to a recovery channel requires an explicit repair policy when needed.
 
-[Family contracts](docs/constructions/families.md), [study persistence](docs/search_studies.md),
+[Family contracts](docs/constructions/families.md), [study persistence](docs/experiments/search/studies.md),
 and [formal verification scope](docs/workflows/formal/parity.md) describe the respective trust and
 resource boundaries. The abelian backends have separate field/component limits;
 pure power-of-two groups can still require full-size components.
@@ -344,6 +344,6 @@ pure power-of-two groups can still require full-size components.
 - `report/`: modular LaTeX research report with public-source bibliography.
 - `references/`: optional ignored local literature cache; citations use public URLs.
 
-See [development instructions](docs/development.md) for validation and report
+See [development instructions](docs/project/development.md) for validation and report
 building. No research novelty, asymptotic distance theorem, or end-to-end
 formal verification is claimed by the implementation.

@@ -23,7 +23,7 @@ Their physical sites are paired by index.
 | `css.import_memory_pair` | `request`, `receipt` | Verify the supplied measurement by replay before releasing the artifact. |
 
 Each output is a `memory_pair` artifact whose payload is the complete
-[standalone receipt](../memory_pair.md). An import takes the raw payload.
+[standalone receipt](../experiments/memory/receipts.md). An import takes the raw payload.
 The request is supplied independently. A receipt for a different seed,
 budgeted policy, presentation or input order cannot justify the node.
 Import verification remains mandatory with `--no-relation-checks`.
@@ -55,7 +55,7 @@ the caller explicitly supplies an extended policy.
 
 The cumulative counters are `memory_trials`, `memory_site_draws`,
 `memory_bp_work`, `memory_osd_work`, `memory_total_nodes` and
-`memory_validation_work`. They reserve full [request costs](../memory_pair.md#resource-limits)
+`memory_validation_work`. They reserve full [request costs](../experiments/memory/receipts.md#resource-limits)
 before sampling or verification. Validation charges the sum for both
 arms even if they reference one code. Frame bits, branch payload bits,
 OSD bits, checks, edges, iterations and canonical receipt bytes have
@@ -88,7 +88,7 @@ qeclang archive get output/memory.sqlite "$key" --max-reader-memory-trials 8
 
 ## Combine a distance proof and a saved measurement
 
-For the [order-63 code](../cyclic_rate/optimum.md), produce a physical
+For the [order-63 code](../experiments/order_63/optimum.md), produce a physical
 distance proof and the measurement separately. Use one code as both
 inputs so the paired effect measures the decoder change.
 
@@ -134,6 +134,6 @@ The checked distance claim at `excluded` has n = 126, k = 30 and
 distance ten. Its `physical_source` equals both physical fingerprints
 in the `memory` claim. The latter reports 1,783 joint successes,
 100 recoveries gained by refinement, zero losses and 117 joint failures
-on the [same 2,000-trial stream](../cyclic_rate/branch_results.md).
+on the [same 2,000-trial stream](../experiments/order_63/branch_results.md).
 The physical claim consumes the expanded checks, so the cyclic proof
 requires the ordered expansion check even with optional checks disabled.

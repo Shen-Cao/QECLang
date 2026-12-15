@@ -11,7 +11,7 @@ code distance are separate questions.
 
 For the X component use Hz and the syndrome sz. For the Z component
 use Hx and sx. The following X example comes from
-[trial 8 at 7% noise](../../cyclic_rate/coverage_decoding.md#a-changed-recovery).
+[trial 8 at 7% noise](../../experiments/order_63/coverage_decoding.md#a-changed-recovery).
 Producing its prices uses the optional numeric dependencies. Checking
 the saved prices uses only exact integer operations.
 

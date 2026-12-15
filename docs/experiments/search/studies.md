@@ -25,7 +25,7 @@ network access, automatic publication, or execution of generated programs.
 Use `qeclang study-audit DATABASE --trial N` to reassess a saved candidate in
 a read-only snapshot. It compares the stored ranks, logical dimension, and
 sector distances with checked evidence on the reconstructed presentation.
-Trial numbers start at zero. The [study audit protocol](study_audit.md)
+Trial numbers start at zero. The [study audit protocol](audit.md)
 describes the interpretation of compatible intervals and budget refusals.
 
 ## Proposals and resumption

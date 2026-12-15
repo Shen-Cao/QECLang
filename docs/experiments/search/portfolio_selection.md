@@ -1,6 +1,6 @@
 # Searching with cyclic portfolio evidence
 
-A portfolio study selects finite scalar cyclic constructions using independently inspected distance bounds. The [cyclic portfolio](../constructions/cyclic/distance/portfolio.md) can finish an assessment on the polynomial seeds or expand a normalized component. The study itself does not need a binary matrix to compute the score.
+A portfolio study selects finite scalar cyclic constructions using independently inspected distance bounds. The [cyclic portfolio](../../constructions/cyclic/distance/portfolio.md) can finish an assessment on the polynomial seeds or expand a normalized component. The study itself does not need a binary matrix to compute the score.
 
 ## Run, resume and audit
 
@@ -40,10 +40,10 @@ Repeated proposals reuse the first stored score for their representative, includ
 
 ## Accounting and trust
 
-The [held-out comparison](validation.md) separates scored intervals from independently reassessed final distances.
+The [held-out comparison](portfolio_validation.md) separates scored intervals from independently reassessed final distances.
 
 `production_steps` sums charged portfolio attempts. These work units include attempted searches whose proof was discarded. They exclude proposal generation, affine normalization, serialization, workflow execution and inspection. A study with no production work left can still record proposals and unscored refusals. Database storage limits count canonical JSON in trial payloads, representative manifests and scores, excluding SQLite pages, indexes and fixed metadata.
 
 `summary` and `trial` read historical records. `audit` opens one read-only snapshot and regenerates each proposal, affine decision, cache transition and selected parent. It checks each fresh score under independent reader limits, reconciles the stored objective and work, and returns the best parent only after the complete trajectory passes. The reader accumulates verification work, selected input bytes, symbolic and physical artifact costs, and proposal-domain sizes across trials. The original search is not repeated. Historical spend checks test consistency of declarations and retained evidence. They cannot certify elapsed time or authenticate discarded attempts.
 
-The study protocol uses `qeclang.cyclic_portfolio_study.v1`. Its counters cover a different set of operations from the [earlier exclusion studies](../checked_studies.md). Each command rejects databases belonging to the other protocol. The Python API is in `qeclang.experiments.portfolio_study`.
+The study protocol uses `qeclang.cyclic_portfolio_study.v1`. Its counters cover a different set of operations from the [earlier exclusion studies](checked.md). Each command rejects databases belonging to the other protocol. The Python API is in `qeclang.experiments.portfolio_study`.

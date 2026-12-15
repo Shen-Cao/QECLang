@@ -61,7 +61,7 @@ to check the dependencies and concrete fixtures.
 
 ## Reproduce the 126-site cases
 
-The three examples use the [distance-ten presentation](../../cyclic_rate/optimum.md)
+The three examples use the [distance-ten presentation](../../experiments/order_63/optimum.md)
 and the 5% physical error stream at seed 4021031. Each has 63 original
 checks. The entries in the two ratio columns are exact. In every row
 X/C < 7 < P/B. The parity witness rules out eight, and the submitted

@@ -5,13 +5,13 @@ replayable result. Two ordered CSS presentations and an explicit
 experiment request determine the paired physical errors and both decoder
 policies. The receipt retains counts, the first block discordance and
 commitments to the full trace. Checking it costs a fresh simulation.
-The same request and receipt can appear in a [typed workflow](workflows/memory.md)
+The same request and receipt can appear in a [typed workflow](../../workflows/memory.md)
 alongside dimension and distance evidence.
 
 ## Run and verify
 
 The following compares two decoders on the same [distance-ten
-construction](cyclic_rate/optimum.md). To compare codes, replace one
+construction](../order_63/optimum.md). To compare codes, replace one
 of the two inputs with an equal-length presentation. Either input can
 be a positive CSS record or a scalar cyclic construction.
 
@@ -53,7 +53,7 @@ assert checked["status"] == "verified"
 
 ## Request format
 
-Every field in [this example](../examples/memory_pairs/order63_refinement.json)
+Every field in [this example](../../../examples/memory_pairs/order63_refinement.json)
 is required. Reject unknown fields, duplicate keys, floating-point
 substitutes for integers and booleans in numeric fields.
 
@@ -67,10 +67,10 @@ substitutes for integers and booleans in numeric fields.
 | `osd_bits` | Per-sector cap on the augmented OSD0 solve |
 | `source`, `target` | Each is null for BP with OSD0, or an object with `max_weight` and `max_nodes` for bounded postprocessing |
 
-The [matched physical model](matched_decoding.md) uses identical
+The [matched physical model](matched.md) uses identical
 depolarizing errors in supplied site order, with perfect syndromes.
 The native BP policy uses component prior 2p/3, normalized min-sum scale
-0.8, zero damping and clipping at 50. The [branch policy](decoding/branch.md)
+0.8, zero damping and clipping at 50. The [branch policy](../../decoding/branch.md)
 preserves converged sectors. After a stall it can replace OSD0 on strict
 weight improvement or supply a correction if OSD0 exceeds its bit cap.
 A refusal in either sector counts as a decoder failure for the block.
@@ -92,7 +92,7 @@ reader uses the externally supplied request, draws the stream again
 and reconstructs each decision from the native BP and branch solvers
 separately. It independently checks syndrome and correction words,
 recomputes outcomes by packed row-space reduction, and requires equality
-of the complete canonical record. The [trace](../src/qeclang/experiments/memory_pair/trace.py)
+of the complete canonical record. The [trace](../../../src/qeclang/experiments/memory_pair/trace.py)
 includes BP terminations, proposed words, iterations, branch decisions
 and work counters even for trials where both decoders succeed.
 
@@ -102,7 +102,7 @@ The native numerical kernels are shared between production and replay.
 An environment change affecting sampling, floating-point hard decisions
 or iteration counts can cause replay to disagree. Record the source
 revision and Python runtime for reproducible studies. The checker derives
-[paired intervals](paired_decoding.md) locally after verification.
+[paired intervals](paired.md) locally after verification.
 
 ## Resource limits
 
@@ -124,22 +124,22 @@ These upper allowances include trials that converge early. The counters
 estimate payload and work, without promising peak memory or wall time.
 The default receipt ceiling is 131,072 canonical bytes. The CLI allows
 one final newline. The request ceiling is 4,096 bytes. See
-[`model.py`](../src/qeclang/experiments/memory_pair/model.py) for the
+[`model.py`](../../../src/qeclang/experiments/memory_pair/model.py) for the
 full admission policy.
 
 ## Validation against the held-out study
 
 At `0847c73` the generic CLI reproduced all four 5% comparisons of the
-[fixed order-63 study](cyclic_rate/branch_results.md), including the
+[fixed order-63 study](../order_63/branch_results.md), including the
 complete paired statistics and error-stream digest. For both refinement
 comparisons the first discordance, the 3-by-3 outcome table and every
 recorded target sector counter also matched. This is a replay of the
 same observations. It contributes no new independent trials.
 
 The input A2 is
-[`generalized_bicycle_a2.json`](../examples/constructions/generalized_bicycle_a2.json).
+[`generalized_bicycle_a2.json`](../../../examples/constructions/generalized_bicycle_a2.json).
 For a code comparison supply A2 first and
-[`cyclic_126_30_10.json`](../examples/constructions/cyclic_126_30_10.json)
+[`cyclic_126_30_10.json`](../../../examples/constructions/cyclic_126_30_10.json)
 second. Use the order-63 request above with both policy fields null
 for the original comparison, or copy its `target` settings to `source`
 for the refined comparison. For a refinement comparison supply the same

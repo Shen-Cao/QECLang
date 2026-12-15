@@ -157,7 +157,7 @@ basis and does not synthesize an encoder circuit.
 scalar cyclic proposal. Its `lowering` record binds the seed to the ordered
 checks. The `assessment` contains the independently checked code claims.
 `comparison` relates them to the original producer's ranks and sector
-intervals. [Study audit protocol](../study_audit.md).
+intervals. [Study audit protocol](../experiments/search/audit.md).
 
 Set `AssessmentLimits(exclusion_through=5)` or pass `--exclusion-through 5`
 to `study-audit` to request stronger lower bounds. For a requested maximum

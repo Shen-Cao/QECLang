@@ -76,7 +76,7 @@ Canonical JSON sorts object keys, uses compact separators and ASCII escapes, and
 | `chain` | `qeclang.workflow.chain.v1`: degree order `[0,1,2]`, dimensions, column-vector action, and shaped `d1`/`d2` support rows |
 | `distance` | `qeclang.workflow.distance.v1`: source presentation fingerprint, CSS sector, and every `DistanceResult` field |
 | `witness` | Existing `qeclang.certificate.v1` logical-certificate record |
-| `memory_pair` | [`qeclang.memory_pair_receipt.v1`](../memory_pair.md) with a fixed request, recovery counts and commitments to all decisions |
+| `memory_pair` | [`qeclang.memory_pair_receipt.v1`](../experiments/memory/receipts.md) with a fixed request, recovery counts and commitments to all decisions |
 
 Distance payloads preserve `status`, lower/upper bounds, witness, completed weight layers, and candidate count. Their digests identify that entire result record, including search evidence. `no_logicals` carries no finite distance. The serializer checks record consistency but cannot prove that the claimed search was performed or that a witness pairs correctly with the source checks. Independent verification is recorded by the executor, not earned by hashing a record.
 

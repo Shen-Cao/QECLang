@@ -1,6 +1,6 @@
 # Coverage pruning on archived BP stalls
 
-The [coverage bound](../decoding/branch.md#additional-coverage-bound)
+The [coverage bound](../../decoding/branch.md#additional-coverage-bound)
 cut the number of sector searches reaching a 1,024-node limit from
 **1,030 to 179** on the [archived decoder study](branch_results.md).
 It changed block failure to success on 363 of the 8,000 code and error
@@ -59,7 +59,7 @@ payloads feasible.
 | A2 | 0.07 | 624,328 | 244,787 | 3.553 | 3.490 |
 | Distance ten | 0.07 | 645,649 | 249,250 | 3.712 | 3.578 |
 
-The [driver](../../scripts/branch_study/coverage.py) alternates which
+The [driver](../../../scripts/branch_study/coverage.py) alternates which
 policy goes first on successive stalls and measures process CPU time
 inside each binary decode call. Three passes at `cfb48f3` reproduced
 identical results after removing timings. The table gives medians by
@@ -84,7 +84,7 @@ qeclang decode-syndrome "$code" --sx 0x25947d1070b02c66 --sz 0x2b221c3f04cc08e1 
 
 Coverage finds the original X error in 660 visits. Using
 `--bound packing --max-nodes 10000` reaches the same word in 6,180
-visits. The [regression test](../../tests/test_branch_coverage.py)
+visits. The [regression test](../../../tests/test_branch_coverage.py)
 regenerates the original Pauli from the seed and checks the logical
 witness and the changed recovery.
 

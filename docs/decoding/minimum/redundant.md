@@ -32,7 +32,7 @@ assert check_redundant_minimum(matrix, 1, record)
 ## Certify an archived correction
 
 The following example uses A2 at trial 289 of the
-[5% experiment](../../cyclic_rate/branch_results.md). Install the optional
+[5% experiment](../../experiments/order_63/branch_results.md). Install the optional
 numeric dependencies for LP proposals.
 
 ```sh
@@ -135,7 +135,7 @@ The [pair and triple separation](price_separation.md) subsequently
 identified an exact obstruction for all three remaining cases and
 proved the three minima using additional triple equations.
 
-Generate the original [branch transcripts](../../cyclic_rate/branch_protocol.md#controls-and-reproduction)
+Generate the original [branch transcripts](../../experiments/order_63/branch_protocol.md#controls-and-reproduction)
 before running the comparison. The primary mode uses the checked
 transcript identities and reruns packing, with no fresh sampling or BP
 execution. The smoke option uses the separate eight-trial records.

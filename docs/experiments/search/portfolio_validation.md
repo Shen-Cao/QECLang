@@ -6,7 +6,7 @@ The automatic portfolio selected a distance-nine code on one order-27 stream. Th
 
 The driver at `5061f08` fixes two orders, two proposal seeds and three assessment policies before the held-out runs. Development used a separate order-seven smoke stream. Each study made 12 proposals with four distinct terms in each seed and a random restart every fifth trial. The first six proposals were committed before resuming to twelve. The first eight distinct representatives could receive fresh assessments. Each assessment had up to 120,000 producer steps and each study up to 400,000. The reader checked each trajectory and an independent enumerator compared its representatives with the complete affine minimum.
 
-The three policies used the [same cyclic portfolio](../constructions/cyclic/distance/portfolio.md). The physical policy began with the polynomial chart and disabled symbolic probes, small-weight layers and orbit search. The symbolic policy disabled binary expansion. The automatic policy enabled all stages. When available, regional search used two regions of at most 127 candidates each with physical seed 104729. Proposal seeds were independent of this seed.
+The three policies used the [same cyclic portfolio](../../constructions/cyclic/distance/portfolio.md). The physical policy began with the polynomial chart and disabled symbolic probes, small-weight layers and orbit search. The symbolic policy disabled binary expansion. The automatic policy enabled all stages. When available, regional search used two regions of at most 127 candidates each with physical seed 104729. Proposal seeds were independent of this seed.
 
 After all 12 studies finished, the driver reassessed each distinct selected representative once with a new four-million-step ceiling, 16 regions, at most 511 candidates per region and physical seed 99991. All six distinct winners obtained exact independently checked distances. No reassessment influenced the mutation histories. The reassessment used the same verification infrastructure as selection. A second exclusion method checked the distance-nine example separately.
 
@@ -40,13 +40,13 @@ At order 27 with the same seed, the physical policy on trial zero completed excl
 | Reader exclusion steps | 904,107 | 638,905 | 21,792 |
 | Reader polynomial steps | 26,157 | 7,497 | 34,327 |
 
-Symbolic assessment scored every eligible evaluation at roughly a tenth of the other policies' production work. Its intervals remained open in all cases. The fresh assessment cap prevented spending that saving on additional candidates. The reader counters are selected components of the verification cost. [Full scoring and accounting rules](selection.md).
+Symbolic assessment scored every eligible evaluation at roughly a tenth of the other policies' production work. Its intervals remained open in all cases. The fresh assessment cap prevented spending that saving on additional candidates. The reader counters are selected components of the verification cost. [Full scoring and accounting rules](portfolio_selection.md).
 
 ## A second check of the 54-qubit winner
 
-For the [order-27 manifest](../../examples/constructions/cyclic_27_weight_four.json), the A and B supports in native ordering are `{0,1,6,10}` and `{0,2,8,19}`. Both check ranks are 26. A physical Z logical occupies sites `{1,2,4,8,14,24,30,32,46}`. It has zero syndrome and overlaps the all-X operator on the second block in three sites. Every Z row has exactly four sites on that block, so the X operator is closed. Odd overlap proves nontriviality.
+For the [order-27 manifest](../../../examples/constructions/cyclic_27_weight_four.json), the A and B supports in native ordering are `{0,1,6,10}` and `{0,2,8,19}`. Both check ranks are 26. A physical Z logical occupies sites `{1,2,4,8,14,24,30,32,46}`. It has zero syndrome and overlaps the all-X operator on the second block in three sites. Every Z row has exactly four sites on that block, so the X operator is closed. Odd overlap proves nontriviality.
 
-The portfolio verified the depth-eight Z exclusion with 19,609 visited supports and four distinct stabilizer leaves. As a separate check, the [half-support implementation](../analysis/distance/half_support.md) considered 342,541 supports of weights zero through four per sector and verified 945 stabilizer memberships in each. It excluded through eight independently in X and Z without relying on the sector isometry or cyclic translation reduction. This establishes `[[54,2,9]]` for this presentation. No novelty determination was made.
+The portfolio verified the depth-eight Z exclusion with 19,609 visited supports and four distinct stabilizer leaves. As a separate check, the [half-support implementation](../../analysis/distance/half_support.md) considered 342,541 supports of weights zero through four per sector and verified 945 stabilizer memberships in each. It excluded through eight independently in X and Z without relying on the sector isometry or cyclic translation reduction. This establishes `[[54,2,9]]` for this presentation. No novelty determination was made.
 
 ## Reproduction
 
