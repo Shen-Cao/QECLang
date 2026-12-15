@@ -1,6 +1,6 @@
 # Checked local exclusions for syndrome decoding
 
-The [coverage decoder](branch_decoding.md#additional-coverage-bound)
+The [coverage decoder](../../decoding/branch.md#additional-coverage-bound)
 can sometimes rule out a whole search node. Sometimes it can exclude
 only completions using one proposed site. The Lean checker establishes
 both statements for arbitrary finite binary widths from integer prices.
@@ -25,35 +25,35 @@ assignment, independently of how it was found.
 
 ## Formal argument
 
-1. [Eligible singletons](../formal/QECLang/CoverageSites.lean) enumerate
+1. [Eligible singletons](../../../formal/QECLang/CoverageSites.lean) enumerate
    each allowed site exactly once. A nonzero support contains a
    singleton, and removing that singleton preserves eligibility.
-2. [Weighted parity](../formal/QECLang/Coverage.lean) defines the
+2. [Weighted parity](../../../formal/QECLang/Coverage.lean) defines the
    payment of a vector as the sum of prices of rows on which it has odd
    parity. Payment is subadditive under XOR. Repeated singleton removal
    yields the first bound. Removing the prescribed site first yields
    the second, with its actual payment.
-3. [Column checking](../formal/QECLang/CoverageColumns.lean) computes
+3. [Column checking](../../../formal/QECLang/CoverageColumns.lean) computes
    the load on the leading site, checks it if eligible and recurses
    on the remaining columns. The soundness theorem recovers the
    singleton hypothesis for every allowed site.
-4. [The executable checker](../formal/QECLang/CoverageChecker.lean)
+4. [The executable checker](../../../formal/QECLang/CoverageChecker.lean)
    combines the capacity scan and the strict inequality.
    `QECLang.Coverage.checkCut_sound` excludes every eligible small vector
    satisfying the priced demands. `checkChild_sound` additionally
    requires the proposed singleton to be contained in that vector.
 
-The [kernel dependency audit](../formal/Audit.lean) allows only
+The [kernel dependency audit](../../../formal/Audit.lean) allows only
 propositional extensionality (`propext`). The concrete proofs use
-`by decide` on typed literals. The [fixtures](../formal/QECLang/CoverageFixtures.lean)
+`by decide` on typed literals. The [fixtures](../../../formal/QECLang/CoverageFixtures.lean)
 include equality, excess column load, a feasible child, a forbidden
 site and a proposed child of the wrong weight.
 
 ## Two actual search states
 
-The [126-site example](cyclic_rate/coverage_decoding.md#a-changed-recovery)
+The [126-site example](../../cyclic_rate/coverage_decoding.md#a-changed-recovery)
 uses Hz and initial syndrome `0x2b221c3f04cc08e1`. The
-[reconstruction](../scripts/coverage_proof/examples.py) follows the
+[reconstruction](../../../scripts/coverage_proof/examples.py) follows the
 actual search through radius nine, including the exclusions inherited
 from earlier siblings. Both examples retain 12 violated checks and
 four remaining moves. Both use B = 60.
@@ -81,7 +81,7 @@ python -m coverage_proof child --certificate output/child.json --emit-source > o
 ```
 
 Require `lean_literal_verified` from each verification. The emit
-commands only prepare inputs. The [Python checker](../src/qeclang/decoding/coverage_certificate.py)
+commands only prepare inputs. The [Python checker](../../../src/qeclang/decoding/coverage_certificate.py)
 binds a price record to the original matrix fingerprint, syndrome,
 forbidden mask, remaining allowance and optional child. It verifies
 every column load and the strict inequality. Python tests compare the
@@ -102,7 +102,7 @@ The timing excludes reconstructing the example search state.
 
 ## Trusted boundary
 
-The [exporter](../src/qeclang/interop/coverage.py) checks the numerical
+The [exporter](../../../src/qeclang/interop/coverage.py) checks the numerical
 record before emitting Boolean and natural-number literals. Default
 limits bound each axis at 128, native payload at 500,000 bits, estimated
 work at 1,000,000 units, emitted source at 256,000 bytes and each

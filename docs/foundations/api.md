@@ -135,7 +135,7 @@ corrections even when the region is correctable.
 updates have bounded iterations, damping and finite LLR saturation. Optional
 `fallback="osd0"` runs a reliability-ordered exact solve under a packed-memory
 guard. `converged` and `osd0` certify only syndrome consistency; neither
-certifies the logical class. See [decoder contracts](../decoding.md).
+certifies the logical class. See [decoder contracts](../decoding/methods.md).
 
 `simulate_css_memory` draws IID per-site I/X/Y/Z with probabilities
 `1-p,p/3,p/3,p/3`. It uses perfect syndromes and one correction cycle. Counts

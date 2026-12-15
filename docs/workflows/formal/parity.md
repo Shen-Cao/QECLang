@@ -54,10 +54,10 @@ opposite-sector row.
 `QECLang.MinimalSupport` proves that removing a contained nonempty
 stabilizer cycle preserves a logical's nontriviality and strictly decreases
 its weight. Its theorem `minimum_no_proper_cycle_subset` gives the
-minimum-weight argument used by the [sparse branch checker](analysis/distance/syndrome_branch.md).
+minimum-weight argument used by the [sparse branch checker](../../analysis/distance/syndrome_branch.md).
 These statements concern typed finite vectors and row spans. The Python
 branch traversal, site-orbit checks, and serialized branch records have
 their own implementation and validation boundary.
 
-The [half-support theorem and literal replay](formal_exclusion.md) extend
+The [half-support theorem and literal replay](exclusion.md) extend
 the formal development to finite CSS lower-bound evidence.

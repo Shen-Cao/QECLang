@@ -19,15 +19,15 @@ quantum stabilizer coset. Redundant checks remain part of the syndrome.
 `css_logical_success(code, x, z, correction)` checks residual membership in the
 stabilizer row spaces.
 
-[`BranchDecoder`](branch_decoding.md) uses violated parity checks to
+[`BranchDecoder`](branch.md) uses violated parity checks to
 partition a bounded support search. It accepts packed or sparse inputs
 and deterministic prior bits. Its BP adapter retains the original
 decision if the search fails to find a strictly lighter correction.
-The [minimum-correction checker](minimum_correction.md) can certify
+The [minimum-correction checker](minimum/correction.md) can certify
 a candidate independently of its search using integer prices and an
 optional all-ones row combination.
 
-[Integer Walsh decoding](simplex_decode.md) computes a complete
+[Integer Walsh decoding](simplex/projection.md) computes a complete
 affine weight table under a state limit. For the simplex product,
 projection makes this practical on a large physical block.
 
@@ -163,9 +163,9 @@ requires evaluation under the chosen noise model, parameters, and presentation.
 
 ## Comparing two codes on shared errors
 
-Use [`decode-pair`](paired_decoding.md) for equivalent presentations when
+Use [`decode-pair`](../paired_decoding.md) for equivalent presentations when
 the comparison requires a verified qubit permutation, syndrome maps and a
-common logical frame. Use [`decode-matched`](matched_decoding.md) to apply
+common logical frame. Use [`decode-matched`](../matched_decoding.md) to apply
 the same error at each site index of equal-length codes, including codes
 with different logical dimensions. The latter uses a separate logical
 frame on each arm and supports independent transcript inspection.

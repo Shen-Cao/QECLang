@@ -5,7 +5,7 @@ replayable result. Two ordered CSS presentations and an explicit
 experiment request determine the paired physical errors and both decoder
 policies. The receipt retains counts, the first block discordance and
 commitments to the full trace. Checking it costs a fresh simulation.
-The same request and receipt can appear in a [typed workflow](memory_workflows.md)
+The same request and receipt can appear in a [typed workflow](workflows/memory.md)
 alongside dimension and distance evidence.
 
 ## Run and verify
@@ -70,7 +70,7 @@ substitutes for integers and booleans in numeric fields.
 The [matched physical model](matched_decoding.md) uses identical
 depolarizing errors in supplied site order, with perfect syndromes.
 The native BP policy uses component prior 2p/3, normalized min-sum scale
-0.8, zero damping and clipping at 50. The [branch policy](branch_decoding.md)
+0.8, zero damping and clipping at 50. The [branch policy](decoding/branch.md)
 preserves converged sectors. After a stall it can replace OSD0 on strict
 weight improvement or supply a correction if OSD0 exceeds its bit cap.
 A refusal in either sector counts as a decoder failure for the block.

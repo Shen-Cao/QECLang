@@ -2,7 +2,7 @@
 
 The archive stores a program and its reported run as immutable, content-addressed bytes. Publication and retrieval each perform a fresh scientific inspection under the caller's policy. Storage does not make a producer's claims authoritative, and running a workflow never publishes it automatically.
 
-For a saved scalar cyclic calculation, [reuse a component proof](cyclic_quotient/workflows.md)
+For a saved scalar cyclic calculation, [reuse a component proof](../../cyclic_quotient/workflows.md)
 with `qeclang archive reuse-cyclic`. It verifies the bundle and the new parent relation before emitting a self-contained program for the selected child claim.
 
 ## Publish and retrieve
@@ -29,7 +29,7 @@ assert received["inspection"]["status"] == "checked"
 
 `retrieve(store, key, *, limits=ArchiveLimits(), allow_prefix=False, expected_program=None)` checks fetched byte type, size, content identity, canonical bundle schema, program validity, and scientific evidence again. It returns `bundle_id`, the decoded `program`, the reported `run`, and a new `inspection`. The optional `expected_program` pins the program's separate fingerprint when the reader already knows which program is intended.
 
-The inspector checks only its supported relations and finite-instance claims, such as logical upper witnesses and supported symbolic rank certificates. Its `unverified` fields remain important. Publication does not upgrade distance lower bounds, distance exactness, producer assurance, candidate counts, historical ledger usage, or runtime provenance into independently checked facts. See [workflow contracts](workflow.md).
+The inspector checks only its supported relations and finite-instance claims, such as logical upper witnesses and supported symbolic rank certificates. Its `unverified` fields remain important. Publication does not upgrade distance lower bounds, distance exactness, producer assurance, candidate counts, historical ledger usage, or runtime provenance into independently checked facts. See [workflow contracts](../programs.md).
 
 ## Bundle bytes and identities
 

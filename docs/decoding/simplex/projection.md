@@ -1,6 +1,6 @@
 # Structured decoding by projection and Walsh transform
 
-The [fractional gap](simplex_gap.md) has a direct solution using the
+The [fractional gap](gap.md) has a direct solution using the
 seed structure. On a simplex–repetition product, **every syndrome
 supported on one repetition slice** admits an exact minimum Z correction
 and a count of all tied physical words and logical classes. The procedure
@@ -47,7 +47,7 @@ entry is the sum of c(i) times (−1)^u(i). Its Walsh transform at a is
 total cost minus twice the cost of u XOR aG. This follows by summing
 the sign of each solution bit.
 
-The [integer transform](../src/qeclang/decoding/walsh.py) uses
+The [integer transform](../../../src/qeclang/decoding/walsh.py) uses
 O(n + k·2^k) arithmetic operations and O(2^k) auxiliary integers for
 n variables and k kernel coordinates. The generic solver explicitly
 budgets packed elimination and the transform. A large kernel can
@@ -72,7 +72,7 @@ into a count of distinct words.
 
 ## Applying it to the product
 
-The [seed decoder](../src/qeclang/decoding/simplex/seed.py) uses the
+The [seed decoder](../../../src/qeclang/decoding/simplex/seed.py) uses the
 path equations to construct the offset with zero bits at all
 power-of-two **labels**. The kernel signatures are 1 through 2^m − 1.
 There are only n + 1 table entries for n seed sites. The affine label
@@ -81,7 +81,7 @@ labels. On the distinguished all-ones seed syndrome this differs from
 the complement-based label in `simplex-gap classify` by XOR with
 2^m − 1. Both conventions identify the same logical classes.
 
-The [product decoder](../src/qeclang/decoding/simplex/product.py)
+The [product decoder](../../../src/qeclang/decoding/simplex/product.py)
 computes three quantities.
 
 * W is the seed minimum after XORing the syndrome slices. Any physical
@@ -103,7 +103,7 @@ When I = W, each combination of minimum slice words is optimal.
 The projected minimum is smaller than the seed distance. Two different
 combinations cannot give the same projection, so the product of slice
 multiplicities also counts the distinct logical classes. See the
-[proof](../report/sections/simplex/decoding.tex).
+[proof](../../../report/sections/simplex/decoding.tex).
 
 An `exact` weight can have null multiplicity if the interval closes by
 another argument. For `bounded` results the checked correction has
@@ -118,13 +118,13 @@ transform, and the work cap accumulates all transforms before execution.
 PYTHONPATH=src:scripts python -m simplex_gap.decode_benchmark > output/simplex-decode.jsonl
 ```
 
-The [oracle](../scripts/simplex_gap/projection_oracle.py) enumerated
+The [oracle](../../../scripts/simplex_gap/projection_oracle.py) enumerated
 all physical words and compared all 284 syndromes with the structured
 decoder. All 43 single-slice cases, including empty syndromes, had
 correct exact weights and counts. The other reported intervals also
 contained the true minima.
 
-An [exact chain trellis](simplex_trellis.md) subsequently closed all
+An [exact chain trellis](trellis.md) subsequently closed all
 of these small-system intervals and resolved the unknown tie counts.
 
 | m | b | Sites | Syndromes | Exact weights | Bounds only | Counts known |
@@ -134,7 +134,7 @@ of these small-system intervals and resolved the unknown tie counts.
 | 2 | 4 | 15 | 16 | 13 | 3 | 5 |
 | 3 | 2 | 18 | 256 | 175 | 81 | 87 |
 
-The [campaign](../scripts/simplex_gap/decode_benchmark.py) at
+The [campaign](../../../scripts/simplex_gap/decode_benchmark.py) at
 `08fd89c` also checked 28 corrections against separately materialized
 sparse products. The table summarizes the distinguished first-slice
 case on each shape. Elapsed times include structured decoding and

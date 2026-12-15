@@ -22,7 +22,7 @@ The source APIs and tests define executable coverage. Exact arithmetic, independ
 
 The catalog-to-archive path reuses a checked distance after rediscovering a
 presentation. Discovery costs and mandatory transport checks are reported
-separately in the [distance reuse example](distance_reuse.md). Independent
+separately in the [distance reuse example](workflows/archive/distance.md). Independent
 weight-three exclusions now support [exact distance four on the 32-qubit
 toric code](analysis/distance/low_weight_three.md).
 
@@ -45,7 +45,7 @@ The [sparse branch audit](analysis/distance/syndrome_branch.md) closes the 90- a
 gaps and independently checks distance eighteen on the 288-qubit code.
 Its verified site symmetries reduce the root set before branching.
 
-The [Lean half-support theorem](formal_exclusion.md) now covers arbitrary
+The [Lean half-support theorem](workflows/formal/exclusion.md) now covers arbitrary
 finite widths. Its companion executable checks small v3 literal instances.
 
 The [paired BB72 decoder study](paired_decoding.md) records 81 discordant
@@ -210,7 +210,7 @@ the distance-ten construction on shared physical errors. All four paired
 intervals contain zero. The largest concentration of failures occurs on
 trials where at least one sector needs the order-zero fallback.
 
-[Bounded syndrome search](branch_decoding.md) finds the unique six-site
+[Bounded syndrome search](decoding/branch.md) finds the unique six-site
 correction in one such failure. Its BP adapter can also introduce logical
 failures when a lighter correction changes the recovered logical class.
 The [held-out comparison](cyclic_rate/branch_results.md) found lower
@@ -223,7 +223,7 @@ to any two equal-length packed CSS codes under explicit native decoder
 policies. It reproduces the four 5% paired results and also supports a
 toric-code control. Full verification repeats the numerical computation.
 
-Two [workflow operations](memory_workflows.md) now produce and import
+Two [workflow operations](workflows/memory.md) now produce and import
 memory measurements. A combined order-63 program checks the exact
 distance-ten result and replays a 2,000-trial recovery comparison against
 the same ordered physical checks.
@@ -233,54 +233,54 @@ The [coverage bound](cyclic_rate/coverage_decoding.md) resolves 851 of
 It preserves completed minimum corrections and their tie order. Fresh
 errors are needed to measure the recovery effect independently.
 
-The [Lean coverage proof](formal_coverage.md) checks local exclusions
+The [Lean coverage proof](workflows/formal/coverage.md) checks local exclusions
 from integer prices. It covers both a whole search node and a specified
 child. Exhaustiveness of a complete decoding tree remains a separate
 obligation.
 
-[Global binary correction certificates](minimum_correction.md) combine
+[Global binary correction certificates](decoding/minimum/correction.md) combine
 integer prices with row-span parity. The complete Lean checker verifies
 126-site sector minima of nine, eight and six. A four-site example
 shows a gap in the original-row price relaxation.
 
-[Redundant checks](redundant_minimum.md) close the four-site gap and
+[Redundant checks](decoding/minimum/redundant.md) close the four-site gap and
 provide 90 more certificates on the archived packing successes. The
 Lean transfer theorem checks the row combinations before concluding
 minimality for the original system.
 
-The [price separation](price_separation.md) resolves the three
+The [price separation](decoding/minimum/price_separation.md) resolves the three
 remaining examples. Integer site charges rule out the pair price
 criterion, while selected XOR triples certify weight nine. Extending
 the available row combinations further need not make fractional
 coverage exact.
 
-The [simplex–repetition construction](simplex_gap.md) gives a growing
+The [simplex–repetition construction](decoding/simplex/gap.md) gives a growing
 gap even with every redundant parity equation. The sparse implementation
 retains maximum check weight and qubit degree at most seven. For the
 selected syndrome, minimum corrections occur in distinct logical classes.
 
-The [projection decoder](simplex_decode.md) solves any single-slice
+The [projection decoder](decoding/simplex/projection.md) solves any single-slice
 syndrome and reports physical bounds on arbitrary inputs. The finite
 oracle left 85 of 284 multi- and single-slice queries with open weight
 intervals. Simultaneous optimization of the slice and edge choices
 could resolve more cases.
 
-The [open-chain trellis](simplex_trellis.md) now answers every one
+The [open-chain trellis](decoding/simplex/trellis.md) now answers every one
 of the 284 small queries and checks five further cases against explicit
 edge transitions. Its state space is exponential in the seed check
 rank. Counting minimum corrections still leaves the total likelihood
 of each logical class undetermined.
 
-The [logical posterior calculation](simplex_posterior.md) sums the
+The [logical posterior calculation](decoding/simplex/posterior.md) sums the
 entire Z-stabilizer class under rational independent flip probabilities.
 At p = 1/4, the 29-site example has 295 syndromes where every
 minimum-weight choice loses to a more probable class.
 
-The [class spectrum and crossover](simplex_crossing.md) analysis
+The [class spectrum and crossover](decoding/simplex/crossing.md) analysis
 certifies the decision throughout 0 < p < 1/2 for 4,062 of the
 4,096 syndromes. Another 34 cases retain three competing groups.
 
-The [full decision envelope](simplex_crossing.md#full-decision-envelope)
+The [full decision envelope](decoding/simplex/crossing.md#full-decision-envelope)
 resolves those 34 and covers both halves of the channel range. A
 separate physical checker agrees on all switch brackets and ties.
 

@@ -14,7 +14,7 @@ inspection = inspect_run(program, run)
 assert inspection["status"] == "checked"
 ```
 
-Here `store` is an evidence reader, `bundle_id` identifies a previously stored bundle, and `"logical"` is a completed witness node in that bundle's program. `target` must be a `CSSCode`; serialized code records can be loaded explicitly with `qeclang.io.from_dict`. The four-map format is defined below. A complete runnable example is [reuse_upper.py](../examples/reuse_upper.py).
+Here `store` is an evidence reader, `bundle_id` identifies a previously stored bundle, and `"logical"` is a completed witness node in that bundle's program. `target` must be a `CSSCode`; serialized code records can be loaded explicitly with `qeclang.io.from_dict`. The four-map format is defined below. A complete runnable example is [reuse_upper.py](../../../examples/reuse_upper.py).
 
 `make_reuse_program(store, key, witness_node, target, maps, *, allow_prefix=False, limits=ArchiveLimits())` first calls [archive retrieval](archive.md), including a fresh independent scientific inspection under the reader's limits. It selects one instance-scoped `distance_upper_bound` claim, resolves the witness's nominal source node, and imports the completed source and certificate artifacts. It checks the source fingerprint, sector, bound, and certificate again. The source need not be the first literal or a requested output of the old program.
 
@@ -99,4 +99,4 @@ qeclang run output/reuse-program.json --inspect output/reuse-run.json
 
 Replace `BUNDLE_ID` and `logical` with the saved bundle key and witness node. `target.json` uses the positive CSS `qeclang.code.v1` format; `maps.json` contains the four arrays above. `reuse` opens the archive read-only and emits a program, not a new archive entry. It supports `--allow-prefix`, `--max-bundle-bytes`, and `--max-reader-steps` for the fresh archive inspection.
 
-The [reuse evaluation](witness_reuse_evaluation.md) compares witness recomputation, bounded distance search, explicit map production, and archive-read/rebind/inspection as separate measured scopes. Avoid interpreting saved search work as a universal speedup: small instances can cost less to recompute than to import and independently check.
+The [reuse evaluation](../validation/reuse.md) compares witness recomputation, bounded distance search, explicit map production, and archive-read/rebind/inspection as separate measured scopes. Avoid interpreting saved search work as a universal speedup: small instances can cost less to recompute than to import and independently check.

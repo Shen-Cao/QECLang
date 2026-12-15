@@ -16,7 +16,7 @@ accepted corrections. Each failure was a nontrivial logical residual.
 ## Changing the decoder
 
 The original policy uses normalized min-sum BP followed by OSD0 on
-nonconvergence. The [refined policy](../branch_decoding.md) additionally
+nonconvergence. The [refined policy](../decoding/branch.md) additionally
 searches the same sector through weight nine, up to 1,024 visited
 supports. It accepts only strict weight improvements.
 

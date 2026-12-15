@@ -1,6 +1,6 @@
 # Proving a minimum with additional check equations
 
-The [original price test](minimum_correction.md) sometimes fails on a
+The [original price test](correction.md) sometimes fails on a
 minimum correction because the measured rows share too much support.
 An XOR of existing checks supplies another valid equation. It requires
 no new physical measurement. Its syndrome bit is the XOR of the
@@ -32,7 +32,7 @@ assert check_redundant_minimum(matrix, 1, record)
 ## Certify an archived correction
 
 The following example uses A2 at trial 289 of the
-[5% experiment](cyclic_rate/branch_results.md). Install the optional
+[5% experiment](../../cyclic_rate/branch_results.md). Install the optional
 numeric dependencies for LP proposals.
 
 ```sh
@@ -58,7 +58,7 @@ only the additional attempt.
 
 For m checks of which v are violated, exactly v(m − v) pairs have
 opposite syndrome bits. Only these yield a violated XOR. The
-[producer](../src/qeclang/decoding/redundant/producer.py) checks this
+[producer](../../../src/qeclang/decoding/redundant/producer.py) checks this
 count against `max_pairs` before traversal. A bounded heap keeps the
 lightest distinct nonzero masks outside the measured row list. Ties
 favor lexicographically earlier index pairs. The retained combinations
@@ -66,7 +66,7 @@ are sorted by their coefficient lists before expansion. The original
 axis and bit caps also cover the expanded shape. LP allowances apply
 to each proposal separately.
 
-The [verifier](../src/qeclang/decoding/redundant/certificate.py) accepts
+The [verifier](../../../src/qeclang/decoding/redundant/certificate.py) accepts
 the original direct schema and `qeclang.redundant_minimum.v1`. The latter
 binds the original ordered matrix fingerprint, external syndrome,
 strictly ordered coefficient lists and an inner direct proof. Every
@@ -78,20 +78,20 @@ indices. Only positively priced auxiliary rows are retained. Any
 parity witness is expanded onto the original rows before unused checks
 are dropped.
 
-The [Lean transfer theorem](../formal/QECLang/RedundantMinimum.lean)
+The [Lean transfer theorem](../../../formal/QECLang/RedundantMinimum.lean)
 shows that two words with the same original syndrome have equal
 syndromes after appending arbitrary verified row combinations.
 The checker recomputes the XORs, matches the entire extended matrix,
 checks the original candidate syndrome and invokes the minimum checker
 on the extension. Its conclusion quantifies over the original system.
-The [negative controls](../formal/QECLang/RedundantFixtures.lean)
+The [negative controls](../../../formal/QECLang/RedundantFixtures.lean)
 include an independent extra equation that would incorrectly exclude
 a cheaper original solution. The theorem concerns the emitted typed
 rows. Python input parsing and the translation remain trusted.
 
 ## Archived study
 
-The [study driver](../scripts/branch_study/minima.py) rechecked all
+The [study driver](../../../scripts/branch_study/minima.py) rechecked all
 1,095 successful binary packing searches from the four original
 transcripts. A sector is counted each time it occurs, including a
 minimum tied with the original OSD0 result. The study excludes sectors
@@ -135,7 +135,7 @@ The [pair and triple separation](price_separation.md) subsequently
 identified an exact obstruction for all three remaining cases and
 proved the three minima using additional triple equations.
 
-Generate the original [branch transcripts](cyclic_rate/branch_protocol.md#controls-and-reproduction)
+Generate the original [branch transcripts](../../cyclic_rate/branch_protocol.md#controls-and-reproduction)
 before running the comparison. The primary mode uses the checked
 transcript identities and reruns packing, with no fresh sampling or BP
 execution. The smoke option uses the separate eight-trial records.

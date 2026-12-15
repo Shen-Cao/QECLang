@@ -11,7 +11,7 @@ code distance are separate questions.
 
 For the X component use Hz and the syndrome sz. For the Z component
 use Hx and sx. The following X example comes from
-[trial 8 at 7% noise](cyclic_rate/coverage_decoding.md#a-changed-recovery).
+[trial 8 at 7% noise](../../cyclic_rate/coverage_decoding.md#a-changed-recovery).
 Producing its prices uses the optional numeric dependencies. Checking
 the saved prices uses only exact integer operations.
 
@@ -38,7 +38,7 @@ qeclang minimum-correction check "$code" output/x-minimum.json \
 ```
 
 The CLI accepts positive CSS records and scalar cyclic manifests. The
-[Python checker](../src/qeclang/decoding/minimum_certificate.py) takes
+[Python checker](../../../src/qeclang/decoding/minimum_certificate.py) takes
 an arbitrary packed binary matrix. It binds the record to the exact
 ordered matrix, external syndrome and internally recomputed weight.
 
@@ -62,7 +62,7 @@ weight even when the price bound alone cannot.
 | Only column capacities | wB < P + B |
 | Verified all-ones row combination | wB < P + 2B |
 
-The [proposer](../src/qeclang/decoding/minimum_prices.py) first tries
+The [proposer](../../../src/qeclang/decoding/minimum_prices.py) first tries
 uniform prices and then reciprocal coverage prices. At each step it
 tries direct verification before requiring the parity witness. It can
 use the XOR of all rows or solve the transposed system for a subset.
@@ -94,7 +94,7 @@ Each displayed assignment uses the sum of all 63 checks. For instance
 the X price bound excludes weights through seven, and fixed odd parity
 excludes eight. Equivalent LP optima may produce different integer
 prices. The last Z correction also has an
-[independent exact enumeration](branch_decoding.md) that proves its
+[independent exact enumeration](../branch.md) that proves its
 uniqueness and a joint Pauli result for that trial.
 
 All three examples passed Python and Lean verification. One run with
@@ -118,7 +118,7 @@ The last three columns sum to zero, preventing an all-ones row
 combination. The price method is inconclusive even though bounded
 search proves this minimum.
 
-[Verified XOR equations](redundant_minimum.md) close this example using
+[Verified XOR equations](redundant.md) close this example using
 one additional check. Enable the second attempt with `--pair-rows 1`.
 
 ```python
@@ -134,9 +134,9 @@ assert propose_minimum_correction(matrix, 1, answer.error) is None
 
 ## Formal boundary
 
-The [parity theorem](../formal/QECLang/SyndromeParity.lean) and
-[minimum checker](../formal/QECLang/MinimumCorrection.lean) prove the
-implication at any finite bit width. The [bridge](../src/qeclang/interop/minimum.py)
+The [parity theorem](../../../formal/QECLang/SyndromeParity.lean) and
+[minimum checker](../../../formal/QECLang/MinimumCorrection.lean) prove the
+implication at any finite bit width. The [bridge](../../../src/qeclang/interop/minimum.py)
 emits the candidate, target, prices, optional row indices and **every**
 original check, including zero-price and redundant rows. Lean checks
 attainment, the physical Hamming weight and universal minimality by

@@ -1,6 +1,6 @@
 # A gap that survives every redundant parity check
 
-The [pair and triple examples](price_separation.md) show that more
+The [pair and triple examples](../minimum/price_separation.md) show that more
 check equations can improve a price bound. They also raise a natural
 question. Can all possible XOR equations together prove every minimum?
 
@@ -15,7 +15,7 @@ For instance, at m = 4 the default code is `[[197,4,8]]`. Its selected
 syndrome has 15 weight-seven corrections in 15 distinct logical
 classes. The fractional optimum is five.
 
-The [projection decoder](simplex_decode.md) computes this minimum from
+The [projection decoder](projection.md) computes this minimum from
 the syndrome and also handles arbitrary single-slice inputs.
 
 ## Inspect a correction
@@ -47,7 +47,7 @@ pairs. The physical commands take a separate `--max-sites` limit.
 
 ## Family and distances
 
-The [path construction](../report/sections/simplex/paths.tex) selects
+The [path construction](../../../report/sections/simplex/paths.tex) selects
 n − m independent triples of binary labels with XOR zero. Their parity
 check A has row weight three and column weight at most five. The
 kernel consists of the evaluations of all linear functionals on
@@ -104,7 +104,7 @@ checks. Repeating the sum across the repetition coordinate cancels all
 CC sites and produces a violated row supported on the line in every
 slice. Giving these rows unit price loads each VV site (n − 1)/2 times.
 The resulting ratio is n/3, proving optimality of both relaxations.
-The [full proof](../report/sections/simplex/gap.tex) also rules out the
+The [full proof](../../../report/sections/simplex/gap.tex) also rules out the
 parity shortcut at m ≥ 4. The additive gap (n − 3)/6 grows on the order
 of the square root of N at the default length.
 
@@ -122,20 +122,20 @@ mkdir -p output
 PYTHONPATH=src:scripts python -m simplex_gap.benchmark > output/simplex-gap.jsonl
 ```
 
-The [campaign](../scripts/simplex_gap/benchmark.py) at `bb19cc3`
+The [campaign](../../../scripts/simplex_gap/benchmark.py) at `bb19cc3`
 passed the following checks.
 
-* The [finite oracle](../scripts/simplex_gap/oracle.py) matched all six
+* The [finite oracle](../../../scripts/simplex_gap/oracle.py) matched all six
   products for m = 2, 3, 4 and b = 2, 3. At m = 4, b = 3 it enumerated
   the projected kernel and all lifts at the lower bound. At the other
   five points it scanned the full Z kernel. The X distance came from
   kernel enumeration or increasing physical weight layers. Every
   projected parity mixture was checked with rational arithmetic.
-* The [line checker](../src/qeclang/analysis/simplex_lines.py)
+* The [line checker](../../../src/qeclang/analysis/simplex_lines.py)
   reconstructed every charged row from the actual physical X checks
   for m = 2 through 6 at the default lengths. At m = 6 this involved
   651 lines, 378,272 physical row XORs and 1,867,718 incidence visits.
-* The [sparse constructor](../src/qeclang/constructions/simplex_product.py)
+* The [sparse constructor](../../../src/qeclang/constructions/simplex_product.py)
   materialized products through m = 9 and checked the syndrome of a
   minimum word. Classifying that word and a stabilizer translate gave
   the same label. The table shows selected materializations. Distances
@@ -150,7 +150,7 @@ passed the following checks.
 | 8 | 64,009 | 8 | 128 | 127 | 85 | 316,463 | 7 / 7 |
 | 9 | 258,826 | 9 | 256 | 255 | 511/3 | 1,286,196 | 7 / 7 |
 
-The [symbolic profile](../src/qeclang/analysis/simplex_gap.py)
+The [symbolic profile](../../../src/qeclang/analysis/simplex_gap.py)
 was also evaluated at m = 16, 32, 64, 256 and 1,024. The last case
 computes a 2,048-bit integer for N without constructing a single check.
 These formula evaluations do not constitute independent physical

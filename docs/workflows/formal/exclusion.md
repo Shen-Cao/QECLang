@@ -8,7 +8,7 @@ between a support of weight at most `b` and its representative. The proof
 splits a physical vector into two parts and uses closure of the span under
 XOR. The module also proves the even and odd threshold cases. A separate
 nontrivial upper witness is needed to conclude a finite distance.
-[Theorem](../formal/QECLang/HalfSupport.lean).
+[Theorem](../../../formal/QECLang/HalfSupport.lean).
 
 The executable checker offers a second route on small instances. It evaluates
 the submitted generator-index lists as literal XORs and adds zero to the
@@ -19,7 +19,7 @@ the two half-supports of a cycle have the same syndrome, so their differences
 with a common representative sum to that cycle. Lean proves that the vector
 enumeration is complete and that accepting the coverage check entails
 stabilizer membership for every such vector.
-[Checker](../formal/QECLang/ExclusionChecker.lean).
+[Checker](../../../formal/QECLang/ExclusionChecker.lean).
 
 ## Reproduce a certificate
 

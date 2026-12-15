@@ -1,6 +1,6 @@
 # Testing bounded refinement on fresh errors
 
-The question is whether the [branch policy](../branch_decoding.md)
+The question is whether the [branch policy](../decoding/branch.md)
 changes whole-block recovery relative to BP with OSD0. Use the same
 two 126-qubit presentations and the same physical model as in the
 [earlier comparison](decoding.md). The [protocol module](../../scripts/branch_study/protocol.py)

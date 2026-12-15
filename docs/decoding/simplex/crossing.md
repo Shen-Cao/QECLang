@@ -1,6 +1,6 @@
 # Logical decisions over a continuous noise interval
 
-For the [29-qubit example](simplex_posterior.md) with violated X checks
+For the [29-qubit example](posterior.md) with violated X checks
 0, 2, 4 and 6, the optimal Z recovery changes class **exactly once**
 as the independent flip probability p increases from zero to one half.
 The transition satisfies the strict bound
@@ -32,7 +32,7 @@ qeclang simplex-gap crossover --m 3 --length 3 --precision 64 output/reversal.js
 python -I -S scripts/simplex_gap/check_crossing.py
 ```
 
-The [isolated checker](../scripts/simplex_gap/check_crossing.py)
+The [isolated checker](../../../scripts/simplex_gap/check_crossing.py)
 reconstructs the matrix and logical labels without any QECLang imports.
 It splits 29 sites into groups of 14 and 15. For every word on the
 second group, it looks up all matching words on the first. The complete
@@ -44,7 +44,7 @@ returns a bracket of width at most 2^(−precision).
 
 ## From counts to comparisons
 
-The [spectrum transfer](../src/qeclang/decoding/simplex/spectrum.py)
+The [spectrum transfer](../../../src/qeclang/decoding/simplex/spectrum.py)
 records the count A(l,w) of weight-w words with logical label l. For a
 seed of n variables and b repetition slices, each partial VV assignment
 determines all completed CC edges. No intermediate count exceeds 2^(nb).
@@ -61,7 +61,7 @@ The transformed coefficient at degree k is
 g(l,k) = sum over w ≤ k of A(l,w) binom(N−w,k−w).
 ```
 
-The [analysis](../src/qeclang/analysis/posterior_crossing.py) computes
+The [analysis](../../../src/qeclang/analysis/posterior_crossing.py) computes
 these coefficients by triangular integer additions. Identical vectors
 tie throughout the open interval. A coefficientwise larger vector
 with at least one strict improvement wins everywhere on it. After
@@ -75,7 +75,7 @@ exactly once. The result is `single_crossing`, with the root bracket,
 two winning sets and their tie at the root. For the example above the
 difference is class 0 minus class 5. The negative degrees are 3 through
 8, the positive degrees 9 through 26. Class 0 dominates all other
-classes except 5. See the [proof](../report/sections/simplex/crossover.tex).
+classes except 5. See the [proof](../../../report/sections/simplex/crossover.tex).
 
 If these tests are insufficient the result is `unresolved`.
 No decision regions are reported. Endpoints are evaluated separately.
@@ -90,9 +90,9 @@ account for these observations.
 PYTHONPATH=src:scripts python -m simplex_gap.crossing_benchmark > output/crossovers.json
 ```
 
-At `d7fa253` a separate [physical column convolution](../scripts/simplex_gap/posterior_table.py)
+At `d7fa253` a separate [physical column convolution](../../../scripts/simplex_gap/posterior_table.py)
 with a different integer base matched every weight coefficient computed
-by the trellis. The [census](../scripts/simplex_gap/crossing_benchmark.py)
+by the trellis. The [census](../../../scripts/simplex_gap/crossing_benchmark.py)
 also checked the certified decisions against exact rational evaluations
 at p = 1/10, 1/5 and 1/4.
 
@@ -118,7 +118,7 @@ channel when the complete spectra are unaffordable.
 
 ## Full decision envelope
 
-The [envelope analysis](../src/qeclang/analysis/posterior_envelope.py)
+The [envelope analysis](../../../src/qeclang/analysis/posterior_envelope.py)
 determines the set of most probable labels throughout both open halves
 of the probability range. It evaluates 0, 1/2 and 1 separately. For
 example, the following syndrome has two changes below one half.
@@ -149,14 +149,14 @@ is specified by its two competing groups and a rational bracket.
 `envelope_decision` returns the maximizing labels at a rational point,
 an empty list for an impossible observation, or `None` if a bracket
 or unresolved half prevents a decision. For a rational point inside
-an isolating bracket use [direct evaluation](simplex_posterior.md).
+an isolating bracket use [direct evaluation](posterior.md).
 The default precision is 64 bits. The pair budget covers the two
 halves together. A failed sign test or overlapping brackets yield
 `unresolved` for that half, with no inferred regions.
 
-At `eb4e67a` the [library and physical checker](../scripts/simplex_gap/envelope_benchmark.py)
+At `eb4e67a` the [library and physical checker](../../../scripts/simplex_gap/envelope_benchmark.py)
 agreed on every region, root bracket, crossing tie and endpoint for
-all 4,096 syndromes. The [isolated checker](../scripts/simplex_gap/check_envelopes.py)
+all 4,096 syndromes. The [isolated checker](../../../scripts/simplex_gap/check_envelopes.py)
 reconstructs spectra by column convolution and compares the original
 integer masses on both sides of each root. For the upper half it
 uses error complementation, which XORs the syndrome with 1,170

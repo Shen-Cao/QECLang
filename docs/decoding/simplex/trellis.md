@@ -1,6 +1,6 @@
 # Exact mixed-slice decoding on an open chain
 
-The [projection method](simplex_decode.md) can leave a weight interval
+The [projection method](projection.md) can leave a weight interval
 or an unknown tie count. The exact trellis resolves both when the
 simplex matrix has few enough independent check rows. It minimizes
 the Hamming weight of a binary Z correction and counts **physical
@@ -66,7 +66,7 @@ to determine the outgoing edge and pay its Hamming weight. On the
 last slice only the prescribed zero edge is permitted. This yields
 all feasible paths without forming a quadratic transition table.
 
-The [solver](../src/qeclang/decoding/simplex/trellis.py) retains one
+The [solver](../../../src/qeclang/decoding/simplex/trellis.py) retains one
 representative in slice order at each minimum. On a tie the path
 counts add and the logical-label sets are unioned. Each label is the
 projection onto power-of-two simplex coordinates across all slices.
@@ -74,7 +74,7 @@ Taking one such site permutes the label set by flipping the associated
 bit. The representative favors skipping the current site on equal
 cost. The final correction is returned in the original VV, CC order
 and checked against all measured equations. See the
-[derivation](../report/sections/simplex/trellis.tex).
+[derivation](../../../report/sections/simplex/trellis.tex).
 
 ## Budgets
 
@@ -99,12 +99,12 @@ publishing a partial count. The supported maximum is 4,096 bits.
 PYTHONPATH=src:scripts python -m simplex_gap.trellis_benchmark > output/trellis.jsonl
 ```
 
-The [physical oracle](../scripts/simplex_gap/projection_oracle.py)
+The [physical oracle](../../../scripts/simplex_gap/projection_oracle.py)
 checked all 284 syndromes on four small products. It verified the
 exact weight, physical count and full set of logical labels, including
 all 85 weights and 185 counts left open by projection.
 
-A [second implementation](../scripts/simplex_gap/transition_oracle.py)
+A [second implementation](../../../scripts/simplex_gap/transition_oracle.py)
 enumerates every seed word to tabulate syndrome minima, then explicitly
 compares incoming and outgoing edges. The campaign at `03188ed` matched
 all five selected results, including three mixed-slice samples from the
@@ -124,5 +124,5 @@ single process CPU observations with setup, excluding separate
 physical verification. Costs of individual operations differ between
 the methods. Minimum-weight counts do not include heavier stabilizer
 translates and therefore do not determine posterior probabilities.
-The [exact posterior decoder](simplex_posterior.md) includes those
+The [exact posterior decoder](posterior.md) includes those
 translates under independent Z noise.

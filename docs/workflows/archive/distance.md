@@ -49,7 +49,7 @@ The new program embeds:
 
 The exclusion memberships and upper certificates stay bound to their original source presentation. They are not relabeled to claim that old generator indices describe the target. The checked relation carries the resulting interval to the target instead. This matters when generator order, dependencies, or check counts change.
 
-`css.import_exclusion` accepts only completed `excluded` evidence and independently verifies its obligation completeness and generator identities. A producer refusal or a `found` upper witness cannot serve as a lower premise. Logical upper certificates separately establish that a finite nontrivial logical exists. See the [low-weight exclusion proof](analysis/distance/low_weight.md) for the distinction from a vacuous exclusion at \(k=0\).
+`css.import_exclusion` accepts only completed `excluded` evidence and independently verifies its obligation completeness and generator identities. A producer refusal or a `found` upper witness cannot serve as a lower premise. Logical upper certificates separately establish that a finite nontrivial logical exists. See the [low-weight exclusion proof](../../analysis/distance/low_weight.md) for the distinction from a vacuous exclusion at \(k=0\).
 
 No distance search, exclusion producer, certificate producer, elimination, or map discovery occurs in reuse. The example can run with both candidate enumeration and exclusion-production budgets set to zero. Verification still costs work: retrieval inspects the archive, execution checks the embedded premises and relation, and independent inspection checks the new run again. The helper never writes storage. Publishing the new run requires a separate explicit `publish` call.
 
@@ -83,7 +83,7 @@ The four explicit support-index arrays certify, separately for X and Z,
 H^t=A H^s,\qquad H^s=B H^t.
 \]
 
-Forward rows index source generators; reverse rows index target generators. Lists must contain distinct increasing zero-based indices. The full map format and a redundant-check example appear in [upper-witness reuse](reuse.md). The reader checks XOR identities without finding maps or eliminating matrices.
+Forward rows index source generators; reverse rows index target generators. Lists must contain distinct increasing zero-based indices. The full map format and a redundant-check example appear in [upper-witness reuse](witness.md). The reader checks XOR identities without finding maps or eliminating matrices.
 
 Equal row spaces preserve the positive CSS code on fixed physical coordinates, so both sector distances and their minimum are unchanged. The maps need not be inverse on arbitrary syndrome strings when checks are redundant. Generator weights, Tanner graphs, decoder behavior, and measurement costs may change. This relation does not certify that a new check presentation remains uniformly sparse as a family.
 
@@ -102,7 +102,7 @@ permutation and generator maps. Its `source` and `target` fields identify
 the two packed CSS presentations. For scalar cyclic seeds,
 `qeclang orbit SOURCE.json TARGET.json --emit-relation` derives the maps
 from the action on the two supports. Reuse binds and checks these equations
-in either orientation. [Cyclic affine equivalence](analysis/catalog/cyclic_affine.md).
+in either orientation. [Cyclic affine equivalence](../../analysis/catalog/cyclic_affine.md).
 
 The selected source must have a supported native proof join. A raw `css.distance` report is not reusable as an independently checked interval, even when its producer labels it exact. An archive node whose interval was itself obtained by `css.transport_distance` is explicitly refused by this helper, including transported sector parents of a full join. It does not recursively reconstruct arbitrary transport ancestry. Native joins with imported exclusion and upper-witness ancestors are supported.
 

@@ -80,17 +80,17 @@ qeclang run examples/programs/transport.json --replay results/transport-run.json
 qeclang run examples/programs/transport.json --inspect results/transport-run.json
 ```
 
-See [workflow programs](docs/workflow.md) for the supported operations, the
+See [workflow programs](docs/workflows/programs.md) for the supported operations, the
 meaning of partial results, and the trust boundary for replay.
 
 The [cyclic rank program](examples/programs/cyclic_rank.json) constructs a
 twelve-qubit lifted product from polynomial seeds. Its saved rank traces let
 the inspector verify the two logical qubits independently. A separate node
 compares the explicit binary presentation with the seed action on physical
-coordinates. [Evaluation on small CSS codes](docs/workflow_evaluation.md)
+coordinates. [Evaluation on small CSS codes](docs/workflows/validation/execution.md)
 compares direct execution, artifact handling, replay, and inspection.
 
-Use the [evidence archive](docs/archive.md) to retain a program and its run for a
+Use the [evidence archive](docs/workflows/archive/archive.md) to retain a program and its run for a
 later session. Publication is an explicit operation. Readers fetch a bundle by
 digest and independently inspect its claims under their own limits. A checked
 prefix can retain a parameter proof when a subsequent binary expansion was
@@ -99,7 +99,7 @@ refused.
 The [cross-run reuse example](examples/reuse_upper.py) imports a checked witness
 from storage, proves equality of the old and new CSS generator spaces, and
 emits a certificate on the new presentation with zero new search candidates.
-The [comparison with fresh target analysis](docs/witness_reuse_evaluation.md)
+The [comparison with fresh target analysis](docs/workflows/validation/reuse.md)
 reports both the resulting bounds and the costs of deriving and checking maps.
 
 The [Steane distance program](examples/programs/exact_steane.json) also produces
@@ -111,7 +111,7 @@ weight further. It excludes weight-three logicals in both sectors using
 syndrome-class triples and combines those proofs with weight-four witnesses.
 The [distance-four example](docs/analysis/distance/low_weight_three.md) includes separate
 checks of the two ranks and exhaustive small-support comparisons.
-An [archived distance proof](docs/distance_reuse.md) can be reconstructed and
+An [archived distance proof](docs/workflows/archive/distance.md) can be reconstructed and
 transported to an explicitly equivalent measurement presentation. The target
 claim identifies its source interval and the physical relation used.
 
@@ -121,7 +121,7 @@ presentations, returning explicit generator maps where the check lists differ.
 Results distinguish [parameter matches, verified equality and unresolved comparisons](docs/analysis/catalog/lookup.md).
 `qeclang catalog recognize CODE.json` searches for an unknown permutation
 of the physical qubits and returns the generator maps for each verified match.
-A [distance reuse program](docs/distance_reuse.md) can use a selected match
+A [distance reuse program](docs/workflows/archive/distance.md) can use a selected match
 to carry an archived sector or full distance interval to the candidate.
 The [qLDPC comparison](docs/analysis/catalog/qldpc_comparison.md) reports rank and sector-distance
 checks on the corpus and gives the coordinate conventions used to compare independent constructors.
@@ -267,23 +267,23 @@ verified individual recoveries and paired failure-rate intervals.
 [`qeclang decode-matched`](docs/matched_decoding.md) compares equal-length
 codes with independent logical frames, including the [126-qubit decoder
 study](docs/cyclic_rate/decoding.md).
-[`qeclang decode-syndrome`](docs/branch_decoding.md) searches for
+[`qeclang decode-syndrome`](docs/decoding/branch.md) searches for
 minimum-weight binary corrections under separate weight and node limits.
-The [Lean coverage checker](docs/formal_coverage.md) verifies local
+The [Lean coverage checker](docs/workflows/formal/coverage.md) verifies local
 exclusions from two recorded 126-site search states.
-[`qeclang minimum-correction`](docs/minimum_correction.md) can also prove
+[`qeclang minimum-correction`](docs/decoding/minimum/correction.md) can also prove
 global minimum Hamming weight for a supplied binary syndrome.
-Three [price separation examples](docs/price_separation.md) show why
+Three [price separation examples](docs/decoding/minimum/price_separation.md) show why
 triple XOR checks can prove more than all pairs in this relaxation.
-The [simplex–repetition family](docs/simplex_gap.md) exhibits a growing
+The [simplex–repetition family](docs/decoding/simplex/gap.md) exhibits a growing
 gap even when every redundant parity equation is available.
-[Projection](docs/simplex_decode.md) and [exact trellis decoding](docs/simplex_trellis.md)
+[Projection](docs/decoding/simplex/projection.md) and [exact trellis decoding](docs/decoding/simplex/trellis.md)
 address different sizes of the same family.
-The [logical posterior example](docs/simplex_posterior.md) gives an
+The [logical posterior example](docs/decoding/simplex/posterior.md) gives an
 exact case where a heavier correction improves recovery.
-The [crossover calculation](docs/simplex_crossing.md) certifies the
+The [crossover calculation](docs/decoding/simplex/crossing.md) certifies the
 noise probability at which its preferred logical class changes.
-The [full decision envelope](docs/simplex_crossing.md#full-decision-envelope)
+The [full decision envelope](docs/decoding/simplex/crossing.md#full-decision-envelope)
 covers every syndrome of the 29-site example under independent Z noise.
 The [held-out fallback study](docs/cyclic_rate/branch_results.md) measures
 changes in block failure and decoder cost on both codes.
@@ -305,7 +305,7 @@ qeclang study results/study.sqlite3 --trials 20 --strategy mutate --seed 7
 qeclang study-audit results/study.sqlite3 --trial 0 > results/trial-0-audit.json
 ```
 
-See [decoding methods](docs/decoding.md) for iterative decoder assumptions and
+See [decoding methods](docs/decoding/methods.md) for iterative decoder assumptions and
 the distinction between syndrome convergence and logical success.
 
 The optional [circuit-memory workflow](docs/circuits.md) preserves raw detector
@@ -331,7 +331,7 @@ For optional general-noise experiments, see [channels](docs/foundations/channels
 conversion to a recovery channel requires an explicit repair policy when needed.
 
 [Family contracts](docs/structured_families.md), [study persistence](docs/search_studies.md),
-and [formal verification scope](docs/formal.md) describe the respective trust and
+and [formal verification scope](docs/workflows/formal/parity.md) describe the respective trust and
 resource boundaries. The abelian backends have separate field/component limits;
 pure power-of-two groups can still require full-size components.
 

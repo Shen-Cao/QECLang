@@ -28,7 +28,7 @@ that must transport errors through a proven equivalence, use
 Each trial gives both decoders the same X and Z error masks. A Y error
 sets both components on its site. The two observed syndrome pairs are
 computed independently, each in its own ordered check basis. The native
-policy is [normalized min-sum BP with order-zero fallback](decoding.md)
+policy is [normalized min-sum BP with order-zero fallback](decoding/methods.md)
 using component probabilities 2p/3. Both arms are called on every trial,
 including repeated syndromes.
 

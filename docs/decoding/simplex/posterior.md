@@ -1,7 +1,7 @@
 # When the lightest correction loses
 
 Consider independent Z flips with probability 1/4, perfect measurements
-and the 29-site [simplex–repetition product](simplex_gap.md) with
+and the 29-site [simplex–repetition product](gap.md) with
 m = b = 3. Suppose X checks 0, 2, 4 and 6 are violated. The unique
 lightest correction occupies sites 2, 6 and 10. A correction on
 **15, 21, 22 and 23** has one extra site but belongs to a more
@@ -41,7 +41,7 @@ assert Fraction(*result["map_success"]) == Fraction(126927, 591640)
 ```
 
 At p = 1/10 the same syndrome favors class 5. At p = 1/2 every
-logical class has equal mass. An [exact crossover calculation](simplex_crossing.md)
+logical class has equal mass. An [exact crossover calculation](crossing.md)
 locates the single change between these probabilities.
 The decoder takes a rational probability
 in [0,1] and reduces it before computation. It models only Z flips.
@@ -75,8 +75,8 @@ common denominator dᴺ. No floating-point arithmetic enters the decision.
 
 ## Computation
 
-The [integer transfer](../src/qeclang/decoding/simplex/posterior.py)
-extends the [minimum trellis](simplex_trellis.md) with one state per
+The [integer transfer](../../../src/qeclang/decoding/simplex/posterior.py)
+extends the [minimum trellis](trellis.md) with one state per
 logical label at every edge mask. For a VV site, multiply the skipped
 mass by d − a and the selected mass by a, then add. Charge every
 interior edge mask according to its weight. Unlike minimum tracking,
@@ -100,13 +100,13 @@ and refuses m = 5.
 PYTHONPATH=src:scripts python -m simplex_gap.posterior_benchmark > output/posterior.jsonl
 ```
 
-The [benchmark](../scripts/simplex_gap/posterior_benchmark.py) at
+The [benchmark](../../../scripts/simplex_gap/posterior_benchmark.py) at
 `96dc82e` checked the reversal by enumerating every Z-stabilizer
-translate in each of the eight classes. This [independent enumeration](../scripts/simplex_gap/posterior_oracle.py)
+translate in each of the eight classes. This [independent enumeration](../../../scripts/simplex_gap/posterior_oracle.py)
 visited 131,072 words. Class 0 has mass 17,069,126,713,344 and class
 5 has mass 14,509,366,050,816. The normalizer is 79,563,671,470,080.
 
-An [independent convolution](../scripts/simplex_gap/posterior_table.py)
+An [independent convolution](../../../scripts/simplex_gap/posterior_table.py)
 on physical site columns computed all joint masses and minimum weights
 for all 4,096 syndromes. Each matched the separate conditional trellis
 evaluation. The following table gives rounded unconditional success

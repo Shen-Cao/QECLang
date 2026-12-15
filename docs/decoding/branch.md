@@ -1,6 +1,6 @@
 # Bounded syndrome decoding by support search
 
-[Trial 1,799](cyclic_rate/decoding.md#where-the-decoder-failed) on the
+[Trial 1,799](../cyclic_rate/decoding.md#where-the-decoder-failed) on the
 distance-ten construction provides a concrete recovery problem. The BP
 decoder recovered both X components, but the Z fallback proposed 24
 flips and left a logical residual. The ordered syndromes alone suffice
@@ -18,7 +18,7 @@ visits 15 supports and returns 38, 39, 107, 110, 120 and 122. The union
 has weight six. The CLI reports `logical_success: null` because the
 syndrome alone does not specify the physical error.
 
-The [separate checker](../scripts/order63_decoding/check_six.py) uses
+The [separate checker](../../scripts/order63_decoding/check_six.py) uses
 only the Python standard library. It regenerates the physical error,
 checks the recorded OSD0 correction and its odd-pairing witness, and
 computes **all** minimum corrections by a different algorithm. For
@@ -82,11 +82,11 @@ the explicit search stack. Shape and incidence checks precede sparse
 lowering. This proxy excludes the caller's inputs, Python overhead and
 transient arithmetic and sorting storage.
 
-The [differential tests](../tests/test_branch_decoder_oracle.py)
+The [differential tests](../../tests/test_branch_decoder_oracle.py)
 enumerate all 1,235 binary matrices with each axis at most four and
 area at most nine. Across both backends, every syndrome and every radius
 give 75,034 queries. The oracle constructs each syndrome's full set of
-minimum words and accepts any tied optimum. [Additional controls](../tests/test_branch_decoding.py)
+minimum words and accepts any tied optimum. [Additional controls](../../tests/test_branch_decoding.py)
 exercise pinned bits, sparse admission and a depth of 1,060.
 
 ## Additional coverage bound
@@ -94,8 +94,8 @@ exercise pinned bits, sparse admission and a depth of 1,060.
 Select `bound="coverage"` on `BranchDecoder`, `BPBranchDecoder` or
 `CSSBPBranchDecoder`, or pass `--bound coverage` to `decode-syndrome`.
 The default `packing` policy retains the existing candidate order and
-search traces. Version-one [memory requests](memory_pair.md) use that
-default. The [comparison on archived stalls](cyclic_rate/coverage_decoding.md)
+search traces. Version-one [memory requests](../memory_pair.md) use that
+default. The [comparison on archived stalls](../cyclic_rate/coverage_decoding.md)
 measures how often the stronger bound resolves a previous cutoff.
 
 Let U contain the currently violated rows. Each eligible site j touches
@@ -111,7 +111,7 @@ packed site masks. At five or more it bounds c(j) by D, the smaller of
 the global maximum column weight and the number of violated checks.
 Using the resulting smaller prices preserves the lower bound. The
 possible denominators 1, 2, 3, 4 and D all divide 12D. The
-[price calculation](../src/qeclang/decoding/coverage_bound.py) therefore
+[price calculation](../../src/qeclang/decoding/coverage_bound.py) therefore
 uses integer arithmetic throughout.
 
 If r sites remain and total price exceeds r, exclude the node. For a
@@ -126,13 +126,13 @@ every previously completed answer is preserved.
 With n variables, m checks and radius r, the additional packed allowance
 is `5*(n+m) + m*m.bit_length() + (r+1)*n` bits. It includes the site
 and row masks, violated row indices and a skipped-child mask per depth.
-The [argument](../report/sections/decoding/coverage.tex) gives a bound
+The [argument](../../report/sections/decoding/coverage.tex) gives a bound
 on visited supports. Runtime depends on the extra work at each visit.
-The [differential oracle](../tests/test_branch_coverage_oracle.py)
+The [differential oracle](../../tests/test_branch_coverage_oracle.py)
 checks all 1,028,401 syndrome, pinned-bit and radius combinations on
 the 1,235 small matrices.
 
-The [Lean coverage checker](formal_coverage.md) proves the local
+The [Lean coverage checker](../workflows/formal/coverage.md) proves the local
 inequalities and verifies concrete node and child exclusions using
 the actual 126-site example.
 
@@ -167,5 +167,5 @@ or improve logical recovery. For example, take four sites, no X checks
 and Z check masks 13 and 14. X errors 3 and 4 have identical syndromes
 and differ by a nontrivial logical. Changing a correction from 3 to 4
 helps one of these errors and harms the other. The six-flip example was
-selected from a known failure. The [held-out comparison](cyclic_rate/branch_results.md)
+selected from a known failure. The [held-out comparison](../cyclic_rate/branch_results.md)
 measures gains and losses on new errors.
