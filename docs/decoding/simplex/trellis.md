@@ -1,5 +1,7 @@
 # Exact mixed-slice decoding on an open chain
 
+[Documentation](../../README.md) / [Decoding](../README.md) / [Simplex–repetition](README.md)
+
 The [projection method](projection.md) can leave a weight interval
 or an unknown tie count. The exact trellis resolves both when the
 simplex matrix has few enough independent check rows. It minimizes

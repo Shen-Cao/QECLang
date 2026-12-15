@@ -1,5 +1,7 @@
 # Run records, replay and inspection
 
+[Documentation](../README.md) / [Workflows](README.md)
+
 Use **replay** to ask whether the same implementation reproduces the run.
 Use **inspection** to ask which claims the saved evidence establishes.
 A reader can also inspect a [completed prefix](#inspecting-a-completed-prefix)

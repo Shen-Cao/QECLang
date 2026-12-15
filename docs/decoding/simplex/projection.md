@@ -1,5 +1,7 @@
 # Structured decoding by projection and Walsh transform
 
+[Documentation](../../README.md) / [Decoding](../README.md) / [Simplex–repetition](README.md)
+
 The [fractional gap](gap.md) has a direct solution using the
 seed structure. On a simplex–repetition product, **every syndrome
 supported on one repetition slice** admits an exact minimum Z correction

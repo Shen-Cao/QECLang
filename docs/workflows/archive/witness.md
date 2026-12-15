@@ -1,5 +1,7 @@
 # Reusing checked logical upper witnesses
 
+[Documentation](../../README.md) / [Workflows](../README.md) / [Archives](README.md)
+
 An archived CSS logical witness can supply an upper bound for a different check presentation of the same positive CSS code. Reuse requires explicit generator maps in both directions and keeps the physical qubit coordinates fixed. It carries a finite-instance upper witness; it does not import the producer's lower bound or distance-optimality claim.
 
 ## Assemble, execute, and inspect

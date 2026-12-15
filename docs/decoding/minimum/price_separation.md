@@ -1,5 +1,7 @@
 # Three corrections that need more than pairwise checks
 
+[Documentation](../../README.md) / [Decoding](../README.md) / [Minimum corrections](README.md)
+
 The [archived price study](redundant.md#archived-study)
 left three weight-nine corrections without certificates. For each
 one, **no assignment of nonnegative prices on the original checks and

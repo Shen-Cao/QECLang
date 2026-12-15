@@ -1,5 +1,7 @@
 # Reusing checked distance intervals
 
+[Documentation](../../README.md) / [Workflows](../README.md) / [Archives](README.md)
+
 A checked finite distance interval can be reused when an explicit relation preserves the physical Hamming metric and the relevant CSS sector. The reuse helper reconstructs the archived interval from its actual exclusion and upper-witness evidence, then produces a new program that checks the relation to the target. It supports both bounded intervals and exact distances; equality of scalar code parameters alone is insufficient.
 
 ## API and example

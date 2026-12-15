@@ -1,5 +1,7 @@
 # Pair a code construction with a memory experiment
 
+[Documentation](../README.md) / [Workflows](README.md)
+
 The [example program](../../examples/programs/memory_pair.json) constructs
 an order-five cyclic lift, lowers it to ordered CSS checks and compares
 two decoders on those checks. Its eight trials exercise the data path.

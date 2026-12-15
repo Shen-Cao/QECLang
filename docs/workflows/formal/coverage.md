@@ -1,5 +1,7 @@
 # Checked local exclusions for syndrome decoding
 
+[Documentation](../../README.md) / [Workflows](../README.md) / [Lean verification](README.md)
+
 The [coverage decoder](../../decoding/branch.md#additional-coverage-bound)
 can sometimes rule out a whole search node. Sometimes it can exclude
 only completions using one proposed site. The Lean checker establishes

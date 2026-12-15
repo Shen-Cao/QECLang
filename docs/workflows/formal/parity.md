@@ -1,5 +1,7 @@
 # Formal parity-witness checker
 
+[Documentation](../../README.md) / [Workflows](../README.md) / [Lean verification](README.md)
+
 The Lean project proves a narrow statement needed by QEC logical-witness verification: if a binary vector `dual` has even parity against every supplied generator row and odd parity against a candidate, that candidate is outside the rows' GF(2) span.
 
 The CSS-sector wrapper additionally certifies zero syndrome against the opposite-sector rows. Interpreting this result as a logical witness relies on a valid CSS code and the appropriate quotient. The parity checker alone leaves the physical weight and minimum distance unproved.

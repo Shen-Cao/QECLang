@@ -1,5 +1,7 @@
 # When the lightest correction loses
 
+[Documentation](../../README.md) / [Decoding](../README.md) / [Simplex–repetition](README.md)
+
 Consider independent Z flips with probability 1/4, perfect measurements
 and the 29-site [simplex–repetition product](gap.md) with
 m = b = 3. Suppose X checks 0, 2, 4 and 6 are violated. The unique

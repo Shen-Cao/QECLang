@@ -1,5 +1,7 @@
 # Lean replay of half-support exclusions
 
+[Documentation](../../README.md) / [Workflows](../README.md) / [Lean verification](README.md)
+
 The abstract theorem `half_support_criterion` applies at every finite width.
 Choose radii `a ≤ b` and one representative of weight at most `a` for each
 syndrome attained at that radius. Exclusion through `a+b` is equivalent to

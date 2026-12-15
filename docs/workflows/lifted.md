@@ -1,5 +1,7 @@
 # Lifted-product programs
 
+[Documentation](../README.md) / [Workflows](README.md)
+
 Use a [lifted product](../constructions/families.md) to run symbolic
 analysis before allocating binary matrices. The [operation table](programs.md#lifts-and-cyclic-proofs)
 lists the inputs and outputs for each step.

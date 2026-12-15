@@ -1,5 +1,7 @@
 # Certifying the lightest binary correction
 
+[Documentation](../../README.md) / [Decoding](../README.md) / [Minimum corrections](README.md)
+
 Given a binary matrix H, a measured syndrome s and a candidate e, a
 successful certificate proves **He = s and wt(e) ≤ wt(f) for every f
 with Hf = s**. This is a global statement about the entire binary

@@ -1,5 +1,7 @@
 # Structured workflow evaluation
 
+[Documentation](../../README.md) / [Workflows](../README.md) / [Evaluations](README.md)
+
 This bounded experiment compares a fresh packed reference calculation with a
 structured polynomial-rank workflow and its independent scientific inspection.
 It also checks that symbolic dimension analysis remains usable when a deliberately

@@ -1,5 +1,7 @@
 # Bounded syndrome decoding by support search
 
+[Documentation](../README.md) / [Decoding](README.md)
+
 [Trial 1,799](../experiments/order_63/decoding.md#where-the-decoder-failed) on the
 distance-ten construction provides a concrete recovery problem. The BP
 decoder recovered both X components, but the Z fallback proposed 24

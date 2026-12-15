@@ -1,5 +1,7 @@
 # Checking and transporting distance claims
 
+[Documentation](../README.md) / [Workflows](README.md)
+
 A logical witness bounds distance from above. A complete exclusion bounds
 it from below. The [workflow operations](programs.md#distance-and-witnesses)
 keep those premises attached to the code and the sector they describe.

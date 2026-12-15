@@ -1,5 +1,7 @@
 # Logical decisions over a continuous noise interval
 
+[Documentation](../../README.md) / [Decoding](../README.md) / [Simplex–repetition](README.md)
+
 For the [29-qubit example](posterior.md) with violated X checks
 0, 2, 4 and 6, the optimal Z recovery changes class **exactly once**
 as the independent flip probability p increases from zero to one half.

@@ -1,5 +1,7 @@
 # Proving a minimum with additional check equations
 
+[Documentation](../../README.md) / [Decoding](../README.md) / [Minimum corrections](README.md)
+
 The [original price test](correction.md) sometimes fails on a
 minimum correction because the measured rows share too much support.
 An XOR of existing checks supplies another valid equation. It requires

@@ -1,5 +1,7 @@
 # Workflow programs and operations
 
+[Documentation](../README.md) / [Workflows](README.md)
+
 A `qeclang.program.v1` file describes a directed acyclic graph of operations.
 Each node consumes values produced by earlier nodes. The program declares
 data and operations only. For example, [transport.json](../../examples/programs/transport.json)

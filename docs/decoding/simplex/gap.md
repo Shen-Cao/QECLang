@@ -1,5 +1,7 @@
 # A gap that survives every redundant parity check
 
+[Documentation](../../README.md) / [Decoding](../README.md) / [Simplex–repetition](README.md)
+
 The [pair and triple examples](../minimum/price_separation.md) show that more
 check equations can improve a price bound. They also raise a natural
 question. Can all possible XOR equations together prove every minimum?

@@ -1,5 +1,7 @@
 # Workflow evaluation: timing scopes and rejected corruption
 
+[Documentation](../../README.md) / [Workflows](../README.md) / [Evaluations](README.md)
+
 `scripts/benchmark_workflow.py` evaluates the first typed workflow on small, reproducible CSS cases. It measures execution costs and exercises a specific relation failure. It does not claim a speedup, scalable distance computation, or a general security guarantee.
 
 After installing the package, run:

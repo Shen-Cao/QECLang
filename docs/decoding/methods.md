@@ -1,5 +1,7 @@
 # Syndrome decoding and memory experiments
 
+[Documentation](../README.md) / [Decoding](README.md)
+
 A decoder solves a recovery problem for a specified check presentation and noise
 model. Matching a syndrome is necessary for recovery but does not establish
 logical success. For CSS codes, after correcting an error `(x, z)`, the residual

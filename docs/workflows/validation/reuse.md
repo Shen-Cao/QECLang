@@ -1,5 +1,7 @@
 # Reusing a logical witness across generator changes
 
+[Documentation](../../README.md) / [Workflows](../README.md) / [Evaluations](README.md)
+
 Run `python scripts/benchmark_reuse.py --repeats 5 > output/witness_reuse.jsonl`
 after installing the library and creating `output/`. The comparison uses one
 sector (X) and one fixed coordinate system. Each target reverses its original
