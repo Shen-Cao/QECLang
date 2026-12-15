@@ -4,7 +4,7 @@ The [cyclic portfolio](portfolio.md) independently verified distances 8, 8, 9 an
 
 ## Experiment
 
-The fixed inputs use the [ordered first columns](validation.md) of A1–A6 from [Panteleev and Kalachev, Appendix B](https://arxiv.org/pdf/1904.02703#page=20). The workflow inspector checked every reported rank and distance claim. A separate physical oracle constructed both check matrices from the first columns, recomputed the ranks and examined the closed supports through weight three. Higher exclusions rely on the independently regenerated [branch coverage](../syndrome_branch.md). This experiment reproduces finite parameters. It supplies no new family or formal Lean theorem.
+The fixed inputs use the [ordered first columns](validation.md) of A1–A6 from [Panteleev and Kalachev, Appendix B](https://arxiv.org/pdf/1904.02703#page=20). The workflow inspector checked every reported rank and distance claim. A separate physical oracle constructed both check matrices from the first columns, recomputed the ranks and examined the closed supports through weight three. Higher exclusions rely on the independently regenerated [branch coverage](../analysis/distance/syndrome_branch.md). This experiment reproduces finite parameters. It supplies no new family or formal Lean theorem.
 
 Every policy received a ceiling of 15,000,000 producer steps on each source.
 

@@ -72,4 +72,4 @@ to `qeclang archive reuse-distance` with `--reference-id ID`. The chosen
 comparison can be used even when other candidates exhausted the search budget.
 The archive binds both presentations, and the generated program checks the
 coordinate permutation and generator equations before transporting a distance
-claim. [Archive example](distance_reuse.md).
+claim. [Archive example](../../distance_reuse.md).

@@ -28,7 +28,7 @@ metadata = preparation.summary()
 strict_channel = encoding_channel(code, sigma)
 ```
 
-`prepare_encoding` returns `EncodingPreparation` containing the channel, copied immutable input/prepared gauge matrices, dimensions, isometry residual, gauge diagnostics, and a repair report. Its `summary()` supplies JSON-compatible metadata and SHA-256 hashes of the numerical gauge arrays; it does not serialize the arrays or prove physical-state equivalence. The returned channel uses the same [finite-channel conventions](channels.md) as other `KrausChannel` objects.
+`prepare_encoding` returns `EncodingPreparation` containing the channel, copied immutable input/prepared gauge matrices, dimensions, isometry residual, gauge diagnostics, and a repair report. Its `summary()` supplies JSON-compatible metadata and SHA-256 hashes of the numerical gauge arrays; it does not serialize the arrays or prove physical-state equivalence. The returned channel uses the same [finite-channel conventions](maps.md) as other `KrausChannel` objects.
 
 The isometry is revalidated at the requested preparation tolerance. The gauge matrix must have shape `G×G`, finite entries, trace one within that tolerance, exact Hermiticity, and no negative computed eigenvalues by default. Numerical validation is not a formal positivity certificate.
 

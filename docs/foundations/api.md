@@ -117,7 +117,7 @@ data-only inputs via `qeclang region CODE.json SITES.json --sector x`.
 `assess_css(code, upper_witnesses={'x': x_record, 'z': z_record})` verifies
 the supplied logical certificates and skips logical-basis preparation. One
 supplied sector can establish a sector interval. Two sector premises are
-required for the full Pauli interval. [Published bicycle examples](published_bicycle.md).
+required for the full Pauli interval. [Published bicycle examples](../analysis/distance/published_bicycle.md).
 
 `css_decode(code, sx, sz)` uses `sx=Hx*z`, `sz=Hz*x`. Its `.success` means both
 syndromes were matched. Use `css_logical_success` to check that a correction's
@@ -135,7 +135,7 @@ corrections even when the region is correctable.
 updates have bounded iterations, damping and finite LLR saturation. Optional
 `fallback="osd0"` runs a reliability-ordered exact solve under a packed-memory
 guard. `converged` and `osd0` certify only syndrome consistency; neither
-certifies the logical class. See [decoder contracts](decoding.md).
+certifies the logical class. See [decoder contracts](../decoding.md).
 
 `simulate_css_memory` draws IID per-site I/X/Y/Z with probabilities
 `1-p,p/3,p/3,p/3`. It uses perfect syndromes and one correction cycle. Counts
@@ -157,7 +157,7 @@ basis and does not synthesize an encoder circuit.
 scalar cyclic proposal. Its `lowering` record binds the seed to the ordered
 checks. The `assessment` contains the independently checked code claims.
 `comparison` relates them to the original producer's ranks and sector
-intervals. [Study audit protocol](study_audit.md).
+intervals. [Study audit protocol](../study_audit.md).
 
 Set `AssessmentLimits(exclusion_through=5)` or pass `--exclusion-through 5`
 to `study-audit` to request stronger lower bounds. For a requested maximum

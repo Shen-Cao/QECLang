@@ -53,7 +53,7 @@ A separate checked logical witness of weight four supplies existence and an uppe
 
 ## Portable \(4\times4\) toric example
 
-[exact_toric_4.json](../examples/programs/exact_toric_4.json) is a data-only workflow with a 32-qubit CSS literal. Its checks exactly match `toric(4, max_bits=4096)`: a hypergraph product of two cyclic four-site repetition matrices. The first 16 sites form the variable-variable block, followed by the 16 check-check sites; the second tensor coordinate varies fastest. Each check matrix retains 16 rows of weight four.
+[exact_toric_4.json](../../../examples/programs/exact_toric_4.json) is a data-only workflow with a 32-qubit CSS literal. Its checks exactly match `toric(4, max_bits=4096)`: a hypergraph product of two cyclic four-site repetition matrices. The first 16 sites form the variable-variable block, followed by the 16 check-check sites; the second tensor coordinate varies fastest. Each check matrix retains 16 rows of weight four.
 
 The workflow asks `css.exclude` for each sector through three, with at most 100,000 producer steps per request. Its upper-witness path uses `css.distance` with `max_weight=0` and `max_candidates=0`, followed by `css.witness`. It combines the independent premises through `css.combine_distance` and joins the sectors with `css.full_distance`.
 

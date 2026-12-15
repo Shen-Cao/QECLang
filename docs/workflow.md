@@ -298,7 +298,7 @@ host operation and lies outside the interpreter. See [archive reuse](reuse.md).
 A raw search report remains a producer assertion to the reader. `css.exclude`
 checks low weights using exact syndrome classes and explicit stabilizer
 memberships. Requests through one or two use v1. Weight three uses the v2
-column-triple criterion. Higher weights use the [v3 half-support proof](half_support_exclusion.md).
+column-triple criterion. Higher weights use the [v3 half-support proof](analysis/distance/half_support.md).
 A successful exclusion says that
 all centralizing words through the requested weight are trivial. A verified
 upper witness in the same sector and presentation establishes existence.
@@ -320,12 +320,12 @@ provide upper witnesses. The separate exclusions provide the missing lower
 premises. The inspector can certify physical distance three from the combined
 results. The [32-qubit toric example](../examples/programs/exact_toric_4.json)
 uses the same operations with weight-three exclusions and weight-four upper
-witnesses in both sectors. See [low-weight certificates](low_weight.md) for
+witnesses in both sectors. See [low-weight certificates](analysis/distance/low_weight.md) for
 the assumptions, degenerate cases and resource budgets.
 
 ## Transporting a checked finite distance interval
 
-The [sparse branch certificate](syndrome_branch.md) is also an `exclusion`
+The [sparse branch certificate](analysis/distance/syndrome_branch.md) is also an `exclusion`
 artifact. Imported branch evidence and evidence from `css.exclude_sparse`
 use the same interval joins and archive operations. The reader checks the
 declared site permutations against the ordered source's X and Z row

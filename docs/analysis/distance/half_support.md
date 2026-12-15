@@ -34,7 +34,7 @@ These proxies exclude Python object overhead, hashing/bookkeeping, and elapsed t
 
 ## One compact toric builder
 
-[toric_distance_program.py](../examples/toric_distance_program.py) accepts only sides **5** and **6** and prints a data-only program. It specifies scalar seeds \(A=1+x\), \(B=1+y\) over \(C_L\times C_L\), then lowers them under the declared resource policy. No generated matrices or run records are tracked.
+[toric_distance_program.py](../../../examples/toric_distance_program.py) accepts only sides **5** and **6** and prints a data-only program. It specifies scalar seeds \(A=1+x\), \(B=1+y\) over \(C_L\times C_L\), then lowers them under the declared resource policy. No generated matrices or run records are tracked.
 
 For both sides, the lowered ordered checks agree exactly with native `toric(L)`; no permutation is needed. The first \(L^2\) physical sites are the VV block, followed by the CC block, with the second cyclic coordinate varying fastest. The workflow inspector checks this lowering against the regular action.
 

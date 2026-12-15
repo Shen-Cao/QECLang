@@ -16,7 +16,7 @@ The experiment at `79e31dd` fixes the domain draw seed at 104729, with up to 16 
 
 The A3 sampled distances were 5, 4, 4, 6, 4, 6, 6, 5 and 8. The selected native seed exponents are `A={0,1,3,7}` and `B={0,8,17,18}`. Both syndrome patterns vanish modulo `1+x³`. The domain ceiling comes from a word at sites 0, 3, 6, 9, 12, 15, 18 and 21. The selected lift has two rank-21 checks and six logical qubits. Sparse branching excluded through seven. Inspection used 1,582 choice groups, 262 chart groups, 37 ceiling groups and 74,429 workflow exclusion steps, with other work counters recorded separately. The portable proof used 29,167 canonical JSON bytes.
 
-The indexed and sampled constructions have different row-space sums. Stacking their X and Z checks as ordinary binary matrices gives ranks 34 and 28 respectively. Generator changes within each sector and a common permutation of qubits preserve this rank. The [minimum stabilizer support comparison](../stabilizer_support.md) also rules out arbitrary single-qubit unitaries combined with a permutation. Neither result establishes novelty.
+The indexed and sampled constructions have different row-space sums. Stacking their X and Z checks as ordinary binary matrices gives ranks 34 and 28 respectively. Generator changes within each sector and a common permutation of qubits preserve this rank. The [minimum stabilizer support comparison](../analysis/catalog/stabilizer_support.md) also rules out arbitrary single-qubit unitaries combined with a permutation. Neither result establishes novelty.
 
 ```python
 from qeclang.algebra import BinaryMatrix

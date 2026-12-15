@@ -26,7 +26,7 @@ X\text{ row}:r\mapsto ur-a, & Z\text{ row}:r\mapsto ur-b,
 
 all modulo \(L\), with the CC block offset by \(L\). For example, an original X row has supports \(r+A\) and \(r-B\). The site map sends these to \(ur+uA\) and \(ur-uB-a-b\), exactly the target X row labeled \(ur-a\). The Z identity follows similarly. Unit multiplication makes every coordinate/row map bijective. Thus the relation preserves fixed X/Z sectors and the physical Hamming metric; generator maps are singleton row permutations and require no elimination.
 
-`affine_metric_relation` independently checks both binary lowerings against the regular seed action and verifies every mapped generator. Its minimal `qeclang.css_metric_relation.v1` record binds both physical presentations. [Distance reuse](distance_reuse.md) checks that relation again through explicit permutation and generator-space edges; an orbit key alone is not sufficient evidence.
+`affine_metric_relation` independently checks both binary lowerings against the regular seed action and verifies every mapped generator. Its minimal `qeclang.css_metric_relation.v1` record binds both physical presentations. [Distance reuse](../../distance_reuse.md) checks that relation again through explicit permutation and generator-space edges; an orbit key alone is not sufficient evidence.
 
 The scope is strictly narrower than general physical permutation equivalence. Exchanging VV/CC blocks while inverting site indices realizes an A/B seed exchange while preserving X/Z equations, yet seed exchange is deliberately outside this normalization. Consequently distinct affine orbits can still describe permutation-equivalent CSS codes. Operational layouts, calibrated noise, and decoder behavior also require their own transported data.
 
@@ -65,7 +65,7 @@ python scripts/benchmark_cyclic_orbits.py --study-dir output/study-audit \
   > output/cyclic-orbits.jsonl
 ```
 
-The first command requires a fresh directory. The second reads exactly the [predeclared M4 campaign](study_audit.md): 39 trials from seven studies, without modifying the databases. Exact-description caching leaves 28 constructions. Anchor selection is the first occurrence in the fixed study/trial order, before assessing distance; no case or anchor is selected for a favorable result.
+The first command requires a fresh directory. The second reads exactly the [predeclared M4 campaign](../../study_audit.md): 39 trials from seven studies, without modifying the databases. Exact-description caching leaves 28 constructions. Anchor selection is the first occurrence in the fixed study/trial order, before assessing distance; no case or anchor is selected for a favorable result.
 
 The driver independently enumerates all allowed affine actions for these small orders to check each canonical support tuple. It also reruns M4's finite-span/support oracle to validate direct and reused distance intervals. Both oracle costs are outside the analysis/recognition budgets. Direct assessment is performed once per distinct description, so ordinary caching is already part of the baseline.
 

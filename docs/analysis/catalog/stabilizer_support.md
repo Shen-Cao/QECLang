@@ -1,6 +1,6 @@
 # Testing inequivalence with stabilizer supports
 
-The two [distance-eight optima](cyclic_domain/optimum_validation.md) in the order-24 example have the same length, logical dimension and distance. They also have the same number of minimum-weight stabilizers. A difference in how those stabilizers overlap rules out any transformation between these codes by a product of single-qubit unitaries and a permutation of physical qubits.
+The two [distance-eight optima](../../cyclic_domain/optimum_validation.md) in the order-24 example have the same length, logical dimension and distance. They also have the same number of minimum-weight stabilizers. A difference in how those stabilizers overlap rules out any transformation between these codes by a product of single-qubit unitaries and a permutation of physical qubits.
 
 ## Reproduce the comparison
 
@@ -29,7 +29,7 @@ The result is `inequivalent` with criterion `intersection_histogram`. This refer
 
 For a code projector divided by its trace, expand in Pauli strings. Group the coefficients by the exact set of qubits on which a string acts nontrivially. Conjugating a qubit by a unitary rotates the traceless part of its operator space and fixes the identity. Thus each support's squared coefficient norm is invariant under a product of single-qubit unitaries. A site permutation simply relabels the sets.
 
-For a stabilizer code, the expectations of the unsigned Pauli strings are zero or ±1. The squared norm for a support is therefore the number of stabilizer group elements with precisely that support. Comparing unordered pair overlap sizes removes the need to know a matching permutation. [Derivation](../report/sections/support_invariants.tex) · [Van den Nest, Dehaene and De Moor on local invariants of stabilizer codes](https://arxiv.org/abs/quant-ph/0404106).
+For a stabilizer code, the expectations of the unsigned Pauli strings are zero or ±1. The squared norm for a support is therefore the number of stabilizer group elements with precisely that support. Comparing unordered pair overlap sizes removes the need to know a matching permutation. [Derivation](../../../report/sections/support_invariants.tex) · [Van den Nest, Dehaene and De Moor on local invariants of stabilizer codes](https://arxiv.org/abs/quant-ph/0404106).
 
 A stabilizer of minimum positive weight is an element of the full generated group. It can be a product of several supplied checks. Its weight has a different meaning from the code distance, which minimizes over nontrivial logical operators. For a code with only the identity stabilizer the minimum stabilizer weight is null.
 
@@ -48,7 +48,7 @@ The CSS traversal visits each nonzero word in each pure row space once. A minimu
 
 ## Validation
 
-The [benchmark](../scripts/benchmark_stabilizer_support.py) at `cb9841f` checked all 340 cyclic seed pairs through order four using explicit signed group multiplication. Their 55,440 nonidentity elements gave the same minimum profiles as 7,320 pure-space visits. The campaign also covered signed local Clifford rotations, generator phases, repeated supports, 10 quota and mutation controls, and a pair of different higher-weight spectra left unresolved by the minimum profile.
+The [benchmark](../../../scripts/benchmark_stabilizer_support.py) at `cb9841f` checked all 340 cyclic seed pairs through order four using explicit signed group multiplication. Their 55,440 nonidentity elements gave the same minimum profiles as 7,320 pure-space visits. The campaign also covered signed local Clifford rotations, generator phases, repeated supports, 10 quota and mutation controls, and a pair of different higher-weight spectra left unresolved by the minimum profile.
 
 Exact rational rotations on Bell and five-qubit examples preserved the squared Pauli coefficient sums in every support sector. These checks used a non-Clifford product rotation and integer arithmetic with a common denominator. They test the mathematical invariant independently of binary variable elimination.
 

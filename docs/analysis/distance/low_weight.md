@@ -4,7 +4,7 @@ A CSS sector has no nontrivial logical operator of weight at most two exactly wh
 
 This page describes the unchanged v1 criterion. The [weight-three extension](low_weight_three.md) uses a separate v2 record and a quadratic class-pair reduction, with a reproducible 32-qubit toric example.
 
-For depths four and above, [half-support exclusion](half_support_exclusion.md) uses v3 records and bounded exact syndrome tables. Its compact toric builder demonstrates independently checked distances five and six.
+For depths four and above, [half-support exclusion](half_support.md) uses v3 records and bounded exact syndrome tables. Its compact toric builder demonstrates independently checked distances five and six.
 
 ## Column classes and membership evidence
 
@@ -75,7 +75,7 @@ For a CSS code with logical qubits, the full Pauli distance is \(d=\min(d_X,d_Z)
 
 ## Exact Steane instance
 
-The data-only [exact Steane program](../examples/programs/exact_steane.json) requests two `css.exclude` results, one for each sector, through weight two. Its `css.distance` nodes use `max_weight=0` and `max_candidates=0` solely to obtain initial logical representatives. `css.witness` certifies their upper bounds, and `css.combine_distance` combines each upper witness with the matching exclusion. A final `css.full_distance` node combines the X and Z intervals for the same CSS source.
+The data-only [exact Steane program](../../../examples/programs/exact_steane.json) requests two `css.exclude` results, one for each sector, through weight two. Its `css.distance` nodes use `max_weight=0` and `max_candidates=0` solely to obtain initial logical representatives. `css.witness` certifies their upper bounds, and `css.combine_distance` combines each upper witness with the matching exclusion. A final `css.full_distance` node combines the X and Z intervals for the same CSS source.
 
 ```sh
 mkdir -p output

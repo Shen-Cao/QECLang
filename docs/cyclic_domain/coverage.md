@@ -19,7 +19,7 @@ The Python interfaces are `cover_cyclic_domain` and `check_cyclic_cover` in `qec
 
 ## What is covered?
 
-Each [indexed pair](index.md) has two native supports A and B. An [affine map](../cyclic_affine.md) transforms them to `u A + a` and `u B + b` modulo L with one common unit u. The normalizer finds a common presentation for grouping. Its preferred presentation need not satisfy the chosen divisor. The producer retains the **first actual indexed member** of each group and gives a direct action from that anchor to every other member.
+Each [indexed pair](index.md) has two native supports A and B. An [affine map](../analysis/catalog/cyclic_affine.md) transforms them to `u A + a` and `u B + b` modulo L with one common unit u. The normalizer finds a common presentation for grouping. Its preferred presentation need not satisfy the chosen divisor. The producer retains the **first actual indexed member** of each group and gives a direct action from that anchor to every other member.
 
 A group records the native construction and a list of `[index, u, a, b]` rows. The first map is the identity. The reader verifies that u is invertible, reconstructs the image supports, checks the two syndrome patterns against the declared divisor and recovers their lexicographic ranks independently. It caches ranks only for identical supports. Every index in the declared prefix must occur exactly once. A complete cover must reach the verified pair population. The reader need not trust the producer's canonicalization algorithm. It also accepts a partition that splits an equivalence class into smaller verified groups.
 

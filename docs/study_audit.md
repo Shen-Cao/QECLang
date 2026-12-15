@@ -14,7 +14,7 @@ The API is `qeclang.experiments.study_audit.audit_trial(path, trial, *, limits=A
 
 The reader checks the metadata/configuration/cache fingerprints and that the saved supports reproduce the declared scalar cyclic construction. It then compares the actual expanded check rows with the specified regular group action, under a separate lowering-comparison budget. The endpoints and guarantees of that check remain in `lowering`.
 
-Fresh binary rank certificates establish the check ranks and \(k\). Logical representatives provide independently checked upper witnesses. The assessor attempts [weight-three exclusion](low_weight_three.md); when it finds a lower-weight logical, it can retry a strictly smaller exclusion layer. All attempts share the current `max_exclusion_steps` allowance. It executes a data-only evidence program and independently inspects the resulting finite intervals. Rank-zero logical cases retain `no_logicals`, with no artificial finite distance.
+Fresh binary rank certificates establish the check ranks and \(k\). Logical representatives provide independently checked upper witnesses. The assessor attempts [weight-three exclusion](analysis/distance/low_weight_three.md); when it finds a lower-weight logical, it can retry a strictly smaller exclusion layer. All attempts share the current `max_exclusion_steps` allowance. It executes a data-only evidence program and independently inspects the resulting finite intervals. Rank-zero logical cases retain `no_logicals`, with no artificial finite distance.
 
 Saved upper witnesses are checked again against the reconstructed code. Three comparison fields must be distinguished:
 

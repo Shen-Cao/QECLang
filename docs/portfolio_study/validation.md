@@ -46,7 +46,7 @@ Symbolic assessment scored every eligible evaluation at roughly a tenth of the o
 
 For the [order-27 manifest](../../examples/constructions/cyclic_27_weight_four.json), the A and B supports in native ordering are `{0,1,6,10}` and `{0,2,8,19}`. Both check ranks are 26. A physical Z logical occupies sites `{1,2,4,8,14,24,30,32,46}`. It has zero syndrome and overlaps the all-X operator on the second block in three sites. Every Z row has exactly four sites on that block, so the X operator is closed. Odd overlap proves nontriviality.
 
-The portfolio verified the depth-eight Z exclusion with 19,609 visited supports and four distinct stabilizer leaves. As a separate check, the [half-support implementation](../half_support_exclusion.md) considered 342,541 supports of weights zero through four per sector and verified 945 stabilizer memberships in each. It excluded through eight independently in X and Z without relying on the sector isometry or cyclic translation reduction. This establishes `[[54,2,9]]` for this presentation. No novelty determination was made.
+The portfolio verified the depth-eight Z exclusion with 19,609 visited supports and four distinct stabilizer leaves. As a separate check, the [half-support implementation](../analysis/distance/half_support.md) considered 342,541 supports of weights zero through four per sector and verified 945 stabilizer memberships in each. It excluded through eight independently in X and Z without relying on the sector isometry or cyclic translation reduction. This establishes `[[54,2,9]]` for this presentation. No novelty determination was made.
 
 ## Reproduction
 

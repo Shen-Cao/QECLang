@@ -91,7 +91,7 @@ not channel equivalence classes. See [CVXPY solver options](https://www.cvxpy.or
 
 ## Extracting and evaluating a recovery channel
 
-`result.as_channel()` applies the [channel conversion contract](channels.md).
+`result.as_channel()` applies the [channel conversion contract](maps.md).
 Strict extraction rejects negative computed eigenvalues or non-Hermiticity;
 it can reject a numerically acceptable solver candidate. Passing
 `repair_tolerance` explicitly permits bounded symmetrization and clipping of

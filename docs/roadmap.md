@@ -24,24 +24,24 @@ The catalog-to-archive path reuses a checked distance after rediscovering a
 presentation. Discovery costs and mandatory transport checks are reported
 separately in the [distance reuse example](distance_reuse.md). Independent
 weight-three exclusions now support [exact distance four on the 32-qubit
-toric code](low_weight_three.md).
+toric code](analysis/distance/low_weight_three.md).
 
 A [39-trial structured study](study_audit.md) now compares stored bounds with
 fresh rank and distance evidence and checks them against an exhaustive oracle.
 The 39 trials contain 28 distinct seed descriptions, grouped into seven
 orbits under common cyclic automorphisms and independent translations.
 On these small inputs, direct assessment finished sooner even though reusing
-the anchor proofs reduced exclusion production. [Orbit comparison](cyclic_affine.md).
+the anchor proofs reduced exclusion production. [Orbit comparison](analysis/catalog/cyclic_affine.md).
 
-The [half-support exclusion](half_support_exclusion.md) supplies checked global
+The [half-support exclusion](analysis/distance/half_support.md) supplies checked global
 lower bounds above three. On periodic square lattices with 50 and 72 sites,
 the lower bounds meet weight-five and weight-six logical witnesses respectively.
 
-The [published bicycle audit](published_bicycle.md) reproduces the 72-qubit
+The [published bicycle audit](analysis/distance/published_bicycle.md) reproduces the 72-qubit
 code's exact distance six. At 90 and 144 qubits the global lower bound is six,
 while the independently checked upper witnesses have weights ten and twelve.
 
-The [sparse branch audit](syndrome_branch.md) closes the 90- and 144-qubit
+The [sparse branch audit](analysis/distance/syndrome_branch.md) closes the 90- and 144-qubit
 gaps and independently checks distance eighteen on the 288-qubit code.
 Its verified site symmetries reduce the root set before branching.
 
@@ -168,7 +168,7 @@ Their stacked binary check ranks differ. The analogous single-member A2 calculat
 leaves a gap between the best verified member lower bound and the common
 ceiling. [Domain comparisons](cyclic_domain/optimum_validation.md).
 
-The [stabilizer support invariant](stabilizer_support.md) rules out local
+The [stabilizer support invariant](analysis/catalog/stabilizer_support.md) rules out local
 unitary equivalence up to permutation for the two 48-qubit optima.
 Its independent checker still traverses all nonzero pure sector words
 on a CSS input or the full nonidentity group for a signed presentation.

@@ -100,4 +100,4 @@ This checks explicit representation choice under a declared resource policy.
 The payload cap excludes object overhead and temporary or solver workspace. It
 is not evidence of actual out-of-memory behavior, and no absence-of-expansion
 claim is inferred from timing alone. See [workflow evaluation](workflow_evaluation.md)
-for the earlier relational baseline and [evidence](evidence.md) for assurance scope.
+for the earlier relational baseline and [evidence](analysis/evidence.md) for assurance scope.

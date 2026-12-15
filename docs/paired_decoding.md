@@ -1,6 +1,6 @@
 # Paired decoding on the 72-qubit bicycle code
 
-Does changing the measured generators change block recovery at fixed physical error probability? The experiment uses the 72-qubit bivariate bicycle code with 12 logical qubits and distance six. Each trial sends one physical Pauli error to both decoders and checks their residuals in a common logical frame. The source uses the 36 X and 36 Z checks in the original paper's order. [BB72 construction and distance checks](published_bicycle.md) · [Bravyi et al., Table 3](https://arxiv.org/html/2308.07915v2#S4.T3).
+Does changing the measured generators change block recovery at fixed physical error probability? The experiment uses the 72-qubit bivariate bicycle code with 12 logical qubits and distance six. Each trial sends one physical Pauli error to both decoders and checks their residuals in a common logical frame. The source uses the 36 X and 36 Z checks in the original paper's order. [BB72 construction and distance checks](analysis/distance/published_bicycle.md) · [Bravyi et al., Table 3](https://arxiv.org/html/2308.07915v2#S4.T3).
 
 ## Fixed comparison
 

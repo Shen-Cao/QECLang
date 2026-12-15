@@ -16,8 +16,8 @@ Efficient work therefore uses specialized representations with explicit
 lowering contracts. CSS codes correspond to **based** chain complexes; their
 homology counts logical qubits, while nontrivial cycle and cocycle weights
 control distance. General stabilizer, subsystem, bosonic, and dynamical codes
-require additional structure. See [the design](docs/design.md) and
-[research analysis](docs/research.md) for definitions and primary references.
+require additional structure. See [the design](docs/foundations/design.md) and
+[research analysis](docs/foundations/research.md) for definitions and primary references.
 
 ## Finite research result
 
@@ -50,7 +50,7 @@ these numerical dependencies. Install `pip install -e '.[sdp]'` for fixed-encodi
 recovery optimization with CVXPY/SCS. No commercial solver or machine-specific
 setup is required.
 Install `pip install -e '.[circuits]'` for the tested Stim 1.16 circuit backend.
-The [optional qLDPC adapter](docs/qldpc_adapter.md) uses `pip install -e '.[qldpc]'`.
+The [optional qLDPC adapter](docs/analysis/catalog/qldpc_adapter.md) uses `pip install -e '.[qldpc]'`.
 It exchanges positive binary CSS check arrays with qLDPC 0.4.1. The core
 interpreter and reference catalog also work in a dependency-free installation.
 
@@ -103,39 +103,39 @@ The [comparison with fresh target analysis](docs/witness_reuse_evaluation.md)
 reports both the resulting bounds and the costs of deriving and checking maps.
 
 The [Steane distance program](examples/programs/exact_steane.json) also produces
-independent lower-bound evidence. Its [column checks](docs/low_weight.md) exclude
+independent lower-bound evidence. Its [column checks](docs/analysis/distance/low_weight.md) exclude
 nontrivial X and Z operators of weights one and two. Joining these exclusions
 with the two weight-three upper witnesses certifies full CSS distance three.
 The [32-qubit toric program](examples/programs/exact_toric_4.json) goes one
 weight further. It excludes weight-three logicals in both sectors using
 syndrome-class triples and combines those proofs with weight-four witnesses.
-The [distance-four example](docs/low_weight_three.md) includes separate
+The [distance-four example](docs/analysis/distance/low_weight_three.md) includes separate
 checks of the two ranks and exhaustive small-support comparisons.
 An [archived distance proof](docs/distance_reuse.md) can be reconstructed and
 transported to an explicitly equivalent measurement presentation. The target
 claim identifies its source interval and the physical relation used.
 
-Use `qeclang catalog list` to inspect the small [reference corpus](docs/reference_cases.md).
+Use `qeclang catalog list` to inspect the small [reference corpus](docs/analysis/catalog/reference_cases.md).
 `qeclang catalog lookup CODE.json` checks a candidate against those actual
 presentations, returning explicit generator maps where the check lists differ.
-Results distinguish [parameter matches, verified equality and unresolved comparisons](docs/catalog_lookup.md).
+Results distinguish [parameter matches, verified equality and unresolved comparisons](docs/analysis/catalog/lookup.md).
 `qeclang catalog recognize CODE.json` searches for an unknown permutation
 of the physical qubits and returns the generator maps for each verified match.
 A [distance reuse program](docs/distance_reuse.md) can use a selected match
 to carry an archived sector or full distance interval to the candidate.
-The [qLDPC comparison](docs/qldpc_comparison.md) reports rank and sector-distance
+The [qLDPC comparison](docs/analysis/catalog/qldpc_comparison.md) reports rank and sector-distance
 checks on the corpus and gives the coordinate conventions used to compare independent constructors.
 For scalar cyclic lifted products, `qeclang orbit SOURCE.json TARGET.json`
 compares seed supports under a common group automorphism and independent
 translations. Add `--emit-relation` to obtain the two-block qubit map and
-the generator maps for [checked proof reuse](docs/cyclic_affine.md).
+the generator maps for [checked proof reuse](docs/analysis/catalog/cyclic_affine.md).
 
 `qeclang catalog bb list` shows the seven bivariate bicycle constructions
 from Bravyi et al. Run `qeclang catalog bb audit bb_72` to reproduce
 `[[72,12,6]]` from checked ranks, regional logical witnesses, and global
-weight exclusions. The [published-code comparison](docs/published_bicycle.md)
+weight exclusions. The [published-code comparison](docs/analysis/distance/published_bicycle.md)
 separates literature values from independently established intervals.
-The [sparse branch checker](docs/syndrome_branch.md) also certifies distances
+The [sparse branch checker](docs/analysis/distance/syndrome_branch.md) also certifies distances
 ten, twelve and eighteen on the 90-, 144- and 288-qubit presentations. It checks stabilizer
 leaves and regenerates the remaining branches under a reader-supplied budget.
 
@@ -157,10 +157,10 @@ leaves and regenerates the remaining branches under a reader-supplied budget.
 search reports a bound interval and a logical witness; it does not report an
 unproved distance. Codes with no logical qubits use `no_logicals`. MILP uses
 separate `solver_optimal` evidence because numerical optimization is not a
-formal arithmetic proof. Read [API conventions](docs/api.md) before interpreting
+formal arithmetic proof. Read [API conventions](docs/foundations/api.md) before interpreting
 results.
 
-The [distance portfolio](docs/distance_portfolio.md) combines rigorous exhaustive
+The [distance portfolio](docs/analysis/distance/portfolio.md) combines rigorous exhaustive
 lower bounds with verified heuristic/solver upper witnesses. Numerical MILP
 lower bounds remain separate; a heuristic score is never reported as a proof.
 
@@ -247,7 +247,7 @@ and opposite-sector partner for workflow inspection.
 The [domain optimizer](docs/cyclic_domain/optimum.md) combines a common
 ceiling with a checked member lower bound. It certifies a maximum distance
 of eight in a [domain of 182,329 ordered pairs](docs/cyclic_domain/optimum_validation.md).
-The [minimum stabilizer support comparison](docs/stabilizer_support.md)
+The [minimum stabilizer support comparison](docs/analysis/catalog/stabilizer_support.md)
 distinguishes two attaining codes under products of single-qubit unitaries
 and permutations of the physical sites.
 An [affine coverage proof](docs/cyclic_domain/coverage.md) instead checks
@@ -324,8 +324,8 @@ Candidate records include construction parameters, seed, code, algorithm
 budgets, bound statuses and witnesses. These are candidates, not automatically
 novel or inequivalent codes. Generated results are ignored by Git.
 
-For optional general-noise experiments, see [channels](docs/channels.md) and
-[recovery optimization](docs/recovery.md). Run
+For optional general-noise experiments, see [channels](docs/foundations/channels/maps.md) and
+[recovery optimization](docs/foundations/channels/recovery.md). Run
 `python examples/recovery_sdp.py --noise amplitude_damping` after installing the
 `sdp` extra. Its primal/dual objectives and residuals are numerical evidence;
 conversion to a recovery channel requires an explicit repair policy when needed.

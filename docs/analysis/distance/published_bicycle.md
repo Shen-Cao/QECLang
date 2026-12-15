@@ -20,7 +20,7 @@ The paper uses \(x=S_\ell\otimes I_m\), \(y=I_\ell\otimes S_m\), with \(H_X=[A\m
 
 `audit_published_bb` searches generic X logicals restricted to the left physical block and Z logicals restricted to the right block. It enumerates the regional kernel and tests membership against the **full** same-sector stabilizer span, including products of checks crossing the region boundary. A found operator and separating dual supply a portable global upper certificate. Neither the publication's \(d\) nor a family-specific expected distance controls the search.
 
-A completed regional minimum is an exhaustive computational result **within that region**, not a global lower bound. Global lower evidence comes separately from [half-support exclusion](half_support_exclusion.md) on the entire code. The workflow checks both upper witnesses, exclusions, and bound combinations. Rank certificates independently establish \(n,k\); they do not certify distance.
+A completed regional minimum is an exhaustive computational result **within that region**, not a global lower bound. Global lower evidence comes separately from [half-support exclusion](half_support.md) on the entire code. The workflow checks both upper witnesses, exclusions, and bound combinations. Rank certificates independently establish \(n,k\); they do not certify distance.
 
 ## Reproduce the fixed campaign
 
