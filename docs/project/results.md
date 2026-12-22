@@ -94,6 +94,10 @@ between-code comparison remained unresolved. [Coverage pruning](../experiments/o
 resolved 851 of 1,030 archived cutoffs at the same node cap. A
 [memory receipt](../workflows/memory.md) permits replay on the exact checks.
 
+In the [three-round Z memory study](../experiments/memory/statistical_evidence.md),
+BP without fallback refused 7,563 of 10,000 target shots and 7,529 of
+10,000 A2 shots. The observable block failure difference remained unresolved.
+
 [Binary minimum proofs](../decoding/minimum/correction.md) verify 126-site
 sector minima of nine, eight and six. [Redundant equations](../decoding/minimum/redundant.md)
 give 90 more certificates in the archived comparison. [XOR triples](../decoding/minimum/price_separation.md)

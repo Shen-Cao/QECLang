@@ -1,0 +1,581 @@
+{
+  "analysis": {
+    "alpha": 0.05,
+    "delta": 0.005,
+    "direction": "right-left or target-A2",
+    "endpoint": "1-S/N",
+    "failure": "D/R/I/L/S no discards, no per-shot timeout, nonconvergence R; abort on interruption",
+    "history": "Chernoff+Wilson GB 98.75%, BB pointwise 95%",
+    "m": {"confirm": 1, "holdout-bb72": 3, "holdout-gb": 4, "pilot": 4},
+    "others": "Wilson 95%, Bonferroni Clopper-Pearson difference"
+  },
+  "capacity": {
+    "frame": "local, BB72 uses original",
+    "pair": "same physical index",
+    "prior": "2p/3",
+    "source": "Random iid site depolarizing",
+    "syndrome": "perfect"
+  },
+  "generators": {
+    "confirm": 12202,
+    "historical": "literal",
+    "holdout": 12200,
+    "ideal": 12203,
+    "new": "SHA256 decimal master | key [ | batch index ], first 8 bytes big endian",
+    "pilot": 12201
+  },
+  "inputs": {
+    "circuits": {
+      "a2-x": {
+        "0.0001": {
+          "dem": "b2610afd17be5dcf0f059aee1fb91b653bb791783a34dfcb5f4a7600c17153dd",
+          "edges": 362914,
+          "hyperedges": 28024,
+          "ir": "164cc2a332efc25d98eac56e0e3ff83f2223d8ffaca088c2c71ecf51b137c412",
+          "model": "eae2baaf407cce1d4a70c72ccb5963a8557f350c069e3448fa3cc691a508095a",
+          "stim": "6e4f2ce20e73cd43e3bd8907110e47af312771e5d65a0532f203b176583a6e08",
+          "variables": 28528
+        },
+        "0.001": {
+          "dem": "320b0f68eaed35427a588367a563fe1f9a002e756b6319508fe9ab898dce0669",
+          "edges": 362914,
+          "hyperedges": 28024,
+          "ir": "c33cc635fd9e91c1f8b1742614e2ddbb6409bd92cdfbaeb373b98377adecfc8c",
+          "model": "2dcf224d533efc0c0aa5f406ae3a584f33bd6bf30119e8459c7c310b36753b67",
+          "stim": "5287ee32022b2aba481c47fc008309e708885b2efa62f1a9a8d0eccc24e797c0",
+          "variables": 28528
+        },
+        "frame": "676c4154233bcbb805d8878250252b4a1df7cb9924b2d507e1b81a06f27fb660",
+        "ir": "c33cc635fd9e91c1f8b1742614e2ddbb6409bd92cdfbaeb373b98377adecfc8c",
+        "packet": "3137a107fa737a9ec21e864f247afbecf180aa4e0e770375802f4275f61f0612",
+        "source": "facd2df38344d52c1bdd6a2e9d33be7333a19fd8e6d7d30d7dd0eade30d64dee"
+      },
+      "a2-z": {
+        "0.0001": {
+          "dem": "7243374cce60c1d58cec5ef9c94e1cc3892f2548842fe80d8edf0f339c71a86a",
+          "edges": 304704,
+          "hyperedges": 23990,
+          "ir": "b880b057be5800fa2737a4fa4edb763d592031e20dae3a52f0794b93ab32a0eb",
+          "model": "886ceaefae0404e0def0a740619daf73cb573cba983e18d051485bbf68c434e7",
+          "stim": "6f5af9427d183ea07bcffbbb716e6e34ef1428a013e6f302f9fd432779f97c1a",
+          "variables": 24494
+        },
+        "0.001": {
+          "dem": "0c2c42a17c3ef420d10e61384f50cb4c54432b83ded4ee98c5bf0e59dc45a009",
+          "edges": 304704,
+          "hyperedges": 23990,
+          "ir": "8d8d6298e5efce82cacabe00c6809476c3e7f00e3aafd0d1e5f6b8f1a007853d",
+          "model": "8c27794e00070e7b3c747202f666ee194ddcc638ee10d939c7f9c3353bf7c9d6",
+          "stim": "040f72bd12b51a76c89446b8bd7ae994c83b5e8572c6e137fe92e8d26b5cbf97",
+          "variables": 24494
+        },
+        "frame": "676c4154233bcbb805d8878250252b4a1df7cb9924b2d507e1b81a06f27fb660",
+        "ir": "8d8d6298e5efce82cacabe00c6809476c3e7f00e3aafd0d1e5f6b8f1a007853d",
+        "packet": "12032d954d300fd4b55a66409b4bb4f41217b2de4472c8efe47b000713d7e0b1",
+        "source": "facd2df38344d52c1bdd6a2e9d33be7333a19fd8e6d7d30d7dd0eade30d64dee"
+      },
+      "target-x": {
+        "0.0001": {
+          "dem": "13a57f8861c64ccefa463fcc002c60ae9c320ecd66f48d5166fea6c3f3954ddd",
+          "edges": 382638,
+          "hyperedges": 28040,
+          "ir": "c14f0982b3f1bcaacdeda003e4751ce1abb4cc66205ed1818ec075f5be4d8c53",
+          "model": "b526f7f0c64c5f04d570d16b49066bf6cb6c72950f2a1b496a62e6c7719f337a",
+          "stim": "43a115333771343a9f6270d09e2015358d0aaacb9ba188f179ae11b9e417b355",
+          "variables": 28544
+        },
+        "0.001": {
+          "dem": "7b7afd051e72bf3e8ce757618e39d2d29d1dbe920bd80e6094d3b1742b75e99c",
+          "edges": 382638,
+          "hyperedges": 28040,
+          "ir": "81ee0777279252902767127b38b8f07b515ebc2686f8e278d8b27fc5039f0e44",
+          "model": "8e2c86627e9266cf625566068080f9b89e8497cf4a23fdaac8913f57aae98a94",
+          "stim": "bff1f2a38ea01c45ee5323af9b811fb69a1c69acf25b8d65b0a7a7a18b8029a8",
+          "variables": 28544
+        },
+        "frame": "8da0dc41dce9db296d031a55b3c32392a36cd7330823132b4416e80a597c60f3",
+        "ir": "81ee0777279252902767127b38b8f07b515ebc2686f8e278d8b27fc5039f0e44",
+        "packet": "143d689400e944f16007894470ef1848d09ae076ec81df1413e90ab307cde7ba",
+        "source": "b0b616b313a1cf67025c40bde3d48194c7f659cf1255776b6692b39db480dfbb"
+      },
+      "target-z": {
+        "0.0001": {
+          "dem": "a0d93d55677a66f0380e74098817cfd67e3e19929065122cc75c46b6909c1212",
+          "edges": 320352,
+          "hyperedges": 23958,
+          "ir": "282da1b1740ea3e2ee6513fceda875426d6ee65df49729c202ff8616ebc1702a",
+          "model": "9e971d6d8358867045ec7b2c9d811abc7661a15dc5bb1cdf64290d0909785f5c",
+          "stim": "d415859e486faa15ef9e688372fc148137b7d8eff4822782f175ea07e3985797",
+          "variables": 24462
+        },
+        "0.001": {
+          "dem": "1e1f188138f3ba551bcec4249494781098a65e7a95b970d9e66fe74b5e3b9f26",
+          "edges": 320352,
+          "hyperedges": 23958,
+          "ir": "be252cfc7bd1f525354a87426679b1b60e188e2f119a557c0efa73ca51e800e6",
+          "model": "8cb1bde53dbd7b7089bc2cbb347db5a05f4850a19fea26abbbc9a25dd9832fe5",
+          "stim": "820e88c0bf5664015ecb06111705280aae36a591d1c1541dbb05873321c7244b",
+          "variables": 24462
+        },
+        "frame": "8da0dc41dce9db296d031a55b3c32392a36cd7330823132b4416e80a597c60f3",
+        "ir": "be252cfc7bd1f525354a87426679b1b60e188e2f119a557c0efa73ca51e800e6",
+        "packet": "7e1f89ba89ad6d2d31004eb9616b6cc05abd2cd241afec73f543703b894442cc",
+        "source": "b0b616b313a1cf67025c40bde3d48194c7f659cf1255776b6692b39db480dfbb"
+      }
+    },
+    "codes": {
+      "a2": "1e117da999f6f10d591f19eddb6487e1fa06b7bf30210b46d3c99dd0393e339f",
+      "bb": "471b3321aa1cb7d80182e2636307e80972d325d88a421035805a8bd928e199b9",
+      "mixed": "212d1222ffcda55a89a19e2097ea1a69edf29244d12c756c66565fe68a093357",
+      "target": "15d61627389072da0cc29d318a95c0fe1781cb96ceaee1857a96d73ab7a46337"
+    },
+    "manifests": {
+      "a2": "2ccbf9b6b1d35fd0f6911df17a0c7ffcd7ad0cba0890d43d239ca3523cb34422",
+      "target": "5559f6901858904dd3c2ded2830f54df5921b9980498757deaa795224c533d53"
+    }
+  },
+  "limits": {
+    "confirm_gate": "1.5 * 20000 * max(pilot Z .001 decode seconds per shot) <= 7200, complete pilot and controls",
+    "confirm_seconds": 7200,
+    "index_bytes": 262144,
+    "max_trials_per_file": 2000,
+    "row_bytes": 32768
+  },
+  "memory": {
+    "basis": "separate",
+    "batch": 128,
+    "implementation": "serial compiled min-sum, no fastmath, float64 compensated sum",
+    "omitted": ["idle", "leakage", "P"],
+    "p": "all five equal",
+    "prior": "strict DEM column",
+    "rounds": 3,
+    "schedule": "S",
+    "source": "stim_circuit"
+  },
+  "options": {
+    "bb": {
+      "damping": 0.0,
+      "fallback": "osd0",
+      "llr_clip": 50.0,
+      "max_checks": 36,
+      "max_edges": 512,
+      "max_iterations": 30,
+      "max_osd_bits": 2628,
+      "max_variables": 72,
+      "min_sum_scale": 0.8
+    },
+    "dem": {
+      "damping": 0.0,
+      "fallback": "none",
+      "llr_clip": 50.0,
+      "max_checks": 1000000,
+      "max_edges": 10000000,
+      "max_iterations": 30,
+      "max_osd_bits": 0,
+      "max_variables": 1000000,
+      "min_sum_scale": 0.8
+    },
+    "gb": {
+      "damping": 0.0,
+      "fallback": "osd0",
+      "llr_clip": 50.0,
+      "max_checks": 63,
+      "max_edges": 630,
+      "max_iterations": 30,
+      "max_osd_bits": 8001,
+      "max_variables": 126,
+      "min_sum_scale": 0.8
+    }
+  },
+  "schema": "qeclang.memory.design.v1",
+  "stages": {
+    "confirm": [
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 2778184080333438189},
+          {"n": 128, "seed": 3145349642073545366},
+          {"n": 128, "seed": 9367827743506236349},
+          {"n": 128, "seed": 9002498816233439172},
+          {"n": 128, "seed": 15835666867669385719},
+          {"n": 128, "seed": 4324423689684935434},
+          {"n": 128, "seed": 10778920876635039717},
+          {"n": 128, "seed": 5369916754777199251},
+          {"n": 128, "seed": 13497940584637203127},
+          {"n": 128, "seed": 1939436810252352174},
+          {"n": 128, "seed": 8711821543274845251},
+          {"n": 128, "seed": 14193216974320055293},
+          {"n": 128, "seed": 1583950993084043016},
+          {"n": 128, "seed": 1437657003779453439},
+          {"n": 128, "seed": 6756109488350996412},
+          {"n": 80, "seed": 1534649913009840856}
+        ],
+        "code": "target",
+        "key": "confirm-target-z-S-0.001-r0",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 0
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 1544773223648942860},
+          {"n": 128, "seed": 14469076839784126342},
+          {"n": 128, "seed": 14854493806832757526},
+          {"n": 128, "seed": 3105880552739868123},
+          {"n": 128, "seed": 11327197132747515892},
+          {"n": 128, "seed": 17317704506191718487},
+          {"n": 128, "seed": 6493581904015888619},
+          {"n": 128, "seed": 12720495612395359281},
+          {"n": 128, "seed": 10740374297824213845},
+          {"n": 128, "seed": 16768840518944539189},
+          {"n": 128, "seed": 16533192563033361100},
+          {"n": 128, "seed": 5747655532128605764},
+          {"n": 128, "seed": 1631030704573501371},
+          {"n": 128, "seed": 9737349068868269184},
+          {"n": 128, "seed": 14451934462536682625},
+          {"n": 80, "seed": 7356900476180497133}
+        ],
+        "code": "a2",
+        "key": "confirm-a2-z-S-0.001-r0",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 0
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 11649959174044939688},
+          {"n": 128, "seed": 6950548237141409181},
+          {"n": 128, "seed": 22303321019469891},
+          {"n": 128, "seed": 3739339129150583216},
+          {"n": 128, "seed": 17058076896546936003},
+          {"n": 128, "seed": 12221533127576872523},
+          {"n": 128, "seed": 15969959070593051790},
+          {"n": 128, "seed": 2433762960434144034},
+          {"n": 128, "seed": 14300238338580062691},
+          {"n": 128, "seed": 6826942484543376950},
+          {"n": 128, "seed": 1137587256566057745},
+          {"n": 128, "seed": 17863696057320497118},
+          {"n": 128, "seed": 8717735065394759112},
+          {"n": 128, "seed": 9751918053346903686},
+          {"n": 128, "seed": 9260952926477216188},
+          {"n": 80, "seed": 3205266451543342108}
+        ],
+        "code": "a2",
+        "key": "confirm-a2-z-S-0.001-r1",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 1
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 14560054956901576858},
+          {"n": 128, "seed": 5051940014539913055},
+          {"n": 128, "seed": 17848415571328139539},
+          {"n": 128, "seed": 8200948389579570964},
+          {"n": 128, "seed": 12651540510311013780},
+          {"n": 128, "seed": 15356292368881560260},
+          {"n": 128, "seed": 14534391567256034381},
+          {"n": 128, "seed": 14696357057569320401},
+          {"n": 128, "seed": 2549008008531638813},
+          {"n": 128, "seed": 7978922873743458335},
+          {"n": 128, "seed": 4643025872927235657},
+          {"n": 128, "seed": 14303145285511345958},
+          {"n": 128, "seed": 4053396781025065394},
+          {"n": 128, "seed": 14251823821451398359},
+          {"n": 128, "seed": 12514230000170455184},
+          {"n": 80, "seed": 7753605438930876616}
+        ],
+        "code": "target",
+        "key": "confirm-target-z-S-0.001-r1",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 1
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 1304969876823808220},
+          {"n": 128, "seed": 15505880568650198125},
+          {"n": 128, "seed": 1226807520409029179},
+          {"n": 128, "seed": 689894707841079644},
+          {"n": 128, "seed": 13651023784943821780},
+          {"n": 128, "seed": 4643978887171759356},
+          {"n": 128, "seed": 3776736078207044188},
+          {"n": 128, "seed": 13761630618251599492},
+          {"n": 128, "seed": 10321447381787797930},
+          {"n": 128, "seed": 663082208297597507},
+          {"n": 128, "seed": 9078696674372415351},
+          {"n": 128, "seed": 13748908230825041668},
+          {"n": 128, "seed": 6740836060993762958},
+          {"n": 128, "seed": 7886356776384108792},
+          {"n": 128, "seed": 7315384117574517661},
+          {"n": 80, "seed": 14748395003790296723}
+        ],
+        "code": "target",
+        "key": "confirm-target-z-S-0.001-r2",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 2
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 5968672057123277031},
+          {"n": 128, "seed": 7304355698304028290},
+          {"n": 128, "seed": 8792287010678720838},
+          {"n": 128, "seed": 9730516022653359394},
+          {"n": 128, "seed": 7163417409589804278},
+          {"n": 128, "seed": 574382697702071698},
+          {"n": 128, "seed": 2663498217240799780},
+          {"n": 128, "seed": 11195818311260563333},
+          {"n": 128, "seed": 13019656338949250802},
+          {"n": 128, "seed": 2156487738629799564},
+          {"n": 128, "seed": 3122135761725537237},
+          {"n": 128, "seed": 1321142397421489394},
+          {"n": 128, "seed": 3558352996996443376},
+          {"n": 128, "seed": 6285044089335432379},
+          {"n": 128, "seed": 3777059570643264199},
+          {"n": 80, "seed": 10969850047614926929}
+        ],
+        "code": "a2",
+        "key": "confirm-a2-z-S-0.001-r2",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 2
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 15992187606297750384},
+          {"n": 128, "seed": 14922785122735238598},
+          {"n": 128, "seed": 2967510299604910795},
+          {"n": 128, "seed": 4846360932786648830},
+          {"n": 128, "seed": 7305795291727015331},
+          {"n": 128, "seed": 581359895803775735},
+          {"n": 128, "seed": 13364113973970377556},
+          {"n": 128, "seed": 9407051973885931325},
+          {"n": 128, "seed": 12347093157270992030},
+          {"n": 128, "seed": 2784194158520026348},
+          {"n": 128, "seed": 17640112087202937859},
+          {"n": 128, "seed": 3231451134883486533},
+          {"n": 128, "seed": 6871460581432102677},
+          {"n": 128, "seed": 1380636258014381771},
+          {"n": 128, "seed": 3881041621925038710},
+          {"n": 80, "seed": 13723489672929936417}
+        ],
+        "code": "a2",
+        "key": "confirm-a2-z-S-0.001-r3",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 3
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 15867414691041513251},
+          {"n": 128, "seed": 2756779671868774651},
+          {"n": 128, "seed": 14788304577330346655},
+          {"n": 128, "seed": 3427726638008958690},
+          {"n": 128, "seed": 7883633628047426800},
+          {"n": 128, "seed": 13379392012367574961},
+          {"n": 128, "seed": 10421494602266499473},
+          {"n": 128, "seed": 11016963030916671151},
+          {"n": 128, "seed": 2357904056186548782},
+          {"n": 128, "seed": 16209751088500713462},
+          {"n": 128, "seed": 1583683159187721613},
+          {"n": 128, "seed": 11947526337801965837},
+          {"n": 128, "seed": 12637950819168501497},
+          {"n": 128, "seed": 2587957295877587522},
+          {"n": 128, "seed": 9789708392302009135},
+          {"n": 80, "seed": 9607010808383615215}
+        ],
+        "code": "target",
+        "key": "confirm-target-z-S-0.001-r3",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 3
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 10119835058487676060},
+          {"n": 128, "seed": 6508751076268322125},
+          {"n": 128, "seed": 7175556734212611310},
+          {"n": 128, "seed": 5935057917455301993},
+          {"n": 128, "seed": 9353921037076159606},
+          {"n": 128, "seed": 12764348698249773605},
+          {"n": 128, "seed": 1348575992652104063},
+          {"n": 128, "seed": 2574954257242629920},
+          {"n": 128, "seed": 8897351890638088717},
+          {"n": 128, "seed": 5302781163881496795},
+          {"n": 128, "seed": 14099709875058623688},
+          {"n": 128, "seed": 3714568416259817363},
+          {"n": 128, "seed": 16739991336138498074},
+          {"n": 128, "seed": 9266712108143265469},
+          {"n": 128, "seed": 6490093208779559128},
+          {"n": 80, "seed": 5781375786951491226}
+        ],
+        "code": "target",
+        "key": "confirm-target-z-S-0.001-r4",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 4
+      },
+      {
+        "basis": "z",
+        "batches": [
+          {"n": 128, "seed": 14996516869515178942},
+          {"n": 128, "seed": 1243984111967567478},
+          {"n": 128, "seed": 11525670727451300884},
+          {"n": 128, "seed": 6811628386235375515},
+          {"n": 128, "seed": 7847533814130755934},
+          {"n": 128, "seed": 16388754400133756891},
+          {"n": 128, "seed": 7725570491676121514},
+          {"n": 128, "seed": 15997455141793483375},
+          {"n": 128, "seed": 4977387942531527977},
+          {"n": 128, "seed": 9319442705293495686},
+          {"n": 128, "seed": 6314540253592054181},
+          {"n": 128, "seed": 17662677652322672688},
+          {"n": 128, "seed": 5844812599118130241},
+          {"n": 128, "seed": 10456045163096360312},
+          {"n": 128, "seed": 13957250926177195675},
+          {"n": 80, "seed": 11181241871362724271}
+        ],
+        "code": "a2",
+        "key": "confirm-a2-z-S-0.001-r4",
+        "n": 2000,
+        "p": "0.001",
+        "repeat": 4
+      }
+    ],
+    "history": [
+      {"control": "identity", "key": "id-bb", "left": "bb", "n": 64, "p": 0.05, "right": "bb", "seed": 196613},
+      {"control": "identity", "key": "id-a2", "left": "a2", "n": 64, "p": 0.05, "right": "a2", "seed": 2097641},
+      {"control": "identity", "key": "id-target", "left": "target", "n": 64, "p": 0.05, "right": "target", "seed": 2097659},
+      {"control": "identity", "key": "extra-a2", "left": "a2", "n": 64, "p": 0.05, "right": "a2", "seed": 196613},
+      {"control": "identity", "key": "extra-target", "left": "target", "n": 64, "p": 0.05, "right": "target", "seed": 196613},
+      {"control": "zero", "key": "zero", "left": "bb", "n": 1, "p": 0.0, "right": "mixed", "seed": 0},
+      {"control": "stabilizer", "key": "stabilizer", "left": "bb", "n": 1, "p": 0.0, "right": "mixed", "seed": 0},
+      {"control": "logical", "key": "logical", "left": "bb", "n": 1, "p": 0.0, "right": "mixed", "seed": 0},
+      {"control": "wrong_syndrome", "key": "wrong_syndrome", "left": "bb", "n": 1, "p": 0.0, "right": "mixed", "seed": 0},
+      {"control": null, "key": "history-bb72-1", "left": "bb", "n": 1000, "p": 0.01, "right": "mixed", "seed": 104729},
+      {"control": null, "key": "history-bb72-3", "left": "bb", "n": 1000, "p": 0.03, "right": "mixed", "seed": 130363},
+      {"control": null, "key": "history-bb72-5", "left": "bb", "n": 1000, "p": 0.05, "right": "mixed", "seed": 155921},
+      {"control": null, "key": "history-gb-1", "left": "a2", "n": 2000, "p": 0.01, "right": "target", "seed": 2097593},
+      {"control": null, "key": "history-gb-3", "left": "a2", "n": 2000, "p": 0.03, "right": "target", "seed": 2097599},
+      {"control": null, "key": "history-gb-5", "left": "a2", "n": 2000, "p": 0.05, "right": "target", "seed": 2097611},
+      {"control": null, "key": "history-gb-7", "left": "a2", "n": 2000, "p": 0.07, "right": "target", "seed": 2097623}
+    ],
+    "holdout": [
+      {"control": "identity", "key": "fresh-bb", "left": "bb", "n": 64, "p": 0.05, "right": "bb", "seed": 5725817381608432293},
+      {"control": "identity", "key": "fresh-mixed", "left": "mixed", "n": 64, "p": 0.05, "right": "mixed", "seed": 5790130010709599614},
+      {"control": "identity", "key": "fresh-a2", "left": "a2", "n": 64, "p": 0.05, "right": "a2", "seed": 14232308250410581353},
+      {"control": "identity", "key": "fresh-target", "left": "target", "n": 64, "p": 0.05, "right": "target", "seed": 14269539390893705593},
+      {"control": null, "key": "holdout-bb72-1", "left": "bb", "n": 1000, "p": 0.01, "right": "mixed", "seed": 14723325713273963024},
+      {"control": null, "key": "holdout-bb72-3", "left": "bb", "n": 1000, "p": 0.03, "right": "mixed", "seed": 1130927141326187022},
+      {"control": null, "key": "holdout-bb72-5", "left": "bb", "n": 1000, "p": 0.05, "right": "mixed", "seed": 199998680878250890},
+      {"control": null, "key": "holdout-gb-1", "left": "a2", "n": 2000, "p": 0.01, "right": "target", "seed": 15873357297657271595},
+      {"control": null, "key": "holdout-gb-3", "left": "a2", "n": 2000, "p": 0.03, "right": "target", "seed": 11352298820917119477},
+      {"control": null, "key": "holdout-gb-5", "left": "a2", "n": 2000, "p": 0.05, "right": "target", "seed": 17722532574590922696},
+      {"control": null, "key": "holdout-gb-7", "left": "a2", "n": 2000, "p": 0.07, "right": "target", "seed": 10480956087003432160}
+    ],
+    "pilot": [
+      {"basis": "x", "batches": [{"n": 32, "seed": 11213769936809047749}], "code": "a2", "key": "pilot-a2-x-S-0-r0", "n": 32, "p": "0", "repeat": 0},
+      {
+        "basis": "x",
+        "batches": [{"n": 32, "seed": 6976570684676590503}],
+        "code": "target",
+        "key": "pilot-target-x-S-0-r0",
+        "n": 32,
+        "p": "0",
+        "repeat": 0
+      },
+      {"basis": "z", "batches": [{"n": 32, "seed": 4917620304792856359}], "code": "a2", "key": "pilot-a2-z-S-0-r0", "n": 32, "p": "0", "repeat": 0},
+      {
+        "basis": "z",
+        "batches": [{"n": 32, "seed": 14552004666916610378}],
+        "code": "target",
+        "key": "pilot-target-z-S-0-r0",
+        "n": 32,
+        "p": "0",
+        "repeat": 0
+      },
+      {
+        "basis": "z",
+        "batches": [{"n": 128, "seed": 14501938640022149572}],
+        "code": "target",
+        "key": "pilot-target-z-S-0.001-r0",
+        "n": 128,
+        "p": "0.001",
+        "repeat": 0
+      },
+      {
+        "basis": "z",
+        "batches": [{"n": 128, "seed": 4627536222210067249}],
+        "code": "a2",
+        "key": "pilot-a2-z-S-0.001-r0",
+        "n": 128,
+        "p": "0.001",
+        "repeat": 0
+      },
+      {
+        "basis": "z",
+        "batches": [{"n": 128, "seed": 1156228584834960825}],
+        "code": "target",
+        "key": "pilot-target-z-S-0.0001-r0",
+        "n": 128,
+        "p": "0.0001",
+        "repeat": 0
+      },
+      {
+        "basis": "z",
+        "batches": [{"n": 128, "seed": 15680434856999904181}],
+        "code": "a2",
+        "key": "pilot-a2-z-S-0.0001-r0",
+        "n": 128,
+        "p": "0.0001",
+        "repeat": 0
+      },
+      {
+        "basis": "x",
+        "batches": [{"n": 128, "seed": 16007000073614608716}],
+        "code": "target",
+        "key": "pilot-target-x-S-0.001-r0",
+        "n": 128,
+        "p": "0.001",
+        "repeat": 0
+      },
+      {
+        "basis": "x",
+        "batches": [{"n": 128, "seed": 9383774554518989248}],
+        "code": "a2",
+        "key": "pilot-a2-x-S-0.001-r0",
+        "n": 128,
+        "p": "0.001",
+        "repeat": 0
+      },
+      {
+        "basis": "x",
+        "batches": [{"n": 128, "seed": 16073400075951550552}],
+        "code": "target",
+        "key": "pilot-target-x-S-0.0001-r0",
+        "n": 128,
+        "p": "0.0001",
+        "repeat": 0
+      },
+      {
+        "basis": "x",
+        "batches": [{"n": 128, "seed": 15329650818367367960}],
+        "code": "a2",
+        "key": "pilot-a2-x-S-0.0001-r0",
+        "n": 128,
+        "p": "0.0001",
+        "repeat": 0
+      }
+    ]
+  },
+  "versions": {"numba": "0.68.1", "numpy": "2.5.5", "python": "3.12.12", "scipy": "1.18.1", "stim": "1.16.0"}
+}

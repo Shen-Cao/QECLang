@@ -13,6 +13,7 @@ Choose how to relate the physical coordinates before sampling.
 | Two fixed native policies and a result to verify later | [Memory receipts](receipts.md) commit to the decisions and replay the comparison. |
 | Explicit preparation, gate and measurement assumptions | [Circuit memory](circuits.md) uses a sequential CSS extraction schedule and Stim. |
 | Ordered known states, measurement boundaries and single faults | [Sequential evidence](sequential_evidence.md) checks the compiled circuit and strict DEM offline. |
+| Recount a fixed sample, including decoder refusals | [Statistical evidence](statistical_evidence.md) separates paired capacity trials from independent circuit shots. |
 
 See [decoder assumptions](../../decoding/methods.md) for the meaning of
 logical failure. The [memory workflow](../../workflows/memory.md) binds a

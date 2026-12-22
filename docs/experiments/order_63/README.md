@@ -38,3 +38,5 @@ The [research note](../../../report/order_63.tex) summarizes the proof.
    from changing the code.
 4. [Coverage pruning](coverage_decoding.md) revisits archived search
    cutoffs at the same node limit. These are selected failures.
+5. [Statistical evidence](../memory/statistical_evidence.md) checks fresh
+   shared errors and a separate three-round circuit experiment.
