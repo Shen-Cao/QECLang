@@ -23,6 +23,10 @@ calculations and suggests controls for new studies.
 
 ## Work on the project
 
+The [construction IR and DSL decision](structured-construction-ir.md)
+explains why QECLang stopped expanding a standalone layer and what
+evidence would justify reconsidering it.
+
 Follow the [development guide](development.md) to set up tests, maintain
 documentation and keep experiments reproducible. The [report build](../../report/README.md)
 and [Lean build](../../formal/README.md) have separate toolchains.

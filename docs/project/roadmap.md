@@ -24,7 +24,9 @@ for the assumptions behind them.
 - **Structure and lowering.** When does quotient-ring rank analysis pay
   for itself across a family? Which rewrites preserve physical weight and
   the sparse measurement presentation as well as homology? Can locality
-  and dimension evidence compose across family operations?
+  and dimension evidence compose across family operations? These questions
+  remain open. The [construction IR decision](structured-construction-ir.md)
+  explains why QECLang will not invest in a general implementation now.
 - **Physical cost.** Which parameter gains survive ancilla, depth and
   connectivity constraints? The [sequential circuit model](../experiments/memory/circuits.md)
   starts from an ideal state and reads one basis. Threshold claims would
