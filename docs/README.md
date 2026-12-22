@@ -27,7 +27,7 @@ codes, checking finite claims about them and comparing decoders.
 - [Foundations](foundations/README.md) explains representations, coordinate conventions and finite quantum channels.
 - [Constructions](constructions/README.md) covers lifted products, binomial codes, cyclic quotients and searches with dimension constraints.
 - [Analysis](analysis/README.md) covers rank, logical operators, distance bounds and code comparisons.
-- [Workflows](workflows/README.md) explains programs, replay, independent inspection, archives and Lean proofs.
+- [Workflows](workflows/README.md) explains programs, replay, independent inspection, archives and Lean proofs. Check a small CSS result with the [backend evidence reader](workflows/backend-evidence.md).
 - [Decoding](decoding/README.md) distinguishes syndrome matching, minimum correction and logical recovery.
 - [Experiments](experiments/README.md) collects search protocols, memory studies and the order-63 case study.
 - [Project](project/README.md) describes implemented scope, results, development and the roadmap.

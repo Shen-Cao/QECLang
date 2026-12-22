@@ -17,6 +17,8 @@ inspect a distance proof.
 
 ## Decide what to verify
 
+- [Backend evidence](backend-evidence.md) checks a small ordered CSS input,
+  generator maps and distance bounds against a host request.
 - [Replay](execution.md#replay-contract) reruns a program and compares the
   full record. This requires a matching implementation and execution policy.
 - [Inspection](execution.md#independent-inspection-of-saved-evidence) checks
