@@ -12,6 +12,9 @@ population. Recovery statistics depend on a decoder and a noise model.
   distances three and four. A physical witness and a separate exclusion
   meet in each sector. [Half-support exclusions](../analysis/distance/half_support.md)
   extend this argument to distances five and six at 50 and 72 sites.
+- The [qldpc 0.5.0 comparison](../analysis/catalog/qldpc_050.md) checks 14
+  presentations and four constructor relations. The rectangular product
+  has X distance three and Z distance two.
 - The [published bicycle audit](../analysis/distance/published_bicycle.md)
   recovers distance six at 72 sites. [Syndrome branching](../analysis/distance/syndrome_branch.md)
   verifies distances ten, twelve and eighteen at 90, 144 and 288 sites

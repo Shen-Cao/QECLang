@@ -19,6 +19,8 @@ inspect a distance proof.
 
 - [Backend evidence](backend-evidence.md) checks a small ordered CSS input,
   generator maps and distance bounds against a host request.
+  [Steane observations and proofs](backend-evidence.md#steane-observations-and-proofs)
+  shows how to inspect a scalar result with or without additional evidence.
 - [Replay](execution.md#replay-contract) reruns a program and compares the
   full record. This requires a matching implementation and execution policy.
 - [Inspection](execution.md#independent-inspection-of-saved-evidence) checks

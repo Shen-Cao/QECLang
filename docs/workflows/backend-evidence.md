@@ -185,4 +185,58 @@ overhead. The interface provides no process isolation.
 This protocol is separate from [workflow execution and replay](execution.md).
 It adds no program operations and leaves the [v1 Steane program](../../examples/programs/exact_steane.json)
 and workflow artifact formats unchanged. It covers small exact CSS checks
-only. It provides no external backend adapter or decoder-performance certificate.
+only. Decoder performance is outside its scope.
+
+## Steane observations and proofs
+
+The [isolated qldpc comparison](../analysis/catalog/qldpc_050.md) includes
+a small portable profile, `qeclang.qldpc.steane.v1`. Export a package
+with the matching release installed. Use a separate environment for each
+of 0.4.1 and 0.5.0.
+
+```python
+from pathlib import Path
+from qeclang.evidence import canonical_bytes
+from qeclang.interop.qldpc_evidence import export_steane
+
+package = export_steane("S2", version="0.5.0")
+Path("steane.json").write_bytes(canonical_bytes(package))
+```
+
+Read the package with the standard library and QECLang alone. Supply the
+expected stage and version independently. The reader regenerates the
+ordered host requests and inspects each record under one shared budget.
+
+```python
+from pathlib import Path
+from qeclang.interop.qldpc_evidence import read_steane
+
+result = read_steane(Path("steane.json").read_bytes(),
+                     stage="S2", version="0.5.0", max_work=257)
+assert result["status"] == "checked"
+assert result["predicates"]["full"]["exact"] == 3
+```
+
+| Stage | Reported scalar | Independently checked distance |
+| --- | --- | --- |
+| S0 | X = 3 | None. The scalar node has no proof. |
+| S1 | X = 3 | X in [1, 3] from a logical and dual both supported on sites 0, 1, 2 |
+| S2 | X = 3 and Z = 3 | X, Z and full code in [3, 3] after excluding weights one and two in both sectors |
+
+All three bind the same X request. Each scalar node stores its own call,
+request and record. The call carries the foreign combination budget.
+The scalar node performs no local witness search. Its exclusion limits
+are zero (`through=0`, `candidates=0`). The separate B0 witness allowance
+remains 100,000 candidates, with a preflight minimum of 254 for Steane.
+Invoking the reference producer separately can find a witness under that
+request. The reader rejects substituting such a record for the scalar.
+S1 and S2 add a separate reference record. S2 asks that
+record to check both sectors. Its full distance follows from the local
+bounds. The reader never authenticates the foreign execution trace.
+
+Read `reported` separately from `predicates`. A missing final exclusion
+layer can leave a verified upper bound and a `partial` result. A damaged
+binding or missing dual yields no predicates. When a scalar lies outside
+verified bounds, `quarantined` retains both sides for diagnosis in
+`reported` and `independent_bounds`, with no issued distance. The offline
+reader rejects extra fields, including saved verdicts.

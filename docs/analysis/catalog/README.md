@@ -26,3 +26,7 @@ The optional [qLDPC adapter](qldpc_adapter.md) exchanges positive binary CSS
 checks. The [pinned comparison](qldpc_comparison.md) records ordering,
 rank and distance checks. For the separate bivariate bicycle collection,
 see the [published-code audit](../distance/published_bicycle.md).
+
+For a direct comparison with fresh objects per sector, use the
+[isolated 0.5.0 comparison](qldpc_050.md). Its Steane example separates
+reported values from locally checked bounds.
