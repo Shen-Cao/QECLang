@@ -8,6 +8,10 @@ The [attaining construction](../../../examples/constructions/cyclic_126_30_10.js
 has parameters `[[126,30,10]]`. The finite optimization and the recovery
 experiments answer separate questions.
 
+[Check both ordered presentations](ordered_evidence.md) to verify the
+physical rows, logical frames and individual distance bounds for this
+code and A2, and compare their original and reduced checks.
+
 ## Verify the maximum
 
 - [Portable proof](compact.md) rebuilds the population and verifies the

@@ -77,6 +77,9 @@ over 125,102,880 ordered pairs. A single affine orbit attains it at
 `k = 30`. At exactly `k = 28` the maximum is eight. The
 [portable proof](../experiments/order_63/compact.md) reconstructs the
 population and checks the upper bound and an attaining code.
+The [ordered evidence](../experiments/order_63/ordered_evidence.md) checks
+the individual distances, logical frames and generator weights of the
+attaining code and A2.
 
 ## Does a stronger distance or correction guarantee improve recovery?
 
