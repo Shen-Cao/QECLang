@@ -21,6 +21,8 @@ inspect a distance proof.
   generator maps and distance bounds against a host request.
   [Steane observations and proofs](backend-evidence.md#steane-observations-and-proofs)
   shows how to inspect a scalar result with or without additional evidence.
+- [External logical candidates](paired-candidates.md) checks paired logical
+  operators and the ordered expansion of a small cyclic bicycle code.
 - [Replay](execution.md#replay-contract) reruns a program and compares the
   full record. This requires a matching implementation and execution policy.
 - [Inspection](execution.md#independent-inspection-of-saved-evidence) checks
