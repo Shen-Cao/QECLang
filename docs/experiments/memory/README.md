@@ -12,6 +12,7 @@ Choose how to relate the physical coordinates before sampling.
 | Two equal-length CSS codes, possibly with different logical dimensions | [Matched decoding](matched.md) shares errors by site index and checks each code with its own frame. |
 | Two fixed native policies and a result to verify later | [Memory receipts](receipts.md) commit to the decisions and replay the comparison. |
 | Explicit preparation, gate and measurement assumptions | [Circuit memory](circuits.md) uses a sequential CSS extraction schedule and Stim. |
+| Ordered known states, measurement boundaries and single faults | [Sequential evidence](sequential_evidence.md) checks the compiled circuit and strict DEM offline. |
 
 See [decoder assumptions](../../decoding/methods.md) for the meaning of
 logical failure. The [memory workflow](../../workflows/memory.md) binds a

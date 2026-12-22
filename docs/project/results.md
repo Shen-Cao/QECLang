@@ -79,7 +79,8 @@ over 125,102,880 ordered pairs. A single affine orbit attains it at
 population and checks the upper bound and an attaining code.
 The [ordered evidence](../experiments/order_63/ordered_evidence.md) checks
 the individual distances, logical frames and generator weights of the
-attaining code and A2.
+attaining code and A2. [Sequential circuit checks](../experiments/memory/sequential_evidence.md)
+connect these presentations to their memory boundaries and detector models.
 
 ## Does a stronger distance or correction guarantee improve recovery?
 

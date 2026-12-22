@@ -12,6 +12,9 @@ experiments answer separate questions.
 physical rows, logical frames and individual distance bounds for this
 code and A2, and compare their original and reduced checks.
 
+[Sequential memory evidence](../memory/sequential_evidence.md) checks both
+readout bases, single-fault responses and the five-round DEM budget.
+
 ## Verify the maximum
 
 - [Portable proof](compact.md) rebuilds the population and verifies the
