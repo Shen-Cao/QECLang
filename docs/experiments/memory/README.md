@@ -16,6 +16,7 @@ Choose how to relate the physical coordinates before sampling.
 | Recount a fixed sample, including decoder refusals | [Statistical evidence](statistical_evidence.md) separates paired capacity trials from independent circuit shots. |
 | Check placements, measurement cells and slot counts | [Static layouts](static_layouts.md) replay sequential traces on a directed line and a synthetic grid. |
 | Check transport between storage, gate and imaging traps | [Zoned layouts](zoned_layouts.md) replay neutral-atom trajectories against the same logical measurements. |
+| Reprice the same serial task across two architectures | [Platform comparison](platform_comparison.md) checks the Steane output distribution and reconciles extraction, availability and release. |
 
 See [decoder assumptions](../../decoding/methods.md) for the meaning of
 logical failure. The [memory workflow](../../workflows/memory.md) binds a

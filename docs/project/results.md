@@ -85,6 +85,9 @@ connect these presentations to their memory boundaries and detector models.
 ordered measurements through neighbouring SWAP gates on a synthetic grid.
 [Zoned layout checks](../experiments/memory/zoned_layouts.md) verify trap
 transfers and reuse the signed parity checks for a neutral-atom scenario.
+The [platform comparison](../experiments/memory/platform_comparison.md)
+recounts all 48 order-63 routes in synthetic slots and checks the full
+ideal Steane readout distribution on both architectures.
 
 ## Does a stronger distance or correction guarantee improve recovery?
 
