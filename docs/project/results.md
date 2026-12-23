@@ -83,6 +83,8 @@ attaining code and A2. [Sequential circuit checks](../experiments/memory/sequent
 connect these presentations to their memory boundaries and detector models.
 [Static layout checks](../experiments/memory/static_layouts.md) follow the same
 ordered measurements through neighbouring SWAP gates on a synthetic grid.
+[Zoned layout checks](../experiments/memory/zoned_layouts.md) verify trap
+transfers and reuse the signed parity checks for a neutral-atom scenario.
 
 ## Does a stronger distance or correction guarantee improve recovery?
 
