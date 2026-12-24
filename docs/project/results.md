@@ -97,6 +97,10 @@ For input `++`, [one logical T](../experiments/logical/magic_supply.md)
 finishes by slot 168 with probability 57/64 under the specified synthetic
 two-attempt supply model, counting all requests.
 
+The [joint X measurement](../experiments/logical/four_site_measurement.md)
+on two four-site blocks leaves three logical qubits. Signed projection
+and exact amplitudes agree on all 504 reachable branches across 256 inputs.
+
 ## Does a stronger distance or correction guarantee improve recovery?
 
 In the [BB72 presentation comparison](../experiments/memory/paired.md),

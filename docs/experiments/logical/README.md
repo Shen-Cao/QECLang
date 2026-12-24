@@ -10,6 +10,7 @@ unknown logical amplitudes.
 | --- | --- |
 | Does a physical Clifford circuit implement the specified signed logical action? | [Steane encoder and logical ports](ports.md) checks one and two blocks and a separate feedback clock. |
 | What survives a joint parity measurement? | [Two Steane blocks](measurement.md) covers exact branch probabilities, logical signs and conditional correction. |
+| Can a joint X measurement preserve three logical ports? | [Two four-site blocks](four_site_measurement.md) checks the complete conditional Pauli correlations. |
 | Can one logical T meet a deadline? | [Magic state supply](magic_supply.md) verifies the ideal action and accounts for retries, storage and feedback. |
 
 The [memory comparisons](../memory/README.md) use a different preparation
