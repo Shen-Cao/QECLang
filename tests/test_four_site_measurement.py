@@ -219,8 +219,14 @@ def trace(f,event,arg):
         calls[key]=calls.get(key,0)+1
         if key=="port_checks.reader._push":
             gates=f.f_locals["gates"]
-            if len(gates)==16 and gates[0][0]=="S_DAG":
-                calls["backwards"]=gates
+            caller=f.f_back
+            if caller.f_code.co_name=="<listcomp>":  # Before Python 3.12
+                caller=caller.f_back
+            # Store each distinct gate sequence once, retaining every call in order.
+            tables=calls.setdefault("gate_tables",[])
+            if gates not in tables:
+                tables.append([list(gate) for gate in gates])
+            calls.setdefault("pushes",[]).append((caller.f_code.co_name,tables.index(gates)))
 def interrupt(sig,frame):
     if not mode.startswith("short"):
         raise TimeoutError("private alarm")
@@ -231,7 +237,7 @@ def io_trace(f,event,arg):
         writes+=1
         if writes==1:
             signal.setitimer(signal.ITIMER_REAL,0.15)
-        elif mode.startswith("short"):
+        elif writes==2 and mode.startswith("short"):
             os.write(int(mode[5:]),b"!")
 if mode:
     signal.signal(signal.SIGALRM,interrupt)
@@ -280,9 +286,17 @@ def stages(calls, full):
     assert calls["four_site_checks.branches._pure"] == 1008
     assert calls["four_site_checks.branches._project"] >= 256
     assert calls["measurement_checks.amplitudes._moment"] == 1008 * 69
-    enc = json.loads(RAW)["body"]["program"]["events"][:2]
-    expected = [["S_DAG", q] for q in reversed(range(4))]
-    assert calls["backwards"] == expected + [g for e in reversed(enc) for g in reversed(e[4])]
+    events = json.loads(RAW)["body"]["program"]["events"]
+    encoder = events[0][4] + events[1][4]
+    forward = encoder + [["S", q] for q in range(4)]
+    inverse = [["S_DAG", q] for q in reversed(range(4))] + encoder[::-1]
+    tables = calls["gate_tables"]
+    pushes = [(caller, tables[i]) for caller, i in calls["pushes"]]
+    assert Counter(len(gates) for _, gates in pushes) == {0: 69, 4: 81, 6: 1, 12: 12, 16: 142}
+    walks = [(caller, gates) for caller, gates in pushes if len(gates) == 16]
+    # The meter pullback and all 129 truth pullbacks must independently use S†.
+    expected = [("_action", forward)] * 12 + [("replay", inverse)] + [("_truth", inverse)] * 129
+    assert walks == expected
     assert calls["qeclang.catalog.references.build_reference"] == 1
     assert calls["qeclang.analysis.frame_io.import_logical_frame"] == 1
     for k in ("_push", "_product", "_coordinates", "substitute", "_describe"):
@@ -633,39 +647,59 @@ runpy.run_path(sys.argv[0],run_name="__main__")"""
 
 @linux
 def test_short_write_then_drain(tmp_path):
+    from contextlib import contextmanager
+    import fcntl
     import select
+    import time
+
+    @contextmanager
+    def pipe():
+        r, w = os.pipe()
+        with os.fdopen(r, "rb", 0) as reader, os.fdopen(w, "wb", 0) as writer:
+            yield reader, writer
+
+    def receive(stream, size):
+        left = deadline - time.monotonic()
+        assert left > 0 and select.select([stream], [], [], left)[0]
+        return stream.read(size)
 
     # Hold the reader until an alarm interrupts write(2) after a prefix.
     # The next real os.write signals the parent to drain the pipe.
-    r, w = os.pipe()
-    cmd = [
-        sys.executable,
-        "-IBS",
-        "-c",
-        GUARD,
-        ROOT,
-        tmp_path / "trace.json",
-        "short" + str(w),
-        SCRIPT,
-        "export",
-    ]
-    try:
+    with pipe() as (notice, notify), pipe() as (source, sink):
+        fcntl.fcntl(sink, fcntl.F_SETPIPE_SZ, 4096)
+        capacity = fcntl.fcntl(source, fcntl.F_GETPIPE_SZ)
+        assert 0 < capacity < len(RAW)
+        cmd = [
+            sys.executable,
+            "-IBS",
+            "-c",
+            GUARD,
+            ROOT,
+            tmp_path / "trace.json",
+            "short" + str(notify.fileno()),
+            SCRIPT,
+            "export",
+        ]
         with subprocess.Popen(
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(w,)
+            cmd, stdout=sink, stderr=subprocess.PIPE, pass_fds=(notify.fileno(),)
         ) as p:
             try:
-                assert select.select([r], [], [], 10)[0]
-                assert os.read(r, 1) == b"!"
-                out, err = p.communicate(timeout=10)
+                sink.close()
+                notify.close()
+                deadline = time.monotonic() + 10
+                assert receive(notice, 1) == b"!"
+                out = bytearray()
+                while chunk := receive(source, capacity):
+                    out.extend(chunk)
+                    assert len(out) <= len(RAW)
+                _, err = p.communicate(timeout=10)
                 assert p.returncode == 0 and not err and out == RAW
             finally:
                 if p.poll() is None:
                     p.kill()
-        trace = json.loads((tmp_path / "trace.json").read_bytes())
-        assert trace["writes"] >= 2 and not trace["blocked"]
-    finally:
-        os.close(r)
-        os.close(w)
+    trace = json.loads((tmp_path / "trace.json").read_bytes())
+    assert trace["writes"] >= 2 and not trace["blocked"]
+    (tmp_path / "pipe.json").write_bytes(wire(dict(capacity=capacity, received=len(out))))
 
 
 @linux
