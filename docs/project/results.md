@@ -93,6 +93,9 @@ Steane encoder on arbitrary logical inputs and track signed H, S and CX
 actions through a two-block sequence. The [joint Z measurement](../experiments/logical/measurement.md)
 leaves one logical qubit. Signed projection and exact amplitudes agree
 on both outcomes for eleven ideal inputs, including impossible branches.
+For input `++`, [one logical T](../experiments/logical/magic_supply.md)
+finishes by slot 168 with probability 57/64 under the specified synthetic
+two-attempt supply model, counting all requests.
 
 ## Does a stronger distance or correction guarantee improve recovery?
 
