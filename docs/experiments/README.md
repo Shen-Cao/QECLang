@@ -9,7 +9,7 @@ its population, inputs, budgets and comparison rules.
 | --- | --- |
 | Generate and rank candidates under a budget | [Structured search and study audits](search/README.md) |
 | Compare decoder policies or simulate extraction faults | [Memory experiments](memory/README.md) |
-| Verify an encoder, signed Clifford maps and a feedback clock | [Logical interfaces](logical/README.md) |
+| Verify an encoder, signed Clifford maps and joint measurement branches | [Logical interfaces](logical/README.md) |
 | Rebuild a finite optimum and compare two 126-qubit codes | [Order-63 case study](order_63/README.md) |
 
 For a quick first run, use the [seeded examples](../start/examples.md).
