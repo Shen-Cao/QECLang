@@ -88,6 +88,9 @@ transfers and reuse the signed parity checks for a neutral-atom scenario.
 The [platform comparison](../experiments/memory/platform_comparison.md)
 recounts all 48 order-63 routes in synthetic slots and checks the full
 ideal Steane readout distribution on both architectures.
+The [logical port checks](../experiments/logical/ports.md) verify an ideal
+Steane encoder on arbitrary logical inputs and track signed H, S and CX
+actions through a two-block sequence.
 
 ## Does a stronger distance or correction guarantee improve recovery?
 
