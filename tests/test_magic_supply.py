@@ -542,6 +542,9 @@ def test_delivery_alarm(op, partial, tmp_path, report):
     r, w = os.pipe()
     try:
         capacity = fcntl.fcntl(w, fcntl.F_SETPIPE_SZ, 4096)
+        if partial:
+            actual = fcntl.fcntl(w, fcntl.F_GETPIPE_SZ)
+            assert 0 < actual < len(report), f"pipe capacity={actual}, report={len(report)}"
         initial = b"" if partial else b"X" * capacity
         assert os.write(w, initial) == len(initial)
         proc = cli(

@@ -1,5 +1,7 @@
 name: Tests
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -8,9 +10,284 @@ jobs:
         python: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
-      - run: python -m pip install -e '.[dev,sdp,circuits]'
-      - run: python -m pytest
+          python-version: "${{ matrix.python }}"
+      - run: python -I -m pip install -e '.[dev,sdp,circuits]'
+      - run: python -I -m pip check
+      - name: Verify the full suite and required subsets
+        shell: bash
+        env:
+          JOB_PYTHON: "${{ matrix.python }}"
+        run: |
+          set -euo pipefail
+          if [[ -n "${PYTEST_ADDOPTS:-}${PYTEST_PLUGINS:-}" ]]; then
+            echo "Refusing inherited pytest options or plugins" >&2
+            exit 1
+          fi
+          [[ "$PWD" == "${GITHUB_WORKSPACE:-$PWD}" ]]
+          unset PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONOPTIMIZE PYTEST_PLUGINS PYTEST_ADDOPTS
+          if [[ "$JOB_PYTHON" == 3.12 ]]; then
+            python -I -c 'import cvxpy as cp; assert {"SCS","CLARABEL"} <= set(cp.installed_solvers())'
+          fi
+          py=$(command -v python)
+          env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 RUNNER_TEMP="$RUNNER_TEMP" TMPDIR="$RUNNER_TEMP" \
+            PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$PWD/src" \
+            NUMBA_CACHE_DIR="$RUNNER_TEMP/numba" XDG_CACHE_HOME="$RUNNER_TEMP/cache" \
+            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 BLIS_NUM_THREADS=1 \
+            "$py" -IB - dev "$py" "$JOB_PYTHON" <<'PY'
+          import hashlib, json, os, sys
+          from collections import Counter, defaultdict
+          from pathlib import Path
+          from xml.etree import ElementTree
+          import pytest
+
+          mode = sys.argv[1]
+          out = Path(os.environ["RUNNER_TEMP"])
+          events, xml = out / "events.jsonl", out / "tests.xml"
+          targets = []
+          groups = {
+              "recovery": (lambda i: i.startswith("tests/test_recovery.py::"),
+                  "67bcd1729f1f13b888b258d237c3b600a95d921626948ab48b4fd49c8abd4b94"),
+              "planned": (lambda i: i.startswith("tests/test_release_examples.py::"),
+                  "a4d015b7562b255ba65ffa8165b56f7f20657534dc2db8e6ed663df03c194e2d"),
+              "simplex": (lambda i: i.startswith("tests/test_simplex_gap.py::"),
+                  "1a89dfd2922d09ef84615830f6e0a6d72dd0369f1f1676a0c95e090b28699a99"),
+              "partial-full": (lambda i: i.split("[")[0] == "tests/test_magic_supply.py::test_delivery_alarm",
+                  "d780e9f40214446fd6b7ee6b5f43ebfbd4d7b646ccf46b8f2230852923a1e7af"),
+          }
+          # Reviewed Linux dev collection and optional skips, sorted UTF-8 IDs with LF.
+          scope = "bb14689058de9b57edfcbd7f4a69b972038a979b833234d53c647b37d189c4c5"
+          skip_pin = "4d83c416d160e2e4c6cdb3c114ea9ac5896b00167f583b921812bcc3bc540109"
+
+          # Keep the audit identical in the three jobs. No plugin or package from the
+          # checkout is needed to start it. Import backends only through the tests.
+          import sysconfig, tomllib
+
+          root = Path.cwd()
+          src = root / "src"
+          if not sys.flags.isolated or sys.flags.optimize or sys.executable != sys.argv[2]:
+              raise RuntimeError("unexpected interpreter or flags")
+          assert sys.version.split()[0].split(".")[:2] == sys.argv[3].split(".")
+          sys.path.append(str(root))  # scripts.* imports from tests
+          options = ["-c", "pyproject.toml", "-p", "no:cacheprovider", "-vv", "-ra",
+                     f"--junitxml={xml}", *targets]
+          selection = targets or ["tests"]
+          sources = out / "sources.jsonl"
+          assert not xml.exists()
+          assert sys.flags.no_user_site and os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
+
+          def digest(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          files = {p: digest(p) for base in ("tests", "src", "scripts")
+                   for p in (root / base).rglob("*.py")}
+          ini = root / "pyproject.toml"
+          files[ini] = digest(ini)
+          settings = tomllib.loads(ini.read_text())["tool"]["pytest"]["ini_options"]
+          assert all(p == p.resolve() for p in files)
+          expected = ["config", pytest.__version__, sys.executable, str(root), str(ini), False, selection]
+
+          def fingerprint(names):
+              assert names and len(names) == len(set(names))
+              assert all(i and "\n" not in i and "\r" not in i for i in names)
+              return hashlib.sha256(b"".join(sorted(i.encode() + b"\n" for i in names))).hexdigest()
+
+          def check_scope(ids):
+              actual = fingerprint(ids)
+              print("collected", len(ids), actual)
+              assert actual == scope, "unreviewed collection"
+
+          source_hash = hashlib.sha256()
+
+          def record(*data):
+              line = (json.dumps(data, default=str) + "\n").encode()
+              source_hash.update(line)
+              provenance.write(line)
+              provenance.flush()
+
+          def children(event, args):
+              if event == "subprocess.Popen" and not provenance.closed:
+                  exe, argv, cwd, env = args
+                  base = Path(cwd or os.getcwd()).resolve()
+                  paths = {}
+                  for arg in argv[:6] if isinstance(argv, (list, tuple)) else ():
+                      if isinstance(arg, (str, Path)) and len(str(arg)) < 400 and str(arg).endswith(".py"):
+                          path = (base / arg).resolve()
+                          if path in files:
+                              paths[str(path)] = digest(path)
+                              assert paths[str(path)] == files[path]
+                  record("child", exe, argv, base, paths, (os.environ if env is None else env).get("PYTHONPATH"))
+
+          def origins(session):
+              config = session.config
+              record("paths", sys.path, sys.prefix, sys.base_prefix, config.args, settings,
+                     {k: config.getini(k) for k in ("testpaths", "pythonpath", "addopts")},
+                     config.invocation_params.args, config.option.override_ini)
+              assert list(config.invocation_params.args) == options and config.args == selection
+              assert not (config.option.override_ini or config.option.keyword or config.option.markexpr)
+              assert settings == {"testpaths": ["tests"], "pythonpath": ["src"]}
+              assert config.getini("pythonpath") == [src] and config.getini("testpaths") == ["tests"]
+              assert not config.getini("addopts") and str(src) in sys.path
+              for entry in sys.path:
+                  path = Path(entry).resolve()
+                  assert path in (root, src, root / "scripts", site) or (
+                      path.is_relative_to(root / "tests") or path.is_relative_to(sys.base_prefix)
+                  ), path
+              for name, plugin in config.pluginmanager.list_name_plugin():
+                  if plugin is None or plugin is audit:
+                      continue
+                  mod = plugin if isinstance(plugin, type(sys)) else sys.modules[type(plugin).__module__]
+                  path = Path(mod.__file__).resolve()
+                  record("plugin", name, mod.__name__, path, digest(path))
+                  assert mod.__name__.startswith("_pytest.") and path.is_relative_to(pytest_dir)
+              for name, mod in sys.modules.copy().items():
+                  if not isinstance(mod, type(sys)):
+                      continue
+                  file = vars(mod).get("__file__")
+                  package = name.split(".")[0]
+                  if package == "qeclang":
+                      record("project", name, file)
+                      stem = src.joinpath(*name.split("."))
+                      assert file and Path(file).resolve() in (stem.with_suffix(".py"), stem / "__init__.py"), name
+                  if not file:
+                      continue
+                  path = Path(file).resolve()
+                  if path in files:
+                      record("source", name, path, files[path])
+                  elif package == "qeclang":
+                      raise AssertionError(path)
+                  elif name in ("numpy", "numba", "scipy", "cvxpy", "stim", "qldpc", "galois"):
+                      record("backend", name, path, digest(path))
+                      assert path.is_relative_to(site) and path.parent.name == name
+              assert "qeclang" in sys.modules
+
+          class Audit:
+              def write(self, *row):
+                  print(json.dumps(row), file=self.log, flush=True)
+
+              def pytest_configure(self, config):
+                  self.write("config", pytest.__version__, sys.executable, str(config.rootpath),
+                             str(config.inipath), config.option.runxfail, config.args)
+                  record("interpreter", sys.executable, sys.version, sys.flags, sys.path, ini, files[ini])
+                  assert config.rootpath == root and config.inipath == ini and not config.option.runxfail
+                  assert Path(sys.path[0]) == src
+
+              def pytest_collectreport(self, report):
+                  if not report.passed:
+                      self.write("collection issue", report.nodeid, report.outcome)
+
+              def pytest_deselected(self, items):
+                  self.write("deselected", [i.nodeid for i in items])
+
+              def pytest_collection_finish(self, session):
+                  modules = {}
+                  for i in session.items:
+                      self.write("item", i.nodeid, [m.name for m in i.iter_markers()])
+                      target = root / i.nodeid.split("::")[0]
+                      assert target == i.path == Path(i.module.__file__).resolve()
+                      modules[str(target)] = files[target]
+                  record("tests", modules)
+                  origins(session)
+                  check_scope([i.nodeid for i in session.items])
+
+              def pytest_runtest_logreport(self, report):
+                  self.write("test", report.nodeid, report.when, report.outcome, hasattr(report, "wasxfail"))
+
+              def pytest_sessionfinish(self, session, exitstatus):
+                  origins(session)
+                  assert all(digest(p) == h for p, h in files.items())
+                  self.write("end", int(exitstatus))
+
+          site = Path(sysconfig.get_path("purelib")).resolve()
+          pytest_dir = site / "_pytest"
+          assert Path(pytest.__file__).resolve().parent == site / "pytest"
+          audit = Audit()
+          with events.open("x") as audit.log, sources.open("xb") as provenance:
+              sys.addaudithook(children)
+              rc = pytest.main(options, plugins=[audit])
+          print("pytest exit", int(rc))
+          assert rc == 0
+          assert sources.stat().st_size and digest(sources) == source_hash.hexdigest()
+          raw = events.read_bytes()
+          assert raw.endswith(b"\n")
+          rows = [json.loads(line) for line in raw.splitlines()]
+          config, *entries, end = rows
+          assert config == expected and end == ["end", 0]
+          ids, phases = [], defaultdict(list)
+          for tag, name, *data in entries:
+              assert tag in ("item", "test"), (tag, name)
+              if tag == "item":
+                  assert "xfail" not in data[0]
+                  ids.append(name)
+              else:
+                  when, status, xf = data
+                  assert xf is False
+                  phases[name].append((when, status))
+          check_scope(ids)
+          assert list(phases) == ids
+          ok = [("setup", "passed"), ("call", "passed"), ("teardown", "passed")]
+          skipped = [i for i in ids if phases[i] != ok]
+          for i in skipped:
+              assert phases[i] in ([("setup", "skipped"), ok[2]], [ok[0], ("call", "skipped"), ok[2]])
+          if skip_pin:
+              assert fingerprint(skipped) == skip_pin
+          else:
+              assert not skipped
+          passed = [i for i in ids if phases[i] == ok]
+          suites = ElementTree.parse(xml).getroot()
+          suite, = suites
+          assert suites.tag == "testsuites" and suite.tag == "testsuite"
+          assert [suite.get(k) for k in ("tests", "skipped", "failures", "errors")] == [
+              str(len(ids)), str(len(skipped)), "0", "0"]
+          cases = suite.findall("testcase")
+          assert len(cases) == len(suite)
+          actual = Counter((c.get("classname"), c.get("name"), tuple(t.tag for t in c)) for c in cases)
+          wanted = Counter()
+          for i in ids:
+              path, name = i.split("::", 1)
+              wanted[path[:-3].replace("/", "."), name, ("skipped",) if i in skipped else ()] += 1
+          assert actual == wanted, "JUnit mismatch"
+          print("validated", mode, sys.executable, len(passed), "passed", len(skipped), "skipped")
+          for path in (ini, events, sources, xml):
+              print(path.name, digest(path))
+          for group, (accept, pin) in groups.items():
+              for source in ids, passed:
+                  names = [i for i in source if accept(i)]
+                  print(group, len(names), fingerprint(names))
+                  assert fingerprint(names) == pin, group
+          PY
       - run: python -m ruff check .
+  wheel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the installed CLI outside the checkout
+        shell: bash
+        run: |
+          d="$RUNNER_TEMP/core"
+          python -I -m venv "$d"
+          python -I -m pip wheel --no-deps -w "$RUNNER_TEMP/dist" .
+          "$d/bin/python" -I -m pip install --no-index --no-deps "$RUNNER_TEMP"/dist/*.whl
+          cd "$RUNNER_TEMP"
+          unset PYTHONPATH PYTHONHOME
+          "$d/bin/python" -I -m pip check
+          "$d/bin/python" -I - <<'PY'
+          from importlib.util import find_spec
+          from pathlib import Path
+          import qeclang, sysconfig
+          assert Path(qeclang.__file__).resolve().is_relative_to(sysconfig.get_path("purelib"))
+          assert all(find_spec(p) is None for p in ("numpy", "scipy", "cvxpy", "stim", "qldpc"))
+          PY
+          "$d/bin/qeclang" --help
+          "$d/bin/qeclang" inspect --code steane
+          "$d/bin/qeclang" distance --code steane --max-weight 3 > result.json
+          "$d/bin/python" -I -c 'import json; r=json.load(open("result.json")); assert all(r[s]["status"]=="exact" and r[s]["lower_bound"]==r[s]["upper_bound"]==3 for s in "xz")'

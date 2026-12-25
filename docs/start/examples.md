@@ -4,7 +4,7 @@
 
 [Install the core](README.md#install-the-core) and keep the virtual environment
 active. Run commands from the repository root in a POSIX shell. Only the last
-two examples need extra packages. For tests and linting, see
+two sections need extra packages. The scripts require the checkout. For tests and linting, see
 [development setup](../project/development.md).
 
 Create a directory for generated files. Rerunning a command replaces its
@@ -63,9 +63,22 @@ python examples/structured_codes.py
 python examples/sparse_lifted.py
 ```
 
-The second script decodes a sparse lifted product. A true `syndrome_matched`
+The first also gives a bicycle code with `n = 18`, `k = 4` and both
+distances four. The second decodes a sparse lifted product with 248 sites,
+124 X rows, 93 Z rows and 682 check nonzeros. A true `syndrome_matched`
 means the correction reproduces the observed syndrome. Logical recovery
 requires an additional check on the residual error.
+
+## Generate a program or reuse a bound
+
+```sh
+python examples/toric_distance_program.py 5 > output/examples/toric.json
+python examples/reuse_upper.py
+```
+
+The first command writes a program with outputs `x_distance`, `z_distance`
+and `distance` in that order. Generation alone proves no distance. The
+second checks an X upper bound of three with zero new search candidates.
 
 ## Estimate memory failure rates
 
@@ -95,11 +108,12 @@ bounds, follow the [Steane proof tutorial](first_workflow.md).
 ## Analyze a family at several lift sizes
 
 ```sh
-python examples/family_analysis.py --manifest output/examples/family.json
+python examples/family_analysis.py --lifts 3 7 --manifest output/examples/family.json
 qeclang family output/examples/family.json --lift 31 --backend abelian
 ```
 
-The script saves the family definition and prints one record per lift.
+The script saves one family manifest. Its two records share the manifest
+fingerprint and give `(n,k)` of `(24,3)` and `(56,7)`.
 At lift 31 the abelian backend finds `n = 248` and `k = 31`.
 [Family analysis](../constructions/families.md) explains the backend limits.
 
@@ -138,12 +152,16 @@ agree and times belief propagation. Timings depend on the machine and load.
 
 ```sh
 python -m pip install -e '.[circuits]'
+python examples/circuit_memory.py
 qeclang circuit-memory --code steane --basis z --rounds 3 --trials 100 --seed 7 \
   --two-qubit-error 0.001 --measurement-error 0.001 --fallback osd0 \
   --stim-output output/examples/memory.stim
 ```
 
-Inspect `memory.stim` for the extraction schedule. The reported failure rate
+The script runs X then Z with seed seven and 100 trials per basis. Check
+the failure counts and intervals separately for the two models. The CLI
+below the script runs a separate Z experiment. Inspect `memory.stim` for
+the extraction schedule. The reported failure rate
 applies to a known state measured in the Z basis after three rounds.
 See [circuit assumptions](../experiments/memory/circuits.md) for fault locations.
 
@@ -152,9 +170,12 @@ See [circuit assumptions](../experiments/memory/circuits.md) for fault locations
 ```sh
 python -m pip install -e '.[sdp]'
 python examples/recovery_sdp.py --noise amplitude_damping
+python examples/recovery_sdp.py --noise phase_flip --probabilities 0 0.1 --solver SCS
 ```
 
-The script uses a fixed identity encoding and three damping probabilities.
+Both runs use the identity encoding. The SCS phase-flip run should give
+primal and dual objectives near 1 and 0.9, respectively for the two inputs.
+The first run uses three damping probabilities.
 At probability 0.1 the estimated entanglement fidelity is about 0.9493.
 Check the primal and dual objectives, their gap and the residuals together.
 [Recovery optimization](../foundations/channels/recovery.md) explains the

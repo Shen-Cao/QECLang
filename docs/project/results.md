@@ -131,3 +131,21 @@ logical class for [295 syndromes](../decoding/simplex/posterior.md).
 The [full decision envelope](../decoding/simplex/crossing.md#full-decision-envelope)
 resolves all 4,096 syndromes, including 34 beyond the single-crossing
 test. A separate physical calculation agrees on switches, ties and endpoints.
+
+## Reproduction records
+
+Start with the [runnable examples](../start/examples.md) and the
+[local checks](development.md). The local historical files used in the
+recounts are not distributed with the source tree or package. A source digest
+identifies content and cannot authenticate the author. Reproducing the
+original timing or numerical behavior requires the matching environment.
+
+| Record | What a reader can check | Historical scope |
+| --- | --- | --- |
+| [Divisor census](../constructions/domains/distance_validation.md#recount-the-census) | Generate and recount with Python | Local recount at `9089bbc` gives 388 positive-dimension domains out of 1,618, including 18 without evidence. 288 of the 388 are ruled out at target four. |
+| [Branch coverage](../experiments/order_63/coverage_decoding.md#recount-the-primary-transitions) | Bind the four transcripts to the campaign before summing transitions | Local recount of `e787f9a` inputs and three `cfb48f3` reports gives 851 resolved and 179 open out of 1,030 in each report. |
+| [Redundant checks](../decoding/minimum/redundant.md#archived-study) | Compare sources and repeat with matching numerical dependencies | The `b4220f` label remains unresolved. `c625b2bc7c636ea749e0e2b5359180261ee20aa6` matches content. The archived SciPy 1.18.0 run needs separate numerical review. |
+
+The generation commands describe new runs. The historical totals above
+come from existing records. Keep the two sets of hashes separate and
+leave historical replay open when original artifacts are unavailable.

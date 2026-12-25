@@ -42,20 +42,28 @@ uses SSIP 0.1.1. It calls
 `external_merge_by_indices(Steane_code, Steane_code, [1,4,6], [1,4,6], basis="Z", depth=1, return_data=True)`.
 The nested source contains the invocation, complete binary matrices,
 added sites and checks, and logical supports in zero-based order.
-To repeat only the capture, use an existing isolated SSIP 0.1.1
+The optional extractor uses a single write. Check all 1,719 bytes and the
+digest even on exit zero, then compare with the verified candidate. Keep
+raw diagnostics local as they may include paths. To repeat only the capture, use an existing isolated SSIP 0.1.1
 environment after the offline commands. The SHA-256 of the normalized
 source envelope is
 `9b2d396776c06aea7c8c406406b95b8eca6b7a1cbf987f085cfb4bade02723be`.
 
 ```sh
-python -IB scripts/measurement_checks/extract_ssip.py > "$out/ssip.json"
-python -IBS - "$out" <<'PY'
+set -eu
+capture=$(mktemp -d "$out/capture.XXXXXXXX")
+python -IB scripts/measurement_checks/extract_ssip.py > "$capture/ssip.json"
+python -IBS - "$out/candidate.json" "$capture/ssip.json" <<'PY'
 from pathlib import Path
-import json, sys
-out = Path(sys.argv[1])
-source = json.loads((out / "candidate.json").read_bytes())["body"]["ssip"]
+import hashlib, json, sys
+raw = Path(sys.argv[2]).read_bytes()
+pin = "9b2d396776c06aea7c8c406406b95b8eca6b7a1cbf987f085cfb4bade02723be"
+if len(raw) != 1719 or hashlib.sha256(raw).hexdigest() != pin:
+    raise SystemExit("Incomplete or unexpected capture")
+source = json.loads(Path(sys.argv[1]).read_bytes())["body"]["ssip"]
 expected = json.dumps(source, sort_keys=True, separators=(",", ":")).encode("ascii")
-assert (out / "ssip.json").read_bytes() == expected
+if raw != expected:
+    raise SystemExit("Capture differs from the checked candidate")
 PY
 ```
 
@@ -152,6 +160,11 @@ both branch weights and every conditional moment. The two methods must
 agree exactly. Total probability is one with no postselection.
 
 ## Evidence and limits
+
+Only `export`, `check` and `inspect` provide checked output delivery.
+`--help` produces no evidence. Enforce wall time separately from the
+arithmetic budget. Discard partial output on error or external timeout
+and treat the operation as unverified.
 
 The schemas are `qeclang.logical_measurement.v1` and
 `qeclang.logical_measurement.inspection.v1`. Each envelope adds `sha256`

@@ -58,13 +58,15 @@ to create the order-13 affine database. Compare trials 0 and 2, then check
 the receipt. The inspection command needs only the receipt.
 
 ```sh
+mkdir -p output
+test -s output/checked-studies/l13_mutate_affine.sqlite || exit 1
 qeclang checked-study decide output/checked-studies/l13_mutate_affine.sqlite \
   --incumbent 0 --challenger 2 --max-calls 2 --max-exclusion-steps 250000 \
   --exclusion-through 4 --exclusion-method syndrome_classes > output/contenders.json
 qeclang checked-study inspect-decision output/contenders.json
 ```
 
-`decide` exits with status 0 for a conclusive decision and 2 when the comparison remains open or a limit prevents a decision. It reads one database snapshot. An exhausted refinement can retain the independently checked baseline for that arm. The standalone reader reconstructs the representatives from the recorded supports, verifies their finite bounds, and derives their ordering. Its own work limits apply. A valid unresolved interval comparison passes inspection. Database authorship, historical parent selection and actual producer expenditure are outside the scope of this offline check. The [trajectory audit](checked.md) covers proposal and parent history.
+`decide` exits with status 0 for a conclusive decision and 2 when the comparison remains open or a limit prevents a decision. For exit 2, inspect the receipt before interpreting an open decision. Missing or invalid output is a run failure. The command reads one database snapshot. An exhausted refinement can retain the independently checked baseline for that arm. The standalone reader reconstructs the representatives from the recorded supports, verifies their finite bounds, and derives their ordering. Its own work limits apply. A valid unresolved interval comparison passes inspection. Database authorship, historical parent selection and actual producer expenditure are outside the scope of this offline check. The [trajectory audit](checked.md) covers proposal and parent history.
 
 To repeat all paired conditions and their controls, run the experiment driver.
 

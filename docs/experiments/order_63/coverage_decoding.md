@@ -98,8 +98,16 @@ the protocol at `e787f9a`. All files are generated locally. Replaying
 the original study separately checks the upstream decoder decisions.
 
 ```sh
+set -eu
+mkdir -p output
 export PYTHONPATH=src:scripts
 run=output/branch-study
+test -s "$run.jsonl"
+for code in target a2; do
+  for seed in 4021031 4021033; do
+    test -s "$run/$code-$seed.jsonl"
+  done
+done
 python -m branch_study --inspect --output-dir "$run" > "$run-replay.jsonl"
 python -m branch_study.coverage "$run.jsonl" "$run" > output/coverage.json
 ```
@@ -110,3 +118,120 @@ stored recoveries, reproduces each recorded packing solve and compares
 the coverage solve. It uses the stored BP decisions for the primary
 analysis. For the disjoint eight-shot controls use `--smoke` throughout.
 That mode also recomputes BP and OSD0 inside the comparison.
+
+For a short control, use a new output location separate from the primary data.
+
+```sh
+set -eu
+mkdir -p output
+export PYTHONPATH=src:scripts
+base=output/branch-smoke
+test ! -e "$base"
+python -m branch_study --smoke --output-dir "$base" > "$base.jsonl"
+python -m branch_study --smoke --inspect --output-dir "$base" > "$base-replay.jsonl"
+python -m branch_study.coverage "$base.jsonl" "$base" --smoke > "$base-coverage.json"
+```
+
+## Recount the primary transitions
+
+Run with assertions enabled after the full commands, using one matching
+campaign and coverage result at a time. Count actual sector searches.
+The four transcript digests below also appear in the
+[coverage driver](../../../scripts/branch_study/coverage.py). The original
+campaign SHA-256 was
+`f4a9e1bf17c3b06b408eabebe58ac43128ef8b45f94f414749962bc688fe93a7`.
+New timings can change the campaign digest. Each comparison must name
+the exact campaign it used.
+
+```sh
+python -IBS - <<'PY'
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+import json
+
+base = Path("output/branch-study")
+raw = base.with_suffix(".jsonl").read_bytes()
+protocol, *files, end = map(json.loads, raw.splitlines())
+assert protocol["schema"] == "qeclang.bp_branch_study.v1" and protocol["kind"] == "protocol"
+assert protocol["mode"] == "held_out" and protocol["trials"] == 2000
+assert end["kind"] == "summary" and end["valid_campaign"] is True
+pins = {
+    "a2-4021031": "865cd6d6be0b1e650556a15201a54428ee9cb9f786a30097eb8f1d69d05e4d6e",
+    "target-4021031": "cfb71e83d86a26747bf75f2091c25143f1860eb797623c964a2f9a6cda6db80c",
+    "a2-4021033": "31a6613e935b68ba5bea4bfa9c77d1bf6baf93ed8c91a833ea9fd7adeafcbdec",
+    "target-4021033": "05ea447eb679fa47e5f7a0a3c229b63768dc46bad0eacca9ff8d52e2547e2715",
+}
+expected = [(55,19,22), (64,21,11), (209,121,75), (249,113,71)]
+def key(row):
+    assert row["p"] == {4021031: 0.05, 4021033: 0.07}[row["seed"]]
+    return f"{row['case']}-{row['seed']}"
+
+states = ("found", "weight_limit", "budget_exhausted")
+axes = ("x", "z")
+stops, original = {}, {}
+for row in files:
+    assert row["kind"] == "condition" and row["mode"] == protocol["mode"]
+    name = key(row)
+    assert name not in stops and row["file"] == name + ".jsonl"
+    data = (base / row["file"]).read_bytes()
+    assert len(data) == row["bytes"] and sha256(data).hexdigest() == row["sha256"] == pins[name]
+    shots = data.splitlines()
+    assert len(shots) == 2000
+    counts = original[name] = {a: Counter() for a in axes}
+    for shot in shots:
+        sectors = json.loads(shot)["sectors"]
+        assert sectors.keys() == counts.keys()
+        for a, sector in sectors.items():
+            if sector["search"] is not None:
+                status = sector["search"]["status"]
+                assert status in states
+                counts[a][status] += 1
+    stops[name] = sum(c["budget_exhausted"] for c in counts.values())
+assert [stops[n] for n in pins] == [96, 96, 405, 433] and len(stops) == 4
+report = json.loads(Path("output/coverage.json").read_bytes())
+assert report["schema"] == "qeclang.branch_coverage_study.v1"
+assert report["mode"] == protocol["mode"]
+assert report["status"] == "checked" and report["campaign_sha256"] == sha256(raw).hexdigest()
+
+def checked_matrix(record):
+    matrix = record["transitions"]
+    assert set(matrix) == set(states)
+    for k in states:
+        assert set(matrix[k]) == set(states)
+        assert all(type(v) is int and v >= 0 for v in matrix[k].values())
+        assert type(record["packing"][k]) is type(record["coverage"][k]) is int
+        assert record["packing"][k] == sum(matrix[k].values())
+        assert record["coverage"][k] == sum(matrix[j][k] for j in states)
+    return matrix
+
+total = Counter()
+for row in report["conditions"]:
+    name = key(row)
+    assert row["trials"] == 2000 and row["sha256"] == pins[name]
+    matrix = checked_matrix(row)
+    assert set(row["sectors"]) == set(axes)
+    parts = {a: checked_matrix(row["sectors"][a]) for a in axes}
+    for k in states:
+        for a in axes:
+            assert sum(parts[a][k].values()) == original[name][a][k]
+        for j in states:
+            assert matrix[k][j] == sum(parts[a][k][j] for a in axes)
+    t = matrix["budget_exhausted"]
+    assert stops.pop(name) == row["packing"]["budget_exhausted"] == sum(t.values())
+    assert row["coverage"]["budget_exhausted"] == t["budget_exhausted"]
+    assert (t["found"], t["weight_limit"], t["budget_exhausted"]) == expected[list(pins).index(name)]
+    total.update(t)
+assert not stops and total == dict(found=577, weight_limit=274, budget_exhausted=179)
+resolved = total["found"] + total["weight_limit"]
+assert sum(total.values()) == 1030 and resolved == 851
+print(total, resolved)
+PY
+```
+
+Three local outputs from `cfb48f3` each give 851 resolved searches
+(577 found and 274 excluded through nine) and 179 still cut off. They
+revisit the same 1,030 searches. The check binds each sector's packing
+counts to the transcript, checks both margins of each transition table
+and sums X and Z cell by cell. It does not replay the decoder or verify
+each proof.

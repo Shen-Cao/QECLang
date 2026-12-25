@@ -116,7 +116,15 @@ informed this schedule.
 | Distance ten | 0.07 | 402 | 201 | 174 | 18 | 8 | 1 | 0 |
 | Total | | 1,095 | 556 | 446 | 58 | 30 | 2 | 3 |
 
-At revision `b4220f` with SciPy 1.18.0, 1,002 answers had direct
+The historical label `b4220f` does not resolve in the local Git history.
+The archived record (SHA-256
+`79b1139aaa6115289c97968b73e18f1582e15eafed225402a295fd30643f3dba`)
+matches 12 source files and the package digest at
+`c625b2bc7c636ea749e0e2b5359180261ee20aa6`. Multiple revisions match.
+This identifies retrievable source content and leaves the execution
+revision unknown.
+
+In that run with SciPy 1.18.0, 1,002 answers had direct
 certificates and 90 more admitted an extension. The 1,092 checked
 records totalled 686,363 canonical JSON bytes. Compaction retained
 1,682 additional rows, at most 59 per proof. Price proposals took

@@ -92,7 +92,13 @@ The imported witness records `origin={"bundle_id": key, "node": witness_node}`. 
 
 ## Command-line reuse
 
+Template. First [publish the source run](archive.md#command-line-archive).
+Supply its key and node, a target code and [maps](#bidirectional-generator-maps)
+for that exact pair. Replace the example paths as needed. For an executable
+example with generated inputs see [reuse_upper.py](../../../examples/reuse_upper.py).
+
 ```sh
+mkdir -p output
 qeclang archive reuse output/evidence.sqlite BUNDLE_ID logical \
   target.json maps.json > output/reuse-program.json
 qeclang run output/reuse-program.json > output/reuse-run.json

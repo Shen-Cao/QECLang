@@ -5,13 +5,18 @@
 > vibe-coded (written with heavy AI assistance) and still awaits thorough human
 > review.
 
-QECLang is a Python toolkit for quantum error correction research. Use it
+QECLang is a Python research prototype for binary quantum error correction. Use it
 to build a code from algebraic seeds, analyze its physical checks, save
 verifiable distance bounds and compare decoders on the same errors.
 
 **[Documentation](docs/README.md)** · [Getting started](docs/start/README.md) ·
 [CLI reference](docs/start/cli.md) · [Python examples](docs/start/examples.md) ·
 [Research results](docs/project/results.md)
+
+The installed core provides the Python library and the `qeclang` command.
+Use the full source checkout for the relative links here, scripts, example
+inputs and formal proofs. Some [historical results](docs/project/results.md)
+also require external run records. See the [unreleased snapshot](CHANGELOG.md).
 
 ## Try it
 
@@ -26,9 +31,9 @@ qeclang distance --code steane --max-weight 3
 
 Steane encodes one logical qubit in seven physical qubits. The X and Z
 results both report `exact`, with lower and upper bounds of three.
-Try `--max-weight 1` to see what remains known when the search stops
-early. The [first workflow](docs/start/first_workflow.md) checks a proof
-of distance three from a saved run.
+With `--max-weight 1` each sector reports `weight_limit` and the interval
+[2, 3]. Use the Steane tutorial to [replay the saved run](docs/start/first_workflow.md#reproduce-the-run-with-strict-replay)
+and [inspect the proof](docs/start/first_workflow.md#check-the-saved-evidence).
 
 ## How the pieces fit together
 
@@ -47,6 +52,17 @@ of distance three from a saved run.
 A finite check profile alone cannot establish that a family is qLDPC.
 See [implemented scope and limitations](docs/project/README.md) for
 backend costs, verification boundaries and open research questions.
+
+## Verification boundaries
+
+[Ordered CSS checks](docs/workflows/backend-evidence.md) distinguish a backend
+claim from a verified bound on a finite construction.
+[Sequential circuits](docs/experiments/memory/sequential_evidence.md) start with
+ideal initialization. [Layout comparisons](docs/experiments/memory/platform_comparison.md)
+report structural costs. [Logical protocols](docs/experiments/logical/README.md)
+cover fixed ideal instances with [nominal supply](docs/experiments/logical/magic_supply.md).
+The prototype provides neither a general QEC system nor a general compiler.
+It offers no hardware calibration or fault-tolerance guarantee.
 
 ## Two finite results
 

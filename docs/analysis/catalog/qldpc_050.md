@@ -33,9 +33,9 @@ in a different environment as a probe. Before qualifying a release, check
 all installed versions against the separate requirements, review the tests
 and inspect every comparison row. A successful row establishes the checked
 mathematical agreement. It cannot authenticate the worker, the reported
-library versions or the timing measurements. The existing interoperability
-CI job tests 0.4.1. An independent locked job for 0.5.0 is still needed
-before making this comparison a continuing dependency.
+library versions or the timing measurements. The [interoperability workflow](../../../.github/workflows/interop.yml)
+defines separate 0.4.1 and locked 0.5.0 jobs. A local run supplies evidence
+only for its recorded environment. Check hosted logs separately.
 
 Qualify every patch separately. The tested
 constructor environment uses galois 0.4.11. With galois 0.5.1 the HGP and

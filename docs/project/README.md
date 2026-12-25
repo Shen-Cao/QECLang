@@ -7,6 +7,17 @@ QECLang is a binary-qubit research library. Start with the
 [research roadmap](roadmap.md) separates open questions from those
 calculations and suggests controls for new studies.
 
+## Verification boundaries
+
+[Ordered CSS checks](../workflows/backend-evidence.md) distinguish a backend
+claim from a verified bound on a finite construction.
+[Sequential circuits](../experiments/memory/sequential_evidence.md) start with
+ideal initialization. [Layout comparisons](../experiments/memory/platform_comparison.md)
+report structural costs. [Logical protocols](../experiments/logical/README.md)
+cover fixed ideal instances with [nominal supply](../experiments/logical/magic_supply.md).
+The prototype provides neither a general QEC system nor a general compiler.
+It offers no hardware calibration or fault-tolerance guarantee.
+
 ## Implemented scope
 
 | Layer | Supported work | Limit to keep in mind |

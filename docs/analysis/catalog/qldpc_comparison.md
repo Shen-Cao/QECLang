@@ -93,18 +93,42 @@ Total foreign workspace, JIT allocation, and OS memory fall outside these limits
 For an explicitly selected case that exceeds the budget, times out, fails, or
 remains incomplete, the CLI emits the outcome and exits with a nonzero status.
 
-The following commands reproduce the comparison in an isolated Python environment.
+From the checkout use fresh CPython 3.12 on Linux. The 0.4.1 extra alone
+can resolve to galois 0.5.1, which fails real code constructors even when
+`pip check` succeeds. Keep galois 0.4.11 for this comparison, separate
+from the newer environment. See the [47-case check](../../project/development.md#external-comparisons).
 
 ```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -e . 'qldpc==0.4.1' pytest
+set -eu
+unset PYTHONPATH PYTHONHOME
+V="$PWD/build/legacy-comparison"
+test ! -e "$V"
+python3.12 -I -m venv "$V"
+"$V/bin/python" -I -m pip install -e '.[qldpc]' 'galois==0.4.11' pytest
+"$V/bin/python" -I -m pip check
+"$V/bin/python" -I - "$V" <<'PY'
+import importlib, importlib.metadata as md, sys, sysconfig
+from pathlib import Path
+v = Path(sys.argv[1])
+site = Path(sysconfig.get_path("purelib")).resolve()
+assert sys.prefix == str(v) != sys.base_prefix and site.is_relative_to(v)
+for name, version in (("qldpc", "0.4.1"), ("galois", "0.4.11"), ("numpy", None), ("numba", None)):
+    dist, = md.distributions(name=name)
+    module = importlib.import_module(name)
+    path = Path(module.__file__).resolve()
+    assert module.__version__ == dist.version and (not version or version == dist.version)
+    assert path.is_relative_to(site) and path in {dist.locate_file(f).resolve() for f in dist.files}
+    print(name, dist.version, path)
+import qeclang
+assert Path(qeclang.__file__).resolve() == Path("src/qeclang/__init__.py").resolve()
+PY
 mkdir -p output/qldpc-cache/numba output/qldpc-cache/mpl
 export XDG_CACHE_HOME="$PWD/output/qldpc-cache"
 export NUMBA_CACHE_DIR="$XDG_CACHE_HOME/numba"
 export MPLCONFIGDIR="$XDG_CACHE_HOME/mpl"
 export PYTHONPATH=src
-.venv/bin/python scripts/compare_qldpc.py --max-n 18 > output/qldpc_comparison.jsonl
-.venv/bin/python -m pytest -q tests/test_qldpc_comparison.py tests/test_qldpc_adapter.py
+"$V/bin/python" scripts/compare_qldpc.py --max-n 18 > output/qldpc_comparison.jsonl
+"$V/bin/python" -m pytest -q tests/test_qldpc_comparison.py tests/test_qldpc_adapter.py
 ```
 
 The recorded campaign used qldpc 0.4.1, NumPy 2.4.6, galois 0.4.11 and numba

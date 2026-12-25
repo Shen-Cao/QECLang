@@ -9,6 +9,11 @@ checks both X and Z on every input, including their signs.
 
 ## Run from the checkout
 
+Supply each option once. Repeating `--digest` or `--max-gates` takes the
+last value, so keep the trusted pin separate and never append untrusted
+arguments. The checked write contract covers `export`, `check` and
+`inspect`. Ordinary `--help` output carries no evidence.
+
 The saved gate lists, verifier and readback use only Python and the
 checkout. Run the following in a shell with `sha256sum`. The pin below
 is the SHA-256 of the complete example candidate, including its envelope.

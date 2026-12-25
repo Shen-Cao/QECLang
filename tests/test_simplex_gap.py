@@ -11,7 +11,7 @@ from qeclang.analysis.simplex_gap import (
 from qeclang.constructions import simplex_repetition
 
 
-@pytest.mark.parametrize("m,b", product((2, 3, 4), (2, 3)))
+@pytest.mark.parametrize("m,b", tuple(product((2, 3, 4), (2, 3))))
 def test_affine_labels_distinguish_physical_logical_classes(m, b):
     code = simplex_repetition(m, b).to_packed()
     facts = simplex_gap(m, b)

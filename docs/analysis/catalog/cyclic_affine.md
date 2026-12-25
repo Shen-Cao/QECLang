@@ -47,10 +47,13 @@ if pair["status"] == "matched":
 The symbolic APIs accept only 1-by-1 seeds over one cyclic factor. Their step, support-count, order, and workspace limits are separate from physical expansion, regular-action comparison, relation-work, and map-index limits. Packed export still has quadratic payload estimates in \(L\); symbolic normalization does not make that materialization free. Hashing, Python object overhead, and wall-clock time are outside the arithmetic proxies.
 
 The CLI accepts construction JSON or a selected saved study trial.
-Use the first script in the [fixed study campaign](#fixed-study-campaign)
-to create the database for these commands.
+1. Run the [fixed study campaign](#fixed-study-campaign) below once in a
+   fresh output directory. Keep its databases for both examples.
+2. Check the order-three database exists before running these commands.
 
 ```sh
+mkdir -p output
+test -s output/study-audit/lift_3_random.sqlite || exit 1
 qeclang orbit output/study-audit/lift_3_random.sqlite --source-trial 0
 qeclang orbit output/study-audit/lift_3_random.sqlite \
   output/study-audit/lift_3_random.sqlite --source-trial 0 --target-trial 1 \
@@ -63,6 +66,7 @@ qeclang orbit output/study-audit/lift_3_random.sqlite \
 
 ```sh
 mkdir -p output
+test ! -e output/study-audit || exit 1
 python scripts/benchmark_study_audit.py --output-dir output/study-audit \
   > output/study-audit.jsonl
 python scripts/benchmark_cyclic_orbits.py --study-dir output/study-audit \

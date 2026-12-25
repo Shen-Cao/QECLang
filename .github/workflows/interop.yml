@@ -1,17 +1,328 @@
 name: External CSS comparison
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   qldpc:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mode: old, version: "0.4.1", python: "3.12", minutes: 15}
+          - {mode: new, version: "0.5.0", python: "3.12.12", minutes: 20}
+    timeout-minutes: ${{ matrix.minutes }}
     env:
-      OMP_NUM_THREADS: '1'
-      OPENBLAS_NUM_THREADS: '1'
-      NUMBA_NUM_THREADS: '1'
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NUMBA_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      BLIS_NUM_THREADS: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      PYTHONNOUSERSITE: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: python -m pip install -e '.[qldpc]' pytest
-      - run: python -m pytest -q tests/test_qldpc_adapter.py tests/test_qldpc_comparison.py tests/test_published_bb_benchmark.py
+          python-version: "${{ matrix.python }}"
+      - name: Install and verify one isolated distribution before running pytest
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${PYTEST_ADDOPTS:-}${PYTEST_PLUGINS:-}" ]]; then
+            echo "Refusing inherited pytest options or plugins" >&2
+            exit 1
+          fi
+          [[ "$PWD" == "${GITHUB_WORKSPACE:-$PWD}" ]]
+          unset PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONOPTIMIZE PYTEST_PLUGINS PYTEST_ADDOPTS
+          V="$RUNNER_TEMP/env"
+          export NUMBA_CACHE_DIR="$RUNNER_TEMP/numba" XDG_CACHE_HOME="$RUNNER_TEMP/cache"
+          export PIP_CACHE_DIR="$RUNNER_TEMP/pip"
+          python -I -m venv "$V"
+          if [[ "${{ matrix.mode }}" == old ]]; then
+            "$V/bin/python" -I -m pip install -e '.[qldpc]' 'galois==0.4.11' pytest
+          else
+            "$V/bin/python" -I -m pip install -r constraints/qldpc-0.5.0.txt
+            export PYTHONPATH="$PWD/src"
+          fi
+          "$V/bin/python" -I -m pip check
+          "$V/bin/python" -I -m pip list
+          "$V/bin/python" - ${{ matrix.version }} "$V" <<'PY'
+          import hashlib, importlib, importlib.metadata as md, site, sys, sysconfig
+          from pathlib import Path
+
+          version, env = sys.argv[1], Path(sys.argv[2])
+          if sys.flags.optimize:
+              raise RuntimeError("assertions disabled")
+          print(sys.version, sys.prefix, sys.base_prefix, sys.executable, sys.path)
+          assert env.is_absolute() and Path(sys.executable) == env / "bin/python"
+          assert sys.prefix == str(env) != sys.base_prefix and not site.ENABLE_USER_SITE
+          assert "include-system-site-packages = false" in (env / "pyvenv.cfg").read_text()
+          roots = {Path(sysconfig.get_path(k)).resolve() for k in ("purelib", "platlib")}
+          assert all(p.is_relative_to(env) for p in roots)
+          assert all(Path(p).resolve() in roots for p in sys.path if p.endswith("site-packages"))
+          assert sys.version_info[:2] == (3, 12)
+          want = {"qldpc": version, "galois": "0.4.11", "numpy": None, "numba": None}
+          imports = set(want)
+          if version == "0.5.0":
+              assert sys.version_info[:3] == (3, 12, 12)
+              lines = Path("constraints/qldpc-0.5.0.txt").read_text().splitlines()
+              want = dict(line.split("==") for line in lines if line and not line.startswith("#"))
+              assert len(want) == 33 and want["qldpc"] == version and want["galois"] == "0.4.11"
+              imports.add("stim")
+          for name, expected in want.items():
+              dist, = md.distributions(name=name)
+              print(name, dist.version, dist.locate_file(""))
+              assert Path(dist.locate_file("")).resolve() in roots
+              assert dist.version and (expected is None or dist.version == expected), name
+              if name in imports:
+                  mod = importlib.import_module(name)
+                  path = Path(mod.__file__).resolve()
+                  print(name, mod.__version__, path, hashlib.sha256(path.read_bytes()).hexdigest())
+                  assert mod.__version__ == dist.version and any(path.is_relative_to(p) for p in roots)
+                  assert path in {Path(dist.locate_file(f)).resolve() for f in dist.files}
+          import qeclang
+          assert Path(qeclang.__file__).resolve() == Path("src/qeclang/__init__.py").resolve()
+          print(qeclang.__file__, hashlib.sha256(Path(qeclang.__file__).read_bytes()).hexdigest())
+          PY
+          py="$V/bin/python"
+          env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 RUNNER_TEMP="$RUNNER_TEMP" TMPDIR="$RUNNER_TEMP" \
+            PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$PWD/src" \
+            NUMBA_CACHE_DIR="$RUNNER_TEMP/numba" XDG_CACHE_HOME="$RUNNER_TEMP/cache" \
+            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 BLIS_NUM_THREADS=1 \
+            "$py" -IB - ${{ matrix.mode }} "$py" 3.12 <<'PY'
+          import hashlib, json, os, sys
+          from collections import Counter, defaultdict
+          from pathlib import Path
+          from xml.etree import ElementTree
+          import pytest
+
+          mode = sys.argv[1]
+          out = Path(os.environ["RUNNER_TEMP"])
+          events, xml = out / "events.jsonl", out / "tests.xml"
+          exchange = (
+              "tests/test_qldpc_050.py::test_offline_stages",
+              "tests/test_qldpc_050.py::test_refusal_and_conflicts",
+          )
+          targets = [
+              "tests/test_qldpc_adapter.py",
+              "tests/test_qldpc_comparison.py",
+              "tests/test_published_bb_benchmark.py",
+          ] + list(exchange) if mode == "old" else [
+              "tests/test_qldpc_050.py",
+              "tests/test_qldpc_candidates.py",
+              "tests/test_logical_ports.py::test_optional_qldpc_export",
+              "tests/test_memory_statistics.py::test_compiled_decoder_matches_native",
+              "tests/test_memory_statistics.py::test_circuit_score_is_checked_independently",
+          ]
+          groups = {
+              mode: (lambda i: True, {
+                  "old": "01362c2aee3c7535d6823a3acd55f91bdddf70cd9fd70ec399544bbde60d8331",
+                  "new": "1709659e631f085471cdfb6357e18766e06689fb1f4352b83201745f8d432236",
+              }[mode]),
+              "both": (lambda i: i.split("[")[0] in exchange,
+                  "be0556e8a1b6684d48fb525caab9fd9965024a6d069378ea49ca153910a37ed5"),
+          }
+          scope = groups[mode][1]
+          skip_pin = None
+
+          # Keep the audit identical in the three jobs. No plugin or package from the
+          # checkout is needed to start it. Import backends only through the tests.
+          import sysconfig, tomllib
+
+          root = Path.cwd()
+          src = root / "src"
+          if not sys.flags.isolated or sys.flags.optimize or sys.executable != sys.argv[2]:
+              raise RuntimeError("unexpected interpreter or flags")
+          assert sys.version.split()[0].split(".")[:2] == sys.argv[3].split(".")
+          sys.path.append(str(root))  # scripts.* imports from tests
+          options = ["-c", "pyproject.toml", "-p", "no:cacheprovider", "-vv", "-ra",
+                     f"--junitxml={xml}", *targets]
+          selection = targets or ["tests"]
+          sources = out / "sources.jsonl"
+          assert not xml.exists()
+          assert sys.flags.no_user_site and os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
+
+          def digest(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          files = {p: digest(p) for base in ("tests", "src", "scripts")
+                   for p in (root / base).rglob("*.py")}
+          ini = root / "pyproject.toml"
+          files[ini] = digest(ini)
+          settings = tomllib.loads(ini.read_text())["tool"]["pytest"]["ini_options"]
+          assert all(p == p.resolve() for p in files)
+          expected = ["config", pytest.__version__, sys.executable, str(root), str(ini), False, selection]
+
+          def fingerprint(names):
+              assert names and len(names) == len(set(names))
+              assert all(i and "\n" not in i and "\r" not in i for i in names)
+              return hashlib.sha256(b"".join(sorted(i.encode() + b"\n" for i in names))).hexdigest()
+
+          def check_scope(ids):
+              actual = fingerprint(ids)
+              print("collected", len(ids), actual)
+              assert actual == scope, "unreviewed collection"
+
+          source_hash = hashlib.sha256()
+
+          def record(*data):
+              line = (json.dumps(data, default=str) + "\n").encode()
+              source_hash.update(line)
+              provenance.write(line)
+              provenance.flush()
+
+          def children(event, args):
+              if event == "subprocess.Popen" and not provenance.closed:
+                  exe, argv, cwd, env = args
+                  base = Path(cwd or os.getcwd()).resolve()
+                  paths = {}
+                  for arg in argv[:6] if isinstance(argv, (list, tuple)) else ():
+                      if isinstance(arg, (str, Path)) and len(str(arg)) < 400 and str(arg).endswith(".py"):
+                          path = (base / arg).resolve()
+                          if path in files:
+                              paths[str(path)] = digest(path)
+                              assert paths[str(path)] == files[path]
+                  record("child", exe, argv, base, paths, (os.environ if env is None else env).get("PYTHONPATH"))
+
+          def origins(session):
+              config = session.config
+              record("paths", sys.path, sys.prefix, sys.base_prefix, config.args, settings,
+                     {k: config.getini(k) for k in ("testpaths", "pythonpath", "addopts")},
+                     config.invocation_params.args, config.option.override_ini)
+              assert list(config.invocation_params.args) == options and config.args == selection
+              assert not (config.option.override_ini or config.option.keyword or config.option.markexpr)
+              assert settings == {"testpaths": ["tests"], "pythonpath": ["src"]}
+              assert config.getini("pythonpath") == [src] and config.getini("testpaths") == ["tests"]
+              assert not config.getini("addopts") and str(src) in sys.path
+              for entry in sys.path:
+                  path = Path(entry).resolve()
+                  assert path in (root, src, root / "scripts", site) or (
+                      path.is_relative_to(root / "tests") or path.is_relative_to(sys.base_prefix)
+                  ), path
+              for name, plugin in config.pluginmanager.list_name_plugin():
+                  if plugin is None or plugin is audit:
+                      continue
+                  mod = plugin if isinstance(plugin, type(sys)) else sys.modules[type(plugin).__module__]
+                  path = Path(mod.__file__).resolve()
+                  record("plugin", name, mod.__name__, path, digest(path))
+                  assert mod.__name__.startswith("_pytest.") and path.is_relative_to(pytest_dir)
+              for name, mod in sys.modules.copy().items():
+                  if not isinstance(mod, type(sys)):
+                      continue
+                  file = vars(mod).get("__file__")
+                  package = name.split(".")[0]
+                  if package == "qeclang":
+                      record("project", name, file)
+                      stem = src.joinpath(*name.split("."))
+                      assert file and Path(file).resolve() in (stem.with_suffix(".py"), stem / "__init__.py"), name
+                  if not file:
+                      continue
+                  path = Path(file).resolve()
+                  if path in files:
+                      record("source", name, path, files[path])
+                  elif package == "qeclang":
+                      raise AssertionError(path)
+                  elif name in ("numpy", "numba", "scipy", "cvxpy", "stim", "qldpc", "galois"):
+                      record("backend", name, path, digest(path))
+                      assert path.is_relative_to(site) and path.parent.name == name
+              assert "qeclang" in sys.modules
+
+          class Audit:
+              def write(self, *row):
+                  print(json.dumps(row), file=self.log, flush=True)
+
+              def pytest_configure(self, config):
+                  self.write("config", pytest.__version__, sys.executable, str(config.rootpath),
+                             str(config.inipath), config.option.runxfail, config.args)
+                  record("interpreter", sys.executable, sys.version, sys.flags, sys.path, ini, files[ini])
+                  assert config.rootpath == root and config.inipath == ini and not config.option.runxfail
+                  assert Path(sys.path[0]) == src
+
+              def pytest_collectreport(self, report):
+                  if not report.passed:
+                      self.write("collection issue", report.nodeid, report.outcome)
+
+              def pytest_deselected(self, items):
+                  self.write("deselected", [i.nodeid for i in items])
+
+              def pytest_collection_finish(self, session):
+                  modules = {}
+                  for i in session.items:
+                      self.write("item", i.nodeid, [m.name for m in i.iter_markers()])
+                      target = root / i.nodeid.split("::")[0]
+                      assert target == i.path == Path(i.module.__file__).resolve()
+                      modules[str(target)] = files[target]
+                  record("tests", modules)
+                  origins(session)
+                  check_scope([i.nodeid for i in session.items])
+
+              def pytest_runtest_logreport(self, report):
+                  self.write("test", report.nodeid, report.when, report.outcome, hasattr(report, "wasxfail"))
+
+              def pytest_sessionfinish(self, session, exitstatus):
+                  origins(session)
+                  assert all(digest(p) == h for p, h in files.items())
+                  self.write("end", int(exitstatus))
+
+          site = Path(sysconfig.get_path("purelib")).resolve()
+          pytest_dir = site / "_pytest"
+          assert Path(pytest.__file__).resolve().parent == site / "pytest"
+          audit = Audit()
+          with events.open("x") as audit.log, sources.open("xb") as provenance:
+              sys.addaudithook(children)
+              rc = pytest.main(options, plugins=[audit])
+          print("pytest exit", int(rc))
+          assert rc == 0
+          assert sources.stat().st_size and digest(sources) == source_hash.hexdigest()
+          raw = events.read_bytes()
+          assert raw.endswith(b"\n")
+          rows = [json.loads(line) for line in raw.splitlines()]
+          config, *entries, end = rows
+          assert config == expected and end == ["end", 0]
+          ids, phases = [], defaultdict(list)
+          for tag, name, *data in entries:
+              assert tag in ("item", "test"), (tag, name)
+              if tag == "item":
+                  assert "xfail" not in data[0]
+                  ids.append(name)
+              else:
+                  when, status, xf = data
+                  assert xf is False
+                  phases[name].append((when, status))
+          check_scope(ids)
+          assert list(phases) == ids
+          ok = [("setup", "passed"), ("call", "passed"), ("teardown", "passed")]
+          skipped = [i for i in ids if phases[i] != ok]
+          for i in skipped:
+              assert phases[i] in ([("setup", "skipped"), ok[2]], [ok[0], ("call", "skipped"), ok[2]])
+          if skip_pin:
+              assert fingerprint(skipped) == skip_pin
+          else:
+              assert not skipped
+          passed = [i for i in ids if phases[i] == ok]
+          suites = ElementTree.parse(xml).getroot()
+          suite, = suites
+          assert suites.tag == "testsuites" and suite.tag == "testsuite"
+          assert [suite.get(k) for k in ("tests", "skipped", "failures", "errors")] == [
+              str(len(ids)), str(len(skipped)), "0", "0"]
+          cases = suite.findall("testcase")
+          assert len(cases) == len(suite)
+          actual = Counter((c.get("classname"), c.get("name"), tuple(t.tag for t in c)) for c in cases)
+          wanted = Counter()
+          for i in ids:
+              path, name = i.split("::", 1)
+              wanted[path[:-3].replace("/", "."), name, ("skipped",) if i in skipped else ()] += 1
+          assert actual == wanted, "JUnit mismatch"
+          print("validated", mode, sys.executable, len(passed), "passed", len(skipped), "skipped")
+          for path in (ini, events, sources, xml):
+              print(path.name, digest(path))
+          for group, (accept, pin) in groups.items():
+              for source in ids, passed:
+                  names = [i for i in source if accept(i)]
+                  print(group, len(names), fingerprint(names))
+                  assert fingerprint(names) == pin, group
+          PY

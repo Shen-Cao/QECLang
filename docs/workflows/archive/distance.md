@@ -118,7 +118,13 @@ Retrieval uses the supplied archive JSON, program, and inspection policies. Extr
 
 ## Command line
 
+Template. [Publish the source run](archive.md#command-line-archive) first.
+Replace `BUNDLE_ID` and the join node, supply the actual target and the
+relation for that pair. The [worked example](#cli-handoff-from-comparison-to-checked-distance)
+below creates its own directory and inputs.
+
 ```sh
+mkdir -p output
 qeclang archive reuse-distance output/evidence.sqlite BUNDLE_ID distance \
   target.json relation.json > output/distance-reuse-program.json
 qeclang run output/distance-reuse-program.json > output/distance-reuse-run.json
