@@ -1,8 +1,7 @@
 """Offline admission, signed port checks and one separate classical timing probe."""
 
-from hashlib import sha256
-import re
-
+from evidence_runtime import Rejection, bind, body, fields, receipt, request, require
+from evidence_wire import equal, read
 from qeclang.algebra import BinaryMatrix
 from qeclang.algebra.binary import set_bits
 from qeclang.analysis.frame_io import import_logical_frame
@@ -10,7 +9,6 @@ from qeclang.analysis.logicals import css_logicals
 from qeclang.codes import Pauli, SparseCSSCode
 from qeclang.constructions import steane
 from qeclang.io import to_dict
-from static_checks.contract import Rejection, equal, fields, read, require
 
 from .contract import (
     CANDIDATE,
@@ -325,14 +323,10 @@ def _compose(code, frame, frame_hash, tables, actions, proofs):
 
 def certify(candidate, pin, *, max_gates=GATE_LIMIT):
     """Issue one complete inspection or no mathematical statements."""
-    require(type(max_gates) is int and 0 <= max_gates <= GATE_LIMIT, "limit")
-    require(type(pin) is str and re.fullmatch("[0-9a-f]{64}", pin), "pin")
+    request(max_gates, GATE_LIMIT, pin)
     obj = read(candidate, INPUT)
-    require(sha256(candidate).hexdigest() == pin, "binding")
-    fields(obj, "schema body sha256", "envelope")
-    require(obj["schema"] == CANDIDATE, "schema", "unsupported")
-    b = obj["body"]
-    require(obj["sha256"] == digest(dict(schema=CANDIDATE, body=b)), "digest")
+    bind(candidate, pin)
+    b = body(obj, CANDIDATE, digest=digest, strict_schema=False)
     fields(b, "code frame reported operations sequence feedback", "body")
     code = steane()
     equal(b["code"], to_dict(code), "code")
@@ -371,5 +365,4 @@ def certify(candidate, pin, *, max_gates=GATE_LIMIT):
 def inspect(candidate, pin, inspection, *, max_gates=GATE_LIMIT):
     read(inspection, OUTPUT)
     expected = certify(candidate, pin, max_gates=max_gates)
-    check(inspection == expected, "inspection_mismatch")
-    return dict(status="checked", candidate=pin, inspection=sha256(expected).hexdigest())
+    return receipt(pin, inspection, expected)

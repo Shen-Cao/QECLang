@@ -8,10 +8,12 @@ if __name__ == "__main__":
     scripts = Path(__file__).resolve().parent
     sys.path[:0] = [str(scripts), str(scripts.parent / "src")]
 
+from evidence_runtime import Rejection, deliver, send, snapshot as _read
+from evidence_wire import ExitParser as _Parser, reject as _reject, wire
 from port_checks import reader
 from port_checks.contract import GATE_LIMIT, INPUT, OUTPUT
-from static_checks.contract import Rejection, wire
-from static_memory import _Parser, _read, _reject, _send
+
+_send = send  # Historical driver alias.
 
 
 def _run(args):
@@ -53,11 +55,7 @@ def main():
         return _reject("input_io", "unreadable")
     except Exception:
         return _reject("execution_failed", "unexpected")
-    try:
-        _send(1, result)
-    except OSError:
-        return _reject("output_io", "delivery")
-    return 0
+    return deliver(result, reject=_reject, timeout_is_interruption=False)
 
 
 if __name__ == "__main__":

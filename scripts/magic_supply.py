@@ -1,7 +1,5 @@
 """Export, check or inspect a single logical T with a nominal supply clock."""
 
-import argparse
-from hashlib import sha256
 from pathlib import Path
 import sys
 
@@ -9,17 +7,19 @@ if __name__ == "__main__":
     scripts = Path(__file__).resolve().parent
     sys.path[:0] = [str(scripts), str(scripts.parent / "src")]
 
+from evidence_runtime import (
+    Rejection as Rejection,
+    pinned_example,
+    require,
+    send,
+    snapshot as _read,
+)
+from evidence_wire import Parser as _Parser, reject, run_offline, wire
 from magic_checks import reader
-from static_checks.contract import Rejection, require, wire
-from static_memory import _read, _reject, _send
 
+_send, _reject = send, reject  # Historical driver aliases.
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/logical/steane_t_supply.json"
 PIN = "a5b523dfede73182b9885f4a08df5290c8f524ab58826242b1e3fa53880a47c4"
-
-
-class _Parser(argparse.ArgumentParser):
-    def error(self, message):
-        raise Rejection("arguments")
 
 
 def _run():
@@ -35,10 +35,7 @@ def _run():
         command.add_argument("--max-work", type=int, action="append")
     args = parser.parse_args()
     if args.command == "export":
-        raw = _read(EXAMPLE, reader.INPUT)
-        require(len(raw) <= reader.INPUT.max_bytes, "json_limit", "budget_exhausted")
-        require(sha256(raw).hexdigest() == PIN, "example_digest")
-        return raw
+        return pinned_example(EXAMPLE, reader.INPUT, PIN)
     limits = args.max_work or [reader.MAX_WORK]
     require(len(limits) == len(args.digest) == 1, "arguments")
     raw = _read(args.candidate, reader.INPUT)
@@ -49,23 +46,7 @@ def _run():
 
 
 def main():
-    try:
-        raw = _run()
-    except Rejection as exc:
-        return _reject(exc.status, exc.reason)
-    except TimeoutError:
-        return _reject("timeout", "interrupted")
-    except OSError:
-        return _reject("input_io", "unreadable")
-    except Exception:
-        return _reject("execution_failed", "unexpected")
-    try:
-        _send(1, raw)
-    except TimeoutError:
-        return _reject("timeout", "interrupted")
-    except OSError:
-        return _reject("output_io", "delivery")
-    return 0
+    return run_offline(_run, timeout_is_interruption=True)
 
 
 if __name__ == "__main__":

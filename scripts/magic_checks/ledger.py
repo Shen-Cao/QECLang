@@ -3,8 +3,8 @@
 from collections import Counter
 from fractions import Fraction as F
 
+from evidence_runtime import require
 from port_checks.reader import check
-from static_checks.contract import require
 
 
 def _quantity(value, unit):

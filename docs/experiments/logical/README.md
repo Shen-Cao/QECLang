@@ -15,3 +15,7 @@ unknown logical amplitudes.
 
 The [memory comparisons](../memory/README.md) use a different preparation
 boundary. Their costs do not include this encoder.
+
+The [evidence runtime map](evidence_runtime.md) explains what the four
+readers share. Keep candidate pins separately and discard any partial
+output from a failed command.

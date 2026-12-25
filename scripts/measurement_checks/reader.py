@@ -2,8 +2,9 @@
 
 from fractions import Fraction
 from hashlib import sha256
-import re
 
+from evidence_runtime import bind, body, fields, receipt, request, require
+from evidence_wire import equal, read, wire
 from port_checks import reader as ports
 from port_checks.contract import digest, envelope
 from port_checks.reader import check
@@ -12,7 +13,6 @@ from qeclang.algebra.binary import set_bits
 from qeclang.codes import Pauli
 from qeclang.constructions import steane
 from qeclang.workflow.json_input import JSONLimits
-from static_checks.contract import equal, fields, read, require, wire
 
 from . import amplitudes, merge
 
@@ -212,14 +212,10 @@ def _truth(data, couplings, branches, stabilizers, p, axes):
 
 
 def certify(raw, pin, *, max_work=MAX_WORK):
-    require(type(max_work) is int and 0 <= max_work <= MAX_WORK, "limit")
-    require(type(pin) is str and re.fullmatch("[0-9a-f]{64}", pin), "pin")
+    request(max_work, MAX_WORK, pin)
     obj = read(raw, INPUT)
-    require(sha256(raw).hexdigest() == pin, "binding")
-    fields(obj, "schema body sha256", "envelope")
-    require(obj["schema"] == CANDIDATE, "schema", "unsupported")
-    b = obj["body"]
-    require(obj["sha256"] == digest(dict(schema=CANDIDATE, body=b)), "digest")
+    bind(raw, pin)
+    b = body(obj, CANDIDATE, digest=digest, strict_schema=False)
     fields(b, "ports ssip program truth", "body")
     require(max_work >= WORK, "work", "budget_exhausted")
 
@@ -266,5 +262,4 @@ def certify(raw, pin, *, max_work=MAX_WORK):
 def inspect(raw, pin, inspection, *, max_work=MAX_WORK):
     read(inspection, OUTPUT)
     expected = certify(raw, pin, max_work=max_work)
-    check(inspection == expected, "inspection_mismatch")
-    return dict(status="checked", candidate=pin, inspection=sha256(expected).hexdigest())
+    return receipt(pin, inspection, expected)

@@ -1,10 +1,11 @@
 """Check a code-level Z merge against the ordered two-block CSS input."""
 
+from evidence_runtime import fields, require
+from evidence_wire import equal
 from port_checks.contract import digest
 from port_checks.reader import check
 from qeclang.algebra import BinaryMatrix
 from qeclang.algebra.binary import set_bits
-from static_checks.contract import equal, fields, require
 
 SOURCE = "9b2d396776c06aea7c8c406406b95b8eca6b7a1cbf987f085cfb4bade02723be"
 

@@ -1,7 +1,5 @@
 """Exchange a sequential static layout and check it offline against the chosen input."""
 
-import argparse
-import os
 from pathlib import Path
 import sys
 
@@ -9,35 +7,9 @@ if __name__ == "__main__":
     scripts = Path(__file__).resolve().parent
     sys.path[:0] = [str(scripts), str(scripts.parent / "src")]
 
+from evidence_runtime import send as _send, snapshot as _read
+from evidence_wire import ExitParser as _Parser, reject as _reject
 from static_checks import contract, reader
-
-
-def _send(fd, data):
-    rest = memoryview(data)
-    while rest:
-        sent = os.write(fd, rest)
-        if sent <= 0:
-            raise OSError
-        rest = rest[sent:]
-
-
-def _reject(status, reason):
-    try:
-        _send(2, contract.wire(dict(status=status, violation=reason)) + b"\n")
-    except OSError:
-        pass
-    return 1
-
-
-class _Parser(argparse.ArgumentParser):
-    def error(self, message):
-        _reject("malformed", "arguments")
-        self.exit(2)
-
-
-def _read(path, limits):
-    with path.open("rb") as stream:
-        return stream.read(limits.max_bytes + 1)
 
 
 def _run(args):

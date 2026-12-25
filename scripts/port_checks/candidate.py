@@ -2,10 +2,10 @@
 
 from importlib.metadata import version
 
+from evidence_runtime import require
 from qeclang.analysis.frame_io import export_logical_frame
 from qeclang.constructions import steane
 from qeclang.io import to_dict
-from static_checks.contract import require
 
 from .contract import CANDIDATE, DURATIONS, SEQUENCE, digest, envelope, ports, provenance
 

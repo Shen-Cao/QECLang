@@ -199,9 +199,11 @@ def audit(event,args):
         if local.startswith(("tests/","examples/")) and not (sys.argv[1]=="export" and local=="examples/logical/css_4_2_2_xx.json"):
             deny(local)
 sys.addaudithook(audit)
+def platform(name):
+    return name.split(".")[0] in ("static_memory","static_checks","memory_checks","rate_optimum") or name=="qeclang.circuits.stim_backend"
 class Barrier:
     def find_spec(self,name,*args):
-        if (name.split(".")[0] in "ssip tqec qldpc stim numpy scipy numba galois qiskit magic_checks".split()
+        if (platform(name) or name.split(".")[0] in "ssip tqec qldpc stim numpy scipy numba galois qiskit magic_checks".split()
             or name.split(".")[-1] in "producer candidate action extract_ssip".split()
             or name in ("measurement_checks.reader","measurement_checks.merge")):
             deny(name)
@@ -249,9 +251,12 @@ try:
 finally:
     sys.setprofile(None)
     signal.setitimer(signal.ITIMER_REAL,0)
-    shared=[n for n in ("rate_optimum.e2_record","qeclang.circuits.stim_backend") if n in sys.modules]
+    blocked.extend(n for n in sys.modules if platform(n))
+    required=["evidence_runtime","evidence_wire"]
+    shared=[n for n in required if n in sys.modules and sys.modules[n].__file__==root+"/scripts/"+n+".py"]
     with open(log,"w") as f:
         json.dump(dict(blocked=blocked,calls=calls,shared=shared,writes=writes),f)
+    assert not blocked and shared==required,(blocked,shared)
 """
 
 
@@ -261,7 +266,7 @@ def cli(path, *args, mode="", stdout=subprocess.PIPE, **kwargs):
         cmd, cwd=path, stdout=stdout, stderr=subprocess.PIPE, timeout=20, **kwargs
     )
     data = json.loads((path / "trace.json").read_bytes())
-    assert not data["blocked"] and "rate_optimum.e2_record" in data["shared"]
+    assert not data["blocked"] and data["shared"] == ["evidence_runtime", "evidence_wire"]
     with (path / "runs.jsonl").open("ab") as log:
         log.write(
             wire(

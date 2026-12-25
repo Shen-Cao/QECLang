@@ -4,10 +4,11 @@ from hashlib import sha256
 from math import gcd
 import re
 
+from evidence_runtime import bind, fields, receipt, request, require
+from evidence_wire import read, strict_body as _admit, wire
 from measurement_checks import reader as measurement
 from port_checks.contract import digest, envelope
 from port_checks.reader import check
-from static_checks.contract import fields, read, require, wire
 
 from . import injection, ledger
 
@@ -34,15 +35,6 @@ REQUEST = dict(
     min_on_time=[7, 8],
     primary="B",
 )
-
-
-def _admit(raw, limits, schema):
-    obj = read(raw, limits)
-    fields(obj, "schema body sha256", "envelope")
-    require(type(obj["schema"]) is str, "schema")
-    require(obj["schema"] == schema, "schema", "unsupported")
-    require(obj["sha256"] == digest(dict(schema=schema, body=obj["body"])), "digest")
-    return obj["body"]
 
 
 def _match(actual, expected, reason):
@@ -316,10 +308,9 @@ def _claims(actual, rows, extra=()):
 
 
 def _prepare(raw, pin, max_work):
-    require(type(max_work) is int and 0 <= max_work <= MAX_WORK, "limit")
-    require(type(pin) is str and re.fullmatch("[0-9a-f]{64}", pin), "pin")
+    request(max_work, MAX_WORK, pin)
     b = _admit(raw, INPUT, CANDIDATE)
-    require(sha256(raw).hexdigest() == pin, "binding")
+    bind(raw, pin)
     fields(b, "request parent pins instrument model cases claims", "body")
     require(max_work >= WORK, "work", "budget_exhausted")
     claims = b["claims"]
@@ -389,5 +380,4 @@ def inspect(raw, pin, inspection, *, max_work=MAX_WORK):
     candidate = _prepare(raw, pin, max_work)
     _inspection(body, candidate["parent"])
     expected = _replay(candidate, pin)
-    check(inspection == expected, "inspection_mismatch")
-    return dict(status="checked", candidate=pin, inspection=sha256(expected).hexdigest())
+    return receipt(pin, inspection, expected)

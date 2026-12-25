@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import lcm
 
+from evidence_runtime import require
 from port_checks import reader as ports
 from port_checks.contract import digest
 from port_checks.reader import check
 from qeclang.codes import Pauli
-from static_checks.contract import require
 
 
 @dataclass(frozen=True)

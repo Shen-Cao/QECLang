@@ -6,8 +6,8 @@ common to the whole ket. Norms and moments use the same squared scale.
 
 from fractions import Fraction
 
+from evidence_runtime import require
 from port_checks.reader import check
-from static_checks.contract import require
 
 LIMIT = 256
 ZERO = (0, 0)

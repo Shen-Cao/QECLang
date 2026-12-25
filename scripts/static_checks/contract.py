@@ -4,8 +4,15 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 
+from evidence_runtime import Rejection, fields, require
+from evidence_wire import equal, read, wire as wire
 from memory_checks import packet, reader
-from qeclang.workflow.json_input import JSONLimitExceeded, JSONLimits, canonical_json, loads_json
+from qeclang.workflow.json_input import (
+    JSONLimitExceeded,
+    JSONLimits,
+    canonical_json as canonical_json,
+    loads_json as loads_json,
+)
 
 PROFILE = "qeclang.static.profile.v1"
 PROGRAM = "qeclang.static.program.v1"
@@ -15,45 +22,6 @@ SECONDS = 60
 PROFILE_LIMITS = JSONLimits(100_000, 10_000, 10, 256, 32)
 PROGRAM_LIMITS = JSONLimits(8_000_000, 1_000_000, 14, 256, 64)
 SEEDS = (31, 37, 41, 43)
-
-
-class Rejection(ValueError):
-    """Public diagnostic made only of static labels."""
-
-    def __init__(self, reason, status="malformed"):
-        super().__init__(reason)
-        self.status = status
-        self.reason = reason
-
-
-def require(condition, reason, status="malformed"):
-    if not condition:
-        raise Rejection(reason, status)
-
-
-def fields(obj, names, reason):
-    require(type(obj) is dict and set(obj) == set(names.split()), reason)
-
-
-def wire(obj):
-    return canonical_json(obj).encode("ascii")
-
-
-def equal(a, b, reason, status="malformed"):
-    # Numeric comparisons in Python otherwise conflate true, 1 and 1.0.
-    require(wire(a) == wire(b), reason, status)
-
-
-def read(raw, limits):
-    require(type(raw) is bytes, "immutable_input")
-    try:
-        obj = loads_json(raw, limits=limits)
-    except JSONLimitExceeded as exc:
-        raise Rejection("json_limit", "budget_exhausted") from exc
-    except ValueError as exc:
-        raise Rejection("invalid_json") from exc
-    require(wire(obj) == raw, "noncanonical")
-    return obj
 
 
 def _resource(value, unit, coverage="modeled"):

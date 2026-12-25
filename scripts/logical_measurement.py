@@ -1,7 +1,5 @@
 """Export the fixed Steane joint Z example, check it, or inspect a prior result."""
 
-import argparse
-from hashlib import sha256
 from pathlib import Path
 import sys
 
@@ -9,17 +7,13 @@ if __name__ == "__main__":
     scripts = Path(__file__).resolve().parent
     sys.path[:0] = [str(scripts), str(scripts.parent / "src")]
 
+from evidence_runtime import Rejection, pinned_example, send, snapshot as _read
+from evidence_wire import Parser as _Parser, reject, run_offline, wire
 from measurement_checks import reader
-from static_checks.contract import Rejection, wire
-from static_memory import _read, _reject, _send
 
+_send, _reject = send, reject  # Historical driver aliases.
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/logical/steane_zz.json"
 EXAMPLE_PIN = "6dce95f847422aea3d792290520dc1c99e4eec4c4f749f4e03990d711f355127"
-
-
-class _Parser(argparse.ArgumentParser):
-    def error(self, message):
-        raise Rejection("arguments")
 
 
 def _run():
@@ -35,12 +29,7 @@ def _run():
         cmd.add_argument("--max-work", type=int, action="append")
     args = parser.parse_args()
     if args.command == "export":
-        raw = _read(EXAMPLE, reader.INPUT)
-        if len(raw) > reader.INPUT.max_bytes:
-            raise Rejection("json_limit", "budget_exhausted")
-        if sha256(raw).hexdigest() != EXAMPLE_PIN:
-            raise Rejection("example_digest")
-        return raw
+        return pinned_example(EXAMPLE, reader.INPUT, EXAMPLE_PIN)
     limits = args.max_work or [reader.MAX_WORK]
     if len(args.digest) != 1 or len(limits) != 1:
         raise Rejection("arguments")
@@ -52,21 +41,7 @@ def _run():
 
 
 def main():
-    try:
-        result = _run()
-    except Rejection as exc:
-        return _reject(exc.status, exc.reason)
-    except TimeoutError:
-        return _reject("timeout", "interrupted")
-    except OSError:
-        return _reject("input_io", "unreadable")
-    except Exception:
-        return _reject("execution_failed", "unexpected")
-    try:
-        _send(1, result)
-    except OSError:
-        return _reject("output_io", "delivery")
-    return 0
+    return run_offline(_run, timeout_is_interruption=False)
 
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
 """Admit a fixed four-site XX instrument and replay it without any producer."""
 
-from hashlib import sha256
 from math import gcd
 import re
 
+from evidence_runtime import bind, fields, receipt, request, require
+from evidence_wire import equal, read, strict_body as _admit
 from port_checks.contract import digest, envelope
 from port_checks.reader import check
 from qeclang.analysis.frame_io import import_logical_frame
@@ -11,7 +12,6 @@ from qeclang.catalog import build_reference
 from qeclang.codes import SparseCSSCode
 from qeclang.io import to_dict
 from qeclang.workflow.json_input import JSONLimits
-from static_checks.contract import equal, fields, read, require
 
 from . import branches
 
@@ -23,15 +23,6 @@ WORK = 262_144 + 256 * (512 * 256 + 16_384)
 MAX_WORK = 40_000_000
 CODE = "7cbb74b264d3ebff39ec558c98fdaebd2da3c9ca82fa7339203124f17d4019e9"
 FRAME = "22ae537aa007b2166561628d3c5e24d9d280f27c35538a2638bc413f6c968e9c"
-
-
-def _admit(raw, limits, schema):
-    obj = read(raw, limits)
-    fields(obj, "schema body sha256", "envelope")
-    require(type(obj["schema"]) is str, "schema")
-    require(obj["schema"] == schema, "schema", "unsupported")
-    require(obj["sha256"] == digest(dict(schema=schema, body=obj["body"])), "digest")
-    return obj["body"]
 
 
 def _shape(obj, form, reason):
@@ -271,10 +262,9 @@ def _proof(b, pin):
 
 
 def _prepare(raw, pin, max_work):
-    require(type(max_work) is int and 0 <= max_work <= MAX_WORK, "limit")
-    require(_HASH(pin), "pin")
+    request(max_work, MAX_WORK, pin)
     b = _admit(raw, INPUT, CANDIDATE)
-    require(sha256(raw).hexdigest() == pin, "binding")
+    bind(raw, pin)
     fields(b, "source program program_sha256 truth", "body")
     require(max_work >= WORK, "work", "budget_exhausted")
     _source(b["source"])
@@ -341,5 +331,4 @@ def inspect(raw, pin, inspection, *, max_work=MAX_WORK):
     b = _prepare(raw, pin, max_work)
     _proof(_admit(inspection, OUTPUT, INSPECTION), pin)
     expected = _replay(b, pin)
-    check(inspection == expected, "inspection_mismatch")
-    return dict(status="checked", candidate=pin, inspection=sha256(expected).hexdigest())
+    return receipt(pin, inspection, expected)

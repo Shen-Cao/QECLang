@@ -1,9 +1,7 @@
 """Fixed logical interfaces. No gate synthesis or verification here."""
 
-from hashlib import sha256
-
+from evidence_wire import digest as digest, envelope as envelope, wire as wire
 from qeclang.workflow.json_input import JSONLimits
-from static_checks.contract import wire
 
 CANDIDATE = "qeclang.logical_ports.v1"
 INSPECTION = "qeclang.logical_ports.inspection.v1"
@@ -18,15 +16,6 @@ SOURCES = {
     "S": "qldpc.circuits.get_transversal_s(validate=True)",
     "CX": "bitwise control block 0 to target block 1",
 }
-
-
-def digest(data):
-    return sha256(wire(data)).hexdigest()
-
-
-def envelope(schema, body):
-    record = dict(schema=schema, body=body)
-    return wire({**record, "sha256": digest(record)})
 
 
 def ports(blocks, frame, encoding):
