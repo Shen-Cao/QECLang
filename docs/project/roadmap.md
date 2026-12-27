@@ -32,6 +32,18 @@ for the assumptions behind them.
   starts from an ideal state and reads one basis. Threshold claims would
   need a specified fault-tolerant schedule, noise model and scaling study.
 
+## Engineering decisions
+
+Since 2026-12-25, the four logical protocols have shared an internal
+[evidence runtime](../experiments/logical/evidence_runtime.md) for bounded
+reads, canonical JSON, digest checks and output. Each reader still controls
+admission order, work limits and mathematical verification.
+
+For logical port assignment and gate targeting, the
+[2026-12-27 follow-up](structured-construction-ir.md#2026-12-27-follow-up-on-a-symbolic-frontend)
+found no maintenance advantage for a separate symbolic frontend over
+specialized helpers. The standalone IR and DSL decision remains **No-go**.
+
 ## Benchmark design
 
 | Comparison | Controls and measurements |

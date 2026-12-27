@@ -100,3 +100,29 @@ Reopen the decision only for a bounded study that addresses all six points.
 
 Keep the current libraries and checkers if the study falls short. Any
 proposal to expand the public interface requires a separate review.
+
+## 2026-12-27 follow-up on a symbolic frontend
+
+One researcher on one local host completed a matched series for two
+related consumers. One assigned names to logical ports across code sizes.
+The other used those names to target gates between two CSS blocks.
+
+Direct qldpc (A) served only as a reference. Specialized helpers (B)
+provided a strong baseline for the thin symbolic frontend (C). All four
+overhead bounds passed. For each consumer, the largest observed C value
+was at most 1.25 times the smallest B value for both warm elapsed time
+and a conservative proxy for peak resident memory.
+
+The single disclosed family change enlarged a seed matrix from 1 × 2 to
+2 × 3. Across both consumers, B and C each changed **8 rule sites** and
+**20 nonblank, noncomment lines** (10 additions and 10 deletions). C
+missed the one-third reduction target on both measures. The alternative
+criterion of eliminating a duplicate rule also failed. B already used
+one rule to bind original names to signed endpoint ports for both consumers.
+
+**Keep the specialized helpers for these two consumers.** The study did
+not demonstrate added value for a separate symbolic frontend on this
+workload. The standalone IR and DSL decision remains **No-go**. The result
+does not justify a public interface or support claims about general
+productivity, hardware or multi-user performance. The checkout alone
+cannot reproduce the study.
