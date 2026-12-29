@@ -1,3 +1,4 @@
+from dataclasses import replace
 from random import Random
 
 import pytest
@@ -120,6 +121,46 @@ def test_portfolio_bounds_are_rigorous_and_can_close_gap():
     assert verify_css_logical(code, exact.certificate)
     enumeration_only = css_distance_portfolio(steane(), "z", max_evaluations=0)
     assert enumeration_only.status == "exact" and enumeration_only.distance == 3
+
+
+@pytest.mark.parametrize("mismatch", ["result", "certificate"])
+def test_portfolio_rejects_wrong_heuristic_sector(monkeypatch, mismatch):
+    import qeclang.analysis.portfolio as module
+
+    code = CSSCode(M((), 3), M((3, 6), 3))
+    z = css_logical_upper_bound(code, "z")
+    assert z.sector == z.certificate.sector == "z"
+    assert z.certificate.weight == 1 and verify_css_logical(code, z.certificate)
+
+    def substitute(requested_code, sector, **kwargs):
+        assert requested_code is code and sector == "x"
+        return z if mismatch == "result" else replace(z, sector="x")
+
+    monkeypatch.setattr(module, "css_logical_upper_bound", substitute)
+    with pytest.raises(ArithmeticError, match=f"heuristic {mismatch} sector"):
+        css_distance_portfolio(code, "x", use_milp=False)
+
+
+@pytest.mark.parametrize("status", ["basis_budget_exhausted", "no_logicals"])
+def test_portfolio_rejects_wrong_sector_before_early_return(monkeypatch, status):
+    import qeclang.analysis.portfolio as module
+
+    bell = CSSCode(M((3,), 2), M((3,), 2))
+    limits = {"max_basis_bits": 0} if status == "basis_budget_exhausted" else {}
+    z = css_logical_upper_bound(bell, "z", **limits)
+    assert z.status == status and z.certificate is None
+    monkeypatch.setattr(module, "css_logical_upper_bound", lambda *a, **kw: z)
+    with pytest.raises(ArithmeticError, match="heuristic result sector"):
+        css_distance_portfolio(bell, "x", **limits)
+
+
+def test_portfolio_preserves_asymmetric_sector_distances():
+    code = CSSCode(M((), 3), M((3, 6), 3))
+    for sector, distance in (("x", 3), ("z", 1)):
+        result = css_distance_portfolio(code, sector, use_milp=False)
+        assert result.status == "exact" and result.lower_bound == result.upper_bound == distance
+        assert result.sector == result.heuristic.sector == result.certificate.sector == sector
+        assert verify_css_logical(code, result.certificate)
 
 
 def test_numerical_solver_lower_never_becomes_a_rigorous_bound(monkeypatch):

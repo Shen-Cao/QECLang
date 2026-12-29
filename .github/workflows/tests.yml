@@ -59,7 +59,7 @@ jobs:
                   "d780e9f40214446fd6b7ee6b5f43ebfbd4d7b646ccf46b8f2230852923a1e7af"),
           }
           # Reviewed Linux dev collection and optional skips, sorted UTF-8 IDs with LF.
-          scope = "e296ee15a8cf6442477711bee4d18c77ac1cef7b782beacd63d44831c67a3772"
+          scope = "f40bb5756b1070c2bf17071e46b6d753e9b15cf463f1defc6166448553a9be1a"
           skip_pin = "4d83c416d160e2e4c6cdb3c114ea9ac5896b00167f583b921812bcc3bc540109"
 
           # Keep the audit identical in the three jobs. No plugin or package from the

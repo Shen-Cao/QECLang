@@ -55,6 +55,9 @@ representatives are examined.
 | Seeded heuristic | Verified logical upper witness only |
 | Optional SciPy/HiGHS MILP | Verified logical upper witness; solver lower bound retained separately as numerical evidence |
 
+The portfolio raises `ArithmeticError` if the heuristic result or its
+certificate, when present, reports a sector other than the one requested.
+
 For a finite interval, enumeration supplies the rigorous lower bound. The
 upper bound is the smallest independently verified witness weight. A rejected MILP
 witness contributes no upper bound. `solver_lower_bound` is reported separately

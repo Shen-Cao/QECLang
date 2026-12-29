@@ -63,6 +63,10 @@ def css_distance_portfolio(code, sector, *, seed=0, restarts=32, max_sweeps=10,
         code, sector, seed=seed, restarts=restarts, max_sweeps=max_sweeps,
         max_evaluations=max_evaluations, max_basis_bits=max_basis_bits,
         max_basis_dimension=max_basis_dimension)
+    if heuristic.sector != sector:
+        raise ArithmeticError("heuristic result sector differs from requested sector")
+    if heuristic.certificate is not None and heuristic.certificate.sector != sector:
+        raise ArithmeticError("heuristic certificate sector differs from requested sector")
     if heuristic.status in ("basis_budget_exhausted", "no_logicals"):
         return CSSDistancePortfolio(sector, heuristic.status, None, None, None, None,
                                      None, heuristic, reason=heuristic.reason)
