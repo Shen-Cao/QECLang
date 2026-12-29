@@ -28,15 +28,17 @@ For the underlying methods, start with the [dimension census](../../construction
 The [research note](../../../report/order_63.tex) summarizes the proof.
 [Report instructions](../../../report/README.md) cover the LaTeX build.
 
-## Compare recovery with A2
+## Compare decoding and recovery
 
-1. [Matched baseline](decoding.md) compares both codes on shared errors
-   and identifies trials where the decoder stalls.
+1. [Matched baseline](decoding.md) compares the distance-ten code and A2
+   on shared errors and identifies trials where the decoder stalls.
 2. [Refinement protocol](branch_protocol.md) defines fresh trials and
    controls for bounded syndrome search.
 3. [Held-out results](branch_results.md) separate changing the decoder
    from changing the code.
 4. [Coverage pruning](coverage_decoding.md) revisits archived search
    cutoffs at the same node limit. These are selected failures.
-5. [Statistical evidence](../memory/statistical_evidence.md) checks fresh
+5. [Coverage pilot](coverage_pilot.md) compares block cutoffs under packing
+   and coverage on 256 fresh paired errors for the distance-ten code alone.
+6. [Statistical evidence](../memory/statistical_evidence.md) checks fresh
    shared errors and a separate three-round circuit experiment.

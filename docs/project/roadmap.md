@@ -12,10 +12,12 @@ for the assumptions behind them.
   covers every syndrome under independent Z flips. Which larger products
   fit the state and coefficient limits? How often do multiple roots or
   overlapping brackets prevent certification on other inputs?
-- **Decoding cost.** On [archived failed searches](../experiments/order_63/coverage_decoding.md),
-  coverage cuts remove many node-limit stops. Measure their effect on
-  recovery, latency and unresolved searches on fresh errors. Keep noise,
-  stopping rules and paired inputs fixed when comparing decoders.
+- **Decoding cost.** Coverage pruning resolved 851 of 1,030
+  [archived sector cutoffs](../experiments/order_63/coverage_decoding.md)
+  and reduced block cutoffs in a [fresh 256-pair pilot](../experiments/order_63/coverage_pilot.md).
+  Does the reduction persist at other node limits? How do latency and
+  logical recovery change? Keep noise, stopping rules and paired inputs
+  fixed within each comparison.
 - **Construction search.** Can a structured grammar improve rate and
   distance over unconstrained matrix mutation under equal compute budgets?
   Vary seed weights and rate floors beyond the [order-63 population](../experiments/order_63/optimum.md).

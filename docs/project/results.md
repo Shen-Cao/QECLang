@@ -113,6 +113,12 @@ between-code comparison remained unresolved. [Coverage pruning](../experiments/o
 resolved 851 of 1,030 archived cutoffs at the same node cap. A
 [memory receipt](../workflows/memory.md) permits replay on the exact checks.
 
+In a [fresh 256-pair feasibility pilot](../experiments/order_63/coverage_pilot.md)
+on the fixed `[[126,30,10]]` presentation at 7% depolarizing noise with
+perfect syndromes, coverage pruning reduced observed block cutoffs from
+45/256 with packing to 9/256 at the same limit of 1,024 visits per sector.
+Logical failure was 63/256 versus 51/256, an exploratory result.
+
 In the [three-round Z memory study](../experiments/memory/statistical_evidence.md),
 BP without fallback refused 7,563 of 10,000 target shots and 7,529 of
 10,000 A2 shots. The observable block failure difference remained unresolved.
