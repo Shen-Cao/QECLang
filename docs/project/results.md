@@ -46,6 +46,16 @@ give a lower bound of four on A1–A6. The [combined portfolio](../constructions
 closes four distances, including `[[900,50,15]]`. The physical comparison
 arm reaches the same intervals, sometimes with less work.
 
+A [divisor constraint](../constructions/domains/validation.md) can force
+high rate and also force distance two. Through order six,
+[common upper bounds](../constructions/domains/distance_validation.md)
+rule out distance four or higher in 288 of 388 small domains with
+positive-dimensional members. In the [order-seven example](../constructions/domains/distance_validation.md#an-order-seven-incompleteness-example)
+with anchored seeds of weight two or three, numerical bounds leave four
+eligible domains open and a fifth has no bound. At weights (3,3) with
+divisor `0xb`, the public bound is four even though all nine presentations
+have k = 6 and distance two.
+
 ## What can a search establish?
 
 - In the [order-13 study](../experiments/search/checked.md), a challenger
@@ -58,10 +68,7 @@ arm reaches the same intervals, sometimes with less work.
   automatic selection beat each comparison policy once and tied it three
   times on reassessed distance. Every winner encoded two logical qubits.
   A separate half-support check verified `[[54,2,9]]`.
-- A [divisor constraint](../constructions/domains/validation.md) can force
-  high rate and also force distance two. [Common upper bounds](../constructions/domains/distance_validation.md)
-  rule out distance four or higher in 288 of 388 small domains with
-  positive-dimensional members. Two [48-site optima](../constructions/domains/optimum_validation.md)
+- Two [48-site optima](../constructions/domains/optimum_validation.md)
   at distance eight have [different stabilizer support invariants](../analysis/catalog/stabilizer_support.md).
   In the [anchored A2 domain](../constructions/domains/coverage_validation.md),
   12 representative checks cover 900 positions. Exactly 150 attain eight.

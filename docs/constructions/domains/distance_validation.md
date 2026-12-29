@@ -37,6 +37,34 @@ Each specification uses the Z chart divisor, both native weights and an anchor i
 
 A2 improved from its initial cofactor weight 30 to 22. A3, A4 and A6 have binomial effective divisors. On the repeated-root control at order 512, the cofactor alone rules out distance three. The first, middle and last indexed members each admitted the physical weight-two witness.
 
+## An order-seven incompleteness example
+
+This separate example leaves the census through order six unchanged. At cyclic order seven, take ordered binary scalar seeds A and B. Each contains exponent zero and has weight two or three. Under the [domain convention](indexing.md#domain-convention), a monic divisor D of x⁷ + 1 must divide the polynomials with supports S = −A modulo seven and T = B.
+
+At weights (3,3) with D = 1+x+x³ (`0xb`), **all nine presentations have k = 6 and distance two**. The public divisor bound gives four, so it cannot exclude distance at least four. The reciprocal divisor 1+x²+x³ (`0xd`) gives the same result.
+
+Use sites 0–6 for VV and 7–13 for CC. Row r has support `(r+A | r−B)` for X and `(r+B | r−A)` for Z, with indices modulo seven within each block. The seeds at index zero are A = {0,4,6}, B = {0,1,3} for `0xb` and A = {0,2,6}, B = {0,1,5} for `0xd`.
+
+In both examples A = −B, so columns 0 and 7 coincide in each check matrix. The support {0,7} has zero syndrome in both sectors and lies outside both row spans. Each matrix has rank four and no zero column, giving k = 14 − 4 − 4 = 6 and ruling out weight one. For each cubic, S and T independently range over three anchored rotations. All nine mapped presentations have distance two.
+
+Of 441 ordered anchored presentations, 387 have k = 0, 36 have k = 2 and 18 have k = 6. The eight divisors and four ordered weight pairs give 32 specifications. Only five contain positive-dimensional members. Domains overlap, so the table counts positions and gives no count of inequivalent codes.
+
+| Weights | D | Members with k > 0 | Public upper | Exact maximum distance |
+|---|---|---:|---:|---:|
+| (2,2) | `0x1` | 36 | 7 | 3 |
+| (2,2) | `0x3` | 36 | 7 | 3 |
+| (3,3) | `0xb` | 9 | 4 | 2 |
+| (3,3) | `0xd` | 9 | 4 | 2 |
+| (3,3) | `0x1` | 18 | Unavailable | 2 |
+
+The two cubic domains account for all 18 positive-dimensional members at (3,3) with D = 1. No member with k > 0 reaches four, so the family has no attainable positive control. The screen identified none of the five domains as infeasible and made no erroneous exclusions. Numerical bounds left four open and the fifth had no bound.
+
+Independent physical checks recomputed both ranks and k. For each of the 54 positive-dimensional presentations, the checks enumerated all 469 supports of weights one through three in each sector. The lightest zero-syndrome support outside the corresponding row span gave the exact sector minimum. The [coverage](../../../tests/cyclic_cover/test_coverage_cli.py) and [rate](../../../tests/rate_optimum/test_rate_optimum_cli.py) tests corroborate the cubic examples.
+
+An independent check reproduced the [public search](distance.md#search-and-inspection-costs) at target four. It uses E = lcm(D, 1+x) when both weights are even and E = D otherwise. For (3,3) and D = E = `0xb`, the cofactor M = (x⁷ + 1)/E is `0x17`. Its seven nonzero multiples of degree below seven are cyclic shifts of M, all of weight four. Neither the short-period test nor the Gray search can improve this bound. Exclusion requires an upper bound strictly below four.
+
+This incompleteness result applies only to the stated order, weights and screen. It makes no novelty claim. The checkout omits the supporting receipts, and the reproduction commands below cover the earlier study only.
+
 ## Reproduction
 
 ```sh
