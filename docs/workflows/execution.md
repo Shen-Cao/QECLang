@@ -78,7 +78,13 @@ assert replay(program, record, limits=limits)
 
 Replay reruns the program under caller-supplied execution limits and the caller's optional-check policy. It never adopts policy from the supplied record. A match requires the same program fingerprint, execution policy, package-source hash, Python implementation/version, and the entire canonical run record: trace, evidence, budgets, payloads, digests, and available outputs. It can match a recorded refusal or bounded result as well as a successful exact computation.
 
-Supply the original policy explicitly when it differs from defaults, for example matching `--max-candidates 28` or `--no-relation-checks` on both CLI calls. `--max-record-bytes` bounds replay-record file input. Duplicate fields and invalid numeric/JSON data are rejected. Source hashing uses package-relative filenames and file contents, without machine-specific paths.
+Supply the original policy explicitly when it differs from defaults, for example matching `--max-candidates 28` or `--no-relation-checks` on both CLI calls. Duplicate fields and invalid numeric/JSON data are rejected. Source hashing uses package-relative filenames and file contents, without machine-specific paths.
+
+For both `--replay` and `--inspect`, `--max-record-bytes` accepts any nonnegative
+integer, including values larger than 64 bits. The reader buffers the actual
+record in chunks of at most 64 KiB without reserving the full cap. A file
+exactly at the cap passes the size check. The first excess byte produces
+`qeclang.error.v1` with status `budget_exhausted` and exit code 2.
 
 A replay match establishes strict reproducibility of this run under the recorded implementation. It does not establish that the implementation is mathematically correct, remove a producer's trust assumptions, upgrade an interval into an exact distance, or certify unimplemented workflows. The standalone Lean witness checker is a separate facility; this interpreter does not invoke it implicitly.
 

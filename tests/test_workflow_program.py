@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from qeclang.workflow.json_input import JSONLimits, load_json, loads_json, validate_json_data
+from qeclang.workflow.json_input import (
+    JSONLimitExceeded, JSONLimits, load_json, loads_json, validate_json_data,
+)
 from qeclang.workflow.program import Program, ProgramLimits, ProgramNode, SCHEMA
 
 
@@ -250,6 +252,37 @@ def test_file_read_is_bounded_before_parsing(monkeypatch):
     with pytest.raises(ValueError, match='max_bytes'):
         load_json('unused', limits=JSONLimits(max_bytes=8))
     assert requested == [9]
+
+
+def test_load_json_exact_and_large_byte_caps(tmp_path):
+    path = tmp_path / 'record.json'
+    size = path.write_bytes(b'{"ok":true}\n')
+    for cap in (size, 2**63 - 1, 2**80):
+        assert load_json(path, limits=JSONLimits(max_bytes=cap)) == {'ok': True}
+    with pytest.raises(JSONLimitExceeded, match='JSON input exceeds max_bytes'):
+        load_json(path, limits=JSONLimits(max_bytes=size - 1))
+
+    # Split a UTF-8 character across the 64 KiB read boundary.
+    size = path.write_bytes(b' ' * 65_534 + '"λ"'.encode())
+    assert load_json(path, limits=JSONLimits(max_bytes=size)) == 'λ'
+
+
+def test_load_json_short_reads_stop_at_first_excess_byte(monkeypatch):
+    cap = 65_540
+    consumed = []
+
+    class Reader(io.BytesIO):
+        def read(self, size=-1):
+            assert 0 < size <= min(65_536, cap + 1 - self.tell())
+            chunk = super().read(min(size, 32_768))
+            consumed.append(len(chunk))
+            return chunk
+
+    # The raw byte limit takes precedence over malformed UTF-8.
+    monkeypatch.setattr(Path, 'open', lambda *args, **kwargs: Reader(b'\xff' * (cap + 100)))
+    with pytest.raises(JSONLimitExceeded, match='JSON input exceeds max_bytes'):
+        load_json('unused', limits=JSONLimits(max_bytes=cap))
+    assert sum(consumed) == cap + 1
 
 
 @pytest.mark.parametrize('options', [{'max_nodes': True}, {'max_bytes': -1}, {'max_depth': 1.2},

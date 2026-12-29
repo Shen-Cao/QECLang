@@ -4,6 +4,7 @@ Byte/count limits exclude caller-owned input and Python parser/object overhead.
 Text preflight bounds nesting and token count before JSON tree construction.
 """
 from dataclasses import dataclass, fields
+from io import BytesIO
 import json
 from math import isfinite
 from pathlib import Path
@@ -191,11 +192,15 @@ def loads_json(content, *, limits=JSONLimits()):
 def load_json(path, *, limits=JSONLimits()):
     """Read at most max_bytes+1 bytes, then apply strict JSON admission."""
     _check_limits(limits)
-    with Path(path).open("rb") as stream:
-        content = stream.read(limits.max_bytes + 1)
-    if len(content) > limits.max_bytes:
-        raise JSONLimitExceeded("JSON input exceeds max_bytes")
-    return loads_json(content, limits=limits)
+    remaining = limits.max_bytes
+    content = BytesIO()
+    with Path(path).open("rb", buffering=0) as stream:
+        while chunk := stream.read(min(remaining + 1, 65_536)):
+            remaining -= len(chunk)
+            if remaining < 0:
+                raise JSONLimitExceeded("JSON input exceeds max_bytes")
+            content.write(chunk)
+    return loads_json(content.getvalue(), limits=limits)
 
 
 __all__ = ["JSONLimitExceeded", "JSONLimits", "loads_json", "load_json", "validate_json_data",

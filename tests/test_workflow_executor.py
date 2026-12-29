@@ -104,6 +104,21 @@ def test_cli_and_failed_replay(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)['status'] == 'invalid_request'
 
 
+def test_cli_inspect_record_byte_caps(tmp_path, capsys):
+    assert main(['run', str(EXAMPLE)]) == 0
+    path = tmp_path / 'record.json'
+    size = path.write_bytes(capsys.readouterr().out.encode())
+    args = ['run', str(EXAMPLE), '--inspect', str(path), '--max-record-bytes']
+    assert main([*args, '9223372036854775807']) == 0
+    inspection = json.loads(capsys.readouterr().out)
+    assert inspection['schema'] == 'qeclang.inspection.v1' and inspection['status'] == 'checked'
+    assert [claim['bound'] for claim in inspection['claims']] == [3, 3]
+    for cap, status in ((size - 1, 'budget_exhausted'), (-1, 'invalid_request')):
+        assert main([*args, str(cap)]) == 2
+        error = json.loads(capsys.readouterr().out)
+        assert error['schema'] == 'qeclang.error.v1' and error['status'] == status
+
+
 def test_expected_kernel_failure_is_a_value_but_internal_bug_propagates(monkeypatch):
     import qeclang.workflow.operations as operations
     raw = data()
