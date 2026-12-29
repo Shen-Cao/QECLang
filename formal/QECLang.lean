@@ -15,3 +15,7 @@ import QECLang.RedundantMinimum
 import QECLang.RedundantFixtures
 import QECLang.CoverageDuality
 import QECLang.PriceSeparation
+import QECLang.RankSpan
+import QECLang.RankMatrix
+import QECLang.RankChecker
+import QECLang.RankFixtures

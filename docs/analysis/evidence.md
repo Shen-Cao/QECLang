@@ -23,6 +23,13 @@ Empty dimensions and rank zero are included. Certificate production uses exact
 elimination under a conservative matrix-payload guard; the proof does not
 require trusting that elimination routine.
 
+The [Lean rank theorem](../workflows/formal/rank.md) proves the exact
+binary row rank from these identities for arbitrary compatible shapes.
+Supply A independently. The v1 rank record stores U, V, W, Z and a
+fingerprint of A, but omits A itself. Lean checks the supplied Boolean
+rows. Python decoding, fingerprint checks and translation remain outside
+the proof.
+
 ## Logical upper bounds
 
 For an X logical candidate x, a certificate provides z such that

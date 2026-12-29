@@ -16,3 +16,10 @@ def test_lean_audit_binds_each_result_to_its_declared_theorem():
                     [line.replace(names[-1], 'QECLang.unrelated') for line in lines]):
         with pytest.raises(ValueError):
             check(declarations, '\n'.join(changed))
+
+    # The remaining declarations and reports still match if both omit the rank theorem.
+    required = 'QECLang.BinaryRank.rank_certificate'
+    index = names.index(required)
+    without_rank = declarations.replace(f'#print axioms {required}\n', '')
+    with pytest.raises(ValueError, match='missing or duplicate required theorem'):
+        check(without_rank, '\n'.join(lines[:index] + lines[index + 1:]))

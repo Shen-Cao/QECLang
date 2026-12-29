@@ -77,7 +77,7 @@ The implemented symbolic layer retains sparse monomial support for the GF(2) gro
 | Rust/C++ with packed sparse/dense kernels | Profile-driven extension | Accelerate elimination and batches without changing semantics |
 | MLIR/custom compiler | Defer | Introduce only after rewrite rules, target kernels, and measured bottlenecks stabilize |
 | GPU DSL | Later backend for batches | Useful for suitable kernels; does not remove exponential distance-search complexity |
-| Lean | Implemented checkers | CSS witnesses, finite weight exclusions, coverage bounds and binary minimum corrections |
+| Lean | Implemented checkers | Binary row rank, CSS witnesses, finite weight exclusions, coverage bounds and binary minimum corrections |
 
 TileLang exposes tile-level programming and compiler passes; CUTLASS and DeepGEMM specialize high-performance GPU linear algebra. Their transferable lesson here is a narrow semantic contract with several implementations. Their numerical execution model is not directly a QEC construction language. [TileLang](https://tilelang.com/), [CUTLASS](https://docs.nvidia.com/cutlass/latest/), [DeepGEMM](https://github.com/deepseek-ai/DeepGEMM).
 
@@ -89,7 +89,9 @@ There is no blanket zero-cost claim: object construction, validation, representa
 
 `SparseCSSCode` validates commutation from sparse incidences under an explicit work budget and exposes syndromes/locality without triggering rank analysis. Direct group-ring sparse lowering feeds this representation and sparse BP. `CSSLogicalFrame` separates the complete logical pairing information needed for simulation from its expensive production. A portable frame record includes exact rank certificates establishing the logical count plus paired, commuting logical representatives. Import verifies those identities against sparse source rows without elimination or full source lowering; producer-side packed analysis remains explicit.
 
-Generic binary rank certificates use `A=UV`, `WU=I`, and `VZ=I`. Logical certificates use zero syndrome and an odd pairing with a separating dual. Python checks both kinds of [evidence](../analysis/evidence.md). The [Lean parity checker](../workflows/formal/parity.md) proves CSS nonmembership and zero syndrome for the supplied literals. Binary rank certificates and polynomial rank traces have separate Python verifiers. A logical witness alone establishes an upper bound. See also [family contracts](../constructions/families.md).
+Generic binary rank certificates use `A=UV`, `WU=I`, and `VZ=I`. The [Lean rank checker](../workflows/formal/rank.md) proves the exact binary row rank of the independently supplied matrix A from these identities. Python checks [binary rank certificates](../analysis/evidence.md#rank) and [polynomial rank traces](../analysis/evidence.md#structured-parameters) separately.
+
+Python checks [logical certificates](../analysis/evidence.md#logical-upper-bounds) using zero syndrome and an odd pairing with a separating dual. The [Lean parity checker](../workflows/formal/parity.md) proves CSS nonmembership and zero syndrome for the supplied literals. A logical witness alone establishes an upper bound. See also [family contracts](../constructions/families.md).
 
 SQLite studies persist deterministic random/mutation proposals, typed seeds, bounded evaluations, provenance, and conservative Pareto objectives. They provide restartable experiments over a restricted scalar cyclic domain; they are not a general compiler or autonomous theorem prover. Their cache is keyed by construction/evaluation semantics, not by physical-code equivalence. [Study contracts](../experiments/search/studies.md) specify the transactional and computational limits.
 

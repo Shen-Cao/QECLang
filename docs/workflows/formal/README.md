@@ -8,6 +8,7 @@ establishes and how to replay a bounded example.
 
 | Evidence | Checked statement |
 | --- | --- |
+| [Binary rank](rank.md) | A factorization and two one-sided inverses establish the exact row rank of the supplied matrix. |
 | [Parity witness](parity.md) | A CSS operator has zero syndrome and an odd pairing that rules out stabilizer membership. |
 | [Half-support exclusion](exclusion.md) | A finite support-splitting criterion rules out low-weight logicals. |
 | [Coverage cuts](coverage.md) | An integer bound justifies pruning a particular decoder node or child. |

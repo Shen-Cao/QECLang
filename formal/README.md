@@ -1,8 +1,8 @@
-# Lean CSS certificates
+# Lean certificate checkers
 
-This standalone Lean 4 project proves the soundness of a finite binary parity
-checker for row-span nonmembership and zero CSS-sector syndrome. The toolchain is pinned in `lean-toolchain`;
-there are no external Lake packages or Mathlib dependency.
+This standalone Lean 4 project checks binary rank, CSS witnesses and
+decoding certificates. The toolchain is pinned in `lean-toolchain`.
+The project uses no external Lake packages or Mathlib.
 
 From the repository root:
 
@@ -18,11 +18,18 @@ lake exe certificate_fixtures
 lake env lean Audit.lean
 ```
 
-See [the formal contract](../docs/workflows/formal/parity.md) for the theorem statements and
-trusted boundary. Build products and the empty generated Lake manifest are
-ignored. The executable runs concrete fixtures. `scripts/verify_lean_witness.py` separately
-validates Python JSON certificates and replays bounded Boolean literals in Lean;
-its Python translation remains outside the formal proof.
+The executable runs concrete fixtures. Build products and the empty
+generated Lake manifest are ignored.
+
+The [binary rank checker](../docs/workflows/formal/rank.md) proves the
+row rank of the supplied source from a factorization and two one-sided
+inverses, including empty dimensions. The v1 rank record requires a
+separately supplied source matrix.
+
+The [parity checker](../docs/workflows/formal/parity.md) proves row-span
+nonmembership and zero CSS-sector syndrome. `scripts/verify_lean_witness.py`
+separately validates Python JSON certificates and replays bounded Boolean
+literals in Lean. Its Python translation remains outside the formal proof.
 
 `scripts/verify_lean_exclusion.py` checks small v3 lower-bound certificates
 against an independent Lean enumeration. The universal support-splitting

@@ -53,7 +53,7 @@ The inputs use the existing `qeclang.code.v1` CSS schema and `qeclang.certificat
 
 Lean checks `checkCSSRaw = true` by kernel reduction (`decide`), then applies the proved soundness theorem to establish concrete zero-syndrome and nonmembership statements. Successful output is labeled `lean_literal_verified`. The upper-witness exporter labels the numerical weight `python_checked_weight`. Its generated theorem establishes parity and nonmembership. The source fingerprint binds the Python record to the physical presentation but is not a formal hashing theorem or authenticity signature.
 
-The Python exporter remains trusted to translate that input faithfully. A formal parser/serialization correspondence would reduce this boundary further. Matrix-rank and polynomial-factorization certificates remain outside the Lean proof's scope. Optional exporter/compiler integration tests can be run with `QECLANG_TEST_LEAN=1 python -m pytest tests/test_lean_export.py tests/test_lean_exclusion_export.py`.
+The Python exporter remains trusted to translate that input faithfully. A formal parser/serialization correspondence would reduce this boundary further. A separate [binary rank checker](rank.md) proves row rank for supplied Boolean matrices. Polynomial factorization remains outside these Lean proofs. Optional exporter/compiler integration tests can be run with `QECLANG_TEST_LEAN=1 python -m pytest tests/test_lean_export.py tests/test_lean_exclusion_export.py`.
 
 ## Finite Hamming-weight arguments
 
